@@ -5,9 +5,8 @@
  * logic, IDs or bindings — it only:
  *   1. adds a gentle staggered fade-up entrance to the first visible
  *      cards/panels (skipped entirely under prefers-reduced-motion),
- *   2. keeps the mobile step rail scrolled to the active step,
- *   3. briefly pulses KPI strips when fresh results are written into them,
- *   4. syncs <meta name="theme-color"> with the active theme.
+ *   2. briefly pulses KPI strips when fresh results are written into them,
+ *   3. syncs <meta name="theme-color"> with the active theme.
  *
  * Without JS (or if anything here fails) the pages are fully visible and
  * fully functional — every animation is an additive CSS class.
@@ -35,18 +34,6 @@
         });
       }
 
-      /* 2 — on narrow screens the GRoD step rail scrolls horizontally;
-             keep the tapped step in view inside its own rail. */
-      document.querySelectorAll('.stepper-track').forEach(function (track) {
-        track.addEventListener('click', function (e) {
-          var btn = e.target.closest && e.target.closest('.step-btn');
-          if (!btn || track.scrollWidth <= track.clientWidth) return;
-          track.scrollTo({
-            left: Math.max(0, btn.offsetLeft - 10),
-            behavior: motionOK ? 'smooth' : 'auto'
-          });
-        });
-      });
 
       /* 3 — theme-color follows the active theme (GRoD toggles the
              data-theme attribute; GSDyno already updates the meta too). */
@@ -65,7 +52,7 @@
         });
       }
 
-      /* 4 — soft pulse on KPI strips when new results land in them.
+      /* 2 — soft pulse on KPI strips when new results land in them.
              Debounced, scoped to the KPI containers only, and a no-op for
              reduced-motion users (the guard above already covers CSS). */
       if (motionOK && window.MutationObserver) {

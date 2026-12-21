@@ -400,8 +400,24 @@ input[type="number"] {
 
 /* ------------------------------------------------------------------ */
 /* Phones & small screens (≤760px): touch targets, no iOS input zoom,  */
-/* safe-area insets, scrollable step rails, denser 2-column forms      */
+/* safe-area insets, vertical GRoD steps, denser 2-column forms        */
 /* ------------------------------------------------------------------ */
+/* GRoD steps (0–5) stay a vertical stack at every width — the original
+   desktop sidebar becomes full-width rows on narrower screens instead of
+   switching to a wrapped/scrolling horizontal rail. */
+@media screen and (max-width: 1100px) {
+  .stepper-track {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    overflow: visible;
+  }
+
+  .step-btn {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+}
+
 @media screen and (max-width: 760px) {
   /* Comfortable touch targets for primary controls */
   .btn,
@@ -445,19 +461,18 @@ input[type="number"] {
     min-height: 40px;
   }
 
-  /* GRoD step rail becomes a horizontal snap-scroll strip instead of a
-     tall wrapped block eating half the phone screen. */
+  /* GRoD steps: keep the vertical stack on phones too (full-width rows) */
   .stepper-track {
+    flex-direction: column;
     flex-wrap: nowrap;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 4px;
+    overflow: visible;
+    padding-bottom: 0;
   }
 
   .step-btn {
-    flex: 0 0 auto;
-    scroll-snap-align: start;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 44px;
   }
 
   /* GSDyno workflow stepper scrolls instead of squashing */
