@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GSDyno-Suite &mdash; Gearbox Balance &amp; Downhole Rod Diagnostics</title>
+  <link rel="icon" href="../newIcon/GSDyno.ico" />
+  <link rel="apple-touch-icon" href="../newIcon/GSDyno.jpeg" />
+  <meta name="theme-color" content="#0b111b" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      var t = 'dark';
+      try { t = localStorage.getItem('gsdyno-theme') || 'dark'; } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <script defer src="../db/suite-db.js"></script>
+<script defer src="../db/cbal-model.js"></script>
+<script defer src="../js/hardware-profiles.js"></script>
+<script defer src="../js/hardware-profiles-ui.js"></script>
+<script defer src="js/parsers.js"></script>
+  <script defer src="js/wave_solver.js"></script>
+  <script defer src="js/deviated_solver.js"></script>
+  <script defer src="js/diagnostics.js"></script>
+  <script defer src="js/gb_database.js"></script>
+  <script defer src="js/gb_solver.js"></script>
+  <script defer src="js/gb_charts.js"></script>
+  <script defer src="js/quick_access.js"></script>
+  <script defer src="js/ui.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo-slot">
+        <img src="../newIcon/GSDyno.jpeg" alt="GSDyno-Suite Logo" class="brand-logo" />
+      </div>
+      <div>
+        <div class="brand-title">GSDyno-Suite <span class="brand-tag">Surface &amp; Downhole</span></div>
+        <div class="brand-subtitle">Gearbox Torque &amp; Counterbalance Optimization &bull; 12-Harmonic &amp; Deviated Wave Diagnostics</div>
+      </div>
+    </div>
+
+    <a class="suite-home-btn" href="../" title="Return to GSuite Home" aria-label="GSuite Home"><img src="../newIcon/GRoD_Suite.jpeg" alt="" /></a>
+
+    <nav class="suite-nav" role="tablist" aria-label="Workspace Views">
+      <button class="suite-nav-btn active" data-suite-tab="viewMain" type="button">Diagnose &amp; Balance</button>
+      <button class="suite-nav-btn" data-suite-tab="viewQuickCbe" type="button">Quick CBE Estimator</button>
+    </nav>
+
+    <div class="toolbar-actions">
+      <div class="demo-group">
+        <label for="demoSelect">Demo:</label>
+        <select id="demoSelect">
+          <option value="fluid_pound_xdg">Fluid Pound (demo_fluid_pound.xdg)</option>
+          <option value="fluid_pound_xddx">Deviated Fluid Pound (Demo_Fluid_Pound.xddx)</option>
+          <option value="gas_interference_xdg">Gas Interference (demo_gas_interference.xdg)</option>
+          <option value="severe_fluid_pound_xdg">Severe Fluid Pound (demo_severe_fluid_pound.xdg)</option>
+          <option value="tv_leak_xdg">Traveling Valve Leak (demo_traveling_valve_leak.xdg)</option>
+          <option value="full_pump_rdg">Full Pump 4-Taper (demo_full_pump.rdg)</option>
+        </select>
+        <button id="btnLoadDemo" class="btn btn-accent" type="button">Load Demo</button>
+      </div>
+      <button id="btnThemeToggle" class="btn btn-theme" type="button" aria-label="Toggle dark / light mode" title="Toggle dark / light mode"><span id="themeIcon" aria-hidden="true">&#9790;</span><span id="themeLabel">Dark</span></button>
+      <span id="solverModeBadge" class="badge badge-info">Vertical Solver</span>
+      <button id="btnRunDiag" class="btn btn-primary btn-diagnose" type="button">Diagnose &amp; Balance</button>
+    </div>
+  </header>
+
+  <!-- ==================== TAB 1: PRIMARY UNIFIED WORKFLOW ==================== -->
+  <main id="viewMain" class="suite-view active">
+    <!-- Stepper: Input Data -> Results -->
+    <nav class="stepper" aria-label="Workflow steps">
+      <button id="stepBtnInput" class="step active" type="button" data-stage="input">
+        <span class="step-num">1</span>
+        <span class="step-text"><span class="step-title">Input Data</span><span class="step-sub">Card, unit &amp; well</span></span>
+      </button>
+      <span class="step-line" aria-hidden="true"></span>
+      <button id="stepBtnResults" class="step" type="button" data-stage="results">
+        <span class="step-num">2</span>
+        <span class="step-text"><span class="step-title">Results</span><span class="step-sub">Gearbox &amp; downhole output</span></span>
+      </button>
+    </nav>
+
+    <div class="workspace-grid">
+    <!-- ========== STAGE 1: INPUT DATA ========== -->
+    <div id="stageInput" class="stage active">
+      <aside class="sidebar-column input-grid">
+        <!-- 1. UPLOAD SURFACE CARD -->
+        <section class="panel panel-upload">
+          <div class="panel-header">
+            <div class="panel-title">1. Upload Surface Card</div>
+            <span class="muted-note">.DAT .DYN .XDDX .XDG .RDG .CSV</span>
+          </div>
+          <div class="panel-body">
+            <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Drop or select a dynamometer file">
+              <div class="dropzone-title">Drag &amp; Drop .DAT / .DYN / Dyno File</div>
+              <div class="dropzone-sub">Auto-parses well name, SPM, stroke length, loads &amp; positions</div>
+              <input id="fileInput" type="file" hidden accept=".xddx,.dynx,.xdg,.rdg,.dyn,.dat,.tfr,.dns,.csv,.txt,.xml" />
+            </div>
+            <div id="loadedFileBanner" class="loaded-file-pill">
+              <span id="loadedFileLabel" class="mono">Active: Fluid Pound Demo</span>
+              <span id="cardPointStats" class="badge badge-info">0 pts</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. SURFACE UNIT & COUNTERBALANCE -->
+        <section class="panel panel-unit">
+          <div class="panel-header">
+            <div class="panel-title">2. Surface Unit &amp; Counterbalance</div>
+            <span id="dbStatusBadge" class="badge badge-normal">Built-in DB</span>
+          </div>
+          <div class="panel-body">
+            <!-- Visible Database Import & Manage Toolbar -->
+            <div class="db-toolbar">
+              <label class="btn btn-sm btn-accent db-import-label" for="dbFileInput">
+                Import database.json
+                <input id="dbFileInput" type="file" hidden accept=".json" />
+              </label>
+              <button id="btnToggleDbManager" class="btn btn-sm" type="button">+ Add Unit / Stroke / CW</button>
+              <button id="btnExportDb" class="btn btn-sm btn-ghost" type="button">Export database.json</button>
+            </div>
+            <div id="dbToast" class="db-toast" style="display:none;"></div>
+
+            <!-- Visible Inline Add New Unit / Stroke / Counterweight Form -->
+            <div id="dbManagerDrawer" class="db-drawer" style="display:none;">
+              <div class="db-drawer-tabs">
+                <button class="db-subtab active" data-dbtab="dbAddUnitPane" type="button">Add Unit</button>
+                <button class="db-subtab" data-dbtab="dbAddStrokePane" type="button">Add Stroke</button>
+                <button class="db-subtab" data-dbtab="dbAddCwPane" type="button">Add Counterweight</button>
+              </div>
+
+              <div id="dbAddUnitPane" class="db-pane active">
+                <div class="form-grid">
+                  <div class="field"><label for="admUnitKey">Unit Key *</label><input id="admUnitKey" type="text" placeholder="e.g. C-640" /></div>
+                  <div class="field"><label for="admUnitDesc">Description</label><input id="admUnitDesc" type="text" placeholder="C-640D-305-144" /></div>
+                  <div class="field"><label for="admGbRating">GB Rating (in-lb) *</label><input id="admGbRating" type="number" step="1000" /></div>
+                  <div class="field"><label for="admStructLoad">Struct Load (lb) *</label><input id="admStructLoad" type="number" step="100" /></div>
+                  <div class="field"><label for="admA">Dim A (in) *</label><input id="admA" type="number" step="0.01" /></div>
+                  <div class="field"><label for="admP">Dim P (in) *</label><input id="admP" type="number" step="0.01" /></div>
+                  <div class="field"><label for="admC">Dim C (in) *</label><input id="admC" type="number" step="0.01" /></div>
+                  <div class="field"><label for="admI">Dim I (in) *</label><input id="admI" type="number" step="0.01" /></div>
+                  <div class="field"><label for="admK">Dim K (in) *</label><input id="admK" type="number" step="0.01" /></div>
+                  <div class="field"><label for="admCrankLen">Crank Len (in) *</label><input id="admCrankLen" type="number" step="0.1" /></div>
+                  <div class="field"><label for="admCrankEffect">Crank Effect (in-lb)</label><input id="admCrankEffect" type="number" step="100" value="0" /></div>
+                  <div class="field"><label for="admBUnbal">B Unbal (lb)</label><input id="admBUnbal" type="number" step="1" value="0" /></div>
+                </div>
+                <button id="btnAdmAddUnit" class="btn btn-sm btn-primary" style="width:100%;margin-top:8px;" type="button">Save Unit to Database</button>
+              </div>
+
+              <div id="dbAddStrokePane" class="db-pane">
+                <div class="form-grid">
+                  <div class="field span-2"><label for="admStrokeUnitKey">Target Unit *</label><select id="admStrokeUnitKey"></select></div>
+                  <div class="field"><label for="admStrokeLength">Stroke Length (in) *</label><input id="admStrokeLength" type="number" step="0.1" placeholder="144" /></div>
+                  <div class="field"><label for="admStrokeR">Crank Radius R (in) *</label><input id="admStrokeR" type="number" step="0.01" placeholder="47" /></div>
+                </div>
+                <button id="btnAdmAddStroke" class="btn btn-sm btn-primary" style="width:100%;margin-top:8px;" type="button">Save Stroke to Database</button>
+              </div>
+
+              <div id="dbAddCwPane" class="db-pane">
+                <div class="form-grid">
+                  <div class="field span-2"><label for="admCwType">CW Type Name *</label><input id="admCwType" type="text" placeholder="e.g. ORO+S" /></div>
+                  <div class="field"><label for="admCwWeight">Weight (lb/pc) *</label><input id="admCwWeight" type="number" step="1" /></div>
+                  <div class="field"><label for="admCwArmLength">Arm Length (in) *</label><input id="admCwArmLength" type="number" step="0.1" /></div>
+                </div>
+                <button id="btnAdmAddCw" class="btn btn-sm btn-primary" style="width:100%;margin-top:8px;" type="button">Save Counterweight to Database</button>
+              </div>
+            </div>
+
+            <div id="gbHwProfileBar"></div>
+            <div class="form-grid">
+              <div class="field" style="grid-column:1 / -1;">
+                <label for="gbUnitSearch">Search Catalog Units (Filter by Model / Size)</label>
+                <input type="text" id="gbUnitSearch" placeholder="Type to filter e.g. LC640, 640, 305-144, LUFKIN..." />
+              </div>
+              <div class="field span-2">
+                <label for="gbUnitSize">Pumping Unit</label>
+                <select id="gbUnitSize">
+                  <option value="">-- Select pumping unit --</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="gbStrokeLength">Unit Stroke (in)</label>
+                <select id="gbStrokeLength">
+                  <option value="">-- Select Unit First --</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="gbRotation">Crank Rotation</label>
+                <select id="gbRotation">
+                  <option value="-1" selected>CCW (-1)</option>
+                  <option value="1">CW (+1)</option>
+                </select>
+              </div>
+            </div>
+            <div id="gbStrokeMatchNote" class="muted-note" style="margin-top:4px;"></div>
+
+            <div class="field" style="margin-top:10px;">
+              <label for="gbCrankId">Crank Model (CBal geometry)</label>
+              <select id="gbCrankId"></select>
+              <div id="gbCrankNote" class="muted-note"></div>
+            </div>
+            <div style="margin-top:10px;">
+              <div class="cw-box-title" style="margin-bottom:4px;">Existing Counterbalance &mdash; 4 Slots (Master + Auxiliary)</div>
+              <div id="gbCbSlots"></div>
+              <div class="muted-note" style="margin-top:4px;">Existing Move (in): slide distance from outermost position (0 = max arm). Leave blank for 0.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Current gearbox load summary on the input page -->
+        <section class="panel panel-gb-current">
+          <div class="panel-header">
+            <div class="panel-title">GB Loading (Current)</div>
+            <span class="badge badge-info">Live</span>
+          </div>
+          <div class="panel-body">
+            <div class="kpi-card input-gb-kpi-card">
+              <div class="kpi-label">Gearbox Loading</div>
+              <div id="inputKpiGbLoadCurr" class="kpi-value">-- %</div>
+              <div id="inputKpiGbPeakCurr" class="kpi-sub">Peak Torque: -- in-lb</div>
+            </div>
+            <div class="muted-note" style="margin-top:12px;">Current load from the selected unit and counterweights.</div>
+          </div>
+        </section>
+
+        <!-- 3. ROD STRING & WELL / PUMP INPUTS -->
+        <section class="panel panel-wide">
+          <div class="panel-header">
+            <div class="panel-title">3. Rod String &amp; Well/Pump Inputs</div>
+            <button id="btnApplyEdits" class="btn btn-sm btn-primary" type="button">Diagnose &amp; Balance</button>
+          </div>
+          <div class="panel-body">
+            <div class="input-tabs" role="tablist">
+              <button class="tab-btn active" data-tab="tabOps" type="button">Well &amp; Pump</button>
+              <button class="tab-btn" data-tab="tabFluids" type="button">Fluids &amp; Damping</button>
+              <button class="tab-btn" data-tab="tabRods" type="button">Rod Tapers</button>
+              <button class="tab-btn" data-tab="tabSurvey" type="button">Survey</button>
+              <button class="tab-btn" data-tab="tabSurface" type="button">Surface Pts</button>
+            </div>
+
+            <!-- Well & Pump Tab -->
+            <div id="tabOps" class="tab-pane active">
+              <div class="form-grid">
+                <div class="field span-2">
+                  <label for="inWellName">Well / Lease Name</label>
+                  <input id="inWellName" type="text" />
+                </div>
+                <div class="field">
+                  <label for="inSPM">Pumping Speed (SPM)</label>
+                  <input id="inSPM" type="number" step="0.01" min="0.5" max="30" />
+                </div>
+                <div class="field">
+                  <label for="inPumpDepth">Pump Depth (ft)</label>
+                  <input id="inPumpDepth" type="number" step="1" min="100" max="20000" />
+                </div>
+                <div class="field">
+                  <label for="inPlungerSize">Plunger Diameter (in)</label>
+                  <input id="inPlungerSize" type="number" step="0.0625" min="0.5" max="6" />
+                </div>
+                <div class="field">
+                  <label for="inTubingOD">Tubing OD (in)</label>
+                  <select id="inTubingOD">
+                    <option value="1.660">1.660" (1.66" API)</option>
+                    <option value="1.900">1.900" (1.90" API)</option>
+                    <option value="2.063">2.063" (2-1/16")</option>
+                    <option value="2.375">2.375" (2-3/8")</option>
+                    <option value="2.875">2.875" (2-7/8")</option>
+                    <option value="3.500">3.500" (3-1/2")</option>
+                    <option value="4.000">4.000" (4")</option>
+                    <option value="4.500">4.500" (4-1/2")</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="inTubingID">Tubing ID (in)</label>
+                  <input id="inTubingID" type="number" step="0.001" min="0.5" />
+                </div>
+                <div class="field">
+                  <label for="inTubingAnchorDepth">Anchor Depth (ft)</label>
+                  <input id="inTubingAnchorDepth" type="number" step="1" min="0" />
+                </div>
+                <div class="field">
+                  <label for="inMeasuredStroke">Surface Stroke (in)</label>
+                  <input id="inMeasuredStroke" type="number" step="0.1" min="0" />
+                </div>
+                <div class="field">
+                  <label for="inRuntime">Runtime (hrs/day)</label>
+                  <input id="inRuntime" type="number" step="0.1" min="0.1" max="24" />
+                </div>
+                <div class="field span-2">
+                  <label class="field-inline">
+                    <input id="inTubingAnchored" type="checkbox" />
+                    <span>Tubing is Mechanically Anchored</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fluids & Damping Tab -->
+            <div id="tabFluids" class="tab-pane">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="inWaterCut">Water Cut (%)</label>
+                  <input id="inWaterCut" type="number" step="1" min="0" max="100" />
+                </div>
+                <div class="field">
+                  <label for="inOilAPI">Oil Gravity (&deg;API)</label>
+                  <input id="inOilAPI" type="number" step="0.5" min="5" max="80" />
+                </div>
+                <div class="field">
+                  <label for="inWaterSPGR">Water SpGr</label>
+                  <input id="inWaterSPGR" type="number" step="0.005" min="0.95" max="1.4" />
+                </div>
+                <div class="field">
+                  <label for="inFluidSPGR">Fluid Mixture SpGr</label>
+                  <input id="inFluidSPGR" type="number" step="0.005" min="0.5" max="1.4" />
+                </div>
+                <div class="field">
+                  <label for="inFriction">Damping Factor</label>
+                  <input id="inFriction" type="number" step="0.01" min="0.01" max="1.5" />
+                </div>
+                <div class="field">
+                  <label for="inFluidLevel">Fluid Level (ft)</label>
+                  <input id="inFluidLevel" type="number" step="1" min="0" />
+                </div>
+                <div class="field">
+                  <label for="inTubingPressure">Tubing Press (psi)</label>
+                  <input id="inTubingPressure" type="number" step="1" />
+                </div>
+                <div class="field">
+                  <label for="inCasingPressure">Casing Press (psi)</label>
+                  <input id="inCasingPressure" type="number" step="1" />
+                </div>
+                <div class="field">
+                  <label for="inStuffingBox">Stuffing Box (lbf)</label>
+                  <input id="inStuffingBox" type="number" step="1" min="0" />
+                </div>
+                <div class="field">
+                  <label for="inKnownPIP">Known PIP (psia)</label>
+                  <input id="inKnownPIP" type="number" step="1" min="0" />
+                </div>
+                <div class="field span-2">
+                  <label class="field-inline">
+                    <input id="inIncludeBuoyancy" type="checkbox" checked />
+                    <span>Include Taper-Transition Buoyancy Forces</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Rod Taper Table Tab -->
+            <div id="tabRods" class="tab-pane">
+              <div class="table-wrap">
+                <table class="data-table" id="rodTable">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Diam (in)</th>
+                      <th>Len (ft)</th>
+                      <th>Grade / Material</th>
+                      <th>E (Mpsi)</th>
+                      <th>&rho; (lb/ft&sup3;)</th>
+                      <th>Damp</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="table-actions">
+                <button id="btnAddRod" class="btn btn-sm" type="button">+ Add Taper</button>
+                <span id="rodTotalLen" class="muted-note mono">Total: 0 ft</span>
+              </div>
+            </div>
+
+            <!-- Directional Survey Tab -->
+            <div id="tabSurvey" class="tab-pane">
+              <p class="muted-note" style="margin-top:0;">
+                When survey stations (&ge; 2) are present, the solver runs the deviated implicit model with 3D dogleg Coulomb side-load friction.
+              </p>
+              <div class="table-wrap">
+                <table class="data-table" id="surveyTable">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>MD (ft)</th>
+                      <th>Inc (&deg;)</th>
+                      <th>Azi (&deg;)</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="table-actions">
+                <div>
+                  <button id="btnAddSurvey" class="btn btn-sm" type="button">+ Station</button>
+                  <button id="btnClearSurvey" class="btn btn-sm btn-ghost" type="button">Clear (Vertical)</button>
+                </div>
+                <span id="surveyStats" class="muted-note mono">0 stations</span>
+              </div>
+            </div>
+
+            <!-- Surface Card Raw Points Tab -->
+            <div id="tabSurface" class="tab-pane">
+              <div class="field">
+                <label for="inSurfaceCSV">Surface Loop Points (Position [in], Load [lbf] per line)</label>
+                <textarea id="inSurfaceCSV" class="surface-textarea" spellcheck="false"></textarea>
+              </div>
+              <div class="table-actions">
+                <span class="muted-note">Auto-normalized via <span class="mono">CheckSurfaceCard</span></span>
+                <button id="btnApplySurfacePts" class="btn btn-sm btn-primary" type="button">Apply Surface Loop</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <div class="stage-footer">
+        <span class="stage-footer-note">Review the three cards, then continue to run the diagnosis.</span>
+        <button id="btnNextToResults" class="btn btn-primary btn-next" type="button">Next: Diagnose &amp; View Results &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ========== STAGE 2: RESULTS ========== -->
+    <div id="stageResults" class="stage">
+      <div class="results-bar">
+        <button id="btnBackToInput" class="btn btn-back" type="button">&larr; Back to Input Data</button>
+        <div class="results-bar-title">
+          <span class="results-bar-label">Results</span>
+          <span id="resultsWellLabel" class="results-bar-well mono"></span>
+        </div>
+        <button id="btnExportReport" class="btn btn-accent btn-export" type="button">&#128196; Export Report</button>
+      </div>
+
+      <!-- RIGHT WORKSPACE: UNIFIED RESULTS DASHBOARD -->
+      <section class="main-column">
+        <!-- SECTION A: GEARBOX & COUNTERBALANCE OUTPUT -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Gearbox &amp; Counterbalance Output</div>
+            <span id="gbStatusBadge" class="badge badge-info">Select Unit &amp; Stroke</span>
+          </div>
+          <div class="panel-body">
+            <div class="kpi-grid gb-kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">GB Loading (Current)</div>
+                <div id="kpiGbLoadCurr" class="kpi-value">-- %</div>
+                <div id="kpiGbPeakCurr" class="kpi-sub">Peak Torque: -- in-lb</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">GB Loading (Optimized)</div>
+                <div id="kpiGbLoadOpt" class="kpi-value" style="color:var(--accent-surface);">-- %</div>
+                <div id="kpiGbPeakOpt" class="kpi-sub">Opt. Torque: -- in-lb</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">CLF (Cyclic Load Factor)</div>
+                <div id="kpiGbClf" class="kpi-value">--</div>
+                <div id="kpiGbCbeOpt" class="kpi-sub">Opt. Moment: -- in-lb</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Motor Power (Est.)</div>
+                <div id="kpiGbMotorHp" class="kpi-value">-- hp</div>
+                <div id="kpiGbPrHp" class="kpi-sub">PR Power: -- hp</div>
+              </div>
+            </div>
+
+            <!-- Recommended Counterweight Movement -->
+            <div class="cw-rec-box">
+              <div class="cw-rec-header">
+                <span class="subsection-title" style="margin:0;">Recommended Counterweight Movement</span>
+                <span class="muted-note">4 slots (master + auxiliary) &rarr; target move (in) solved from the optimized counterbalance moment &bull; 0 = outermost</span>
+              </div>
+              <div class="cw-rec-toolbar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:8px;">
+                <label class="toggle-chip" style="margin:0;">
+                  <input id="gbRecPinMode" type="checkbox" />
+                  <span>Set moves for 2 slots, solve the other 2</span>
+                </label>
+                <div id="gbRecPinFields" style="display:none;gap:8px;flex-wrap:wrap;align-items:end;">
+                  <div class="field" style="margin:0;min-width:86px;">
+                    <label for="gbRecPinSlotA" style="font-size:11px;">Slot A</label>
+                    <select id="gbRecPinSlotA">
+                      <option value="0">Slot 1</option><option value="1">Slot 2</option><option value="2">Slot 3</option><option value="3">Slot 4</option>
+                    </select>
+                  </div>
+                  <div class="field" style="margin:0;min-width:104px;">
+                    <label for="gbRecPinMoveA" style="font-size:11px;">Move A (in)</label>
+                    <input id="gbRecPinMoveA" type="number" step="0.1" placeholder="existing" />
+                  </div>
+                  <div class="field" style="margin:0;min-width:86px;">
+                    <label for="gbRecPinSlotB" style="font-size:11px;">Slot B</label>
+                    <select id="gbRecPinSlotB">
+                      <option value="0">Slot 1</option><option value="1" selected>Slot 2</option><option value="2">Slot 3</option><option value="3">Slot 4</option>
+                    </select>
+                  </div>
+                  <div class="field" style="margin:0;min-width:104px;">
+                    <label for="gbRecPinMoveB" style="font-size:11px;">Move B (in)</label>
+                    <input id="gbRecPinMoveB" type="number" step="0.1" placeholder="existing" />
+                  </div>
+                </div>
+              </div>
+              <div class="muted-note" style="margin-bottom:6px;">Change master/aux weights or existing moves directly in the table. Negative or beyond-travel recommended moves are shown as calculated (not clamped) for reference.</div>
+              <div class="table-wrap">
+                <table class="data-table" id="gbRecTable">
+                  <thead>
+                    <tr>
+                      <th>Slot</th>
+                      <th>Master Weight</th>
+                      <th>Aux Weight</th>
+                      <th class="num">Existing Move (in)</th>
+                      <th class="num">Recommended Move (in)</th>
+                      <th class="num">Slot Moment (in-lb)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gbRecBody"></tbody>
+                </table>
+              </div>
+              <div id="gbRecSummary" class="muted-note" style="margin-top:6px;"></div>
+              <div id="gbCwWarning" class="db-toast warn" style="display:none;margin-top:8px;"></div>
+            </div>
+
+            <!-- Gearbox Charts: Net Torque vs Crank Angle + Permissible Load -->
+            <div class="gb-charts-grid">
+              <div class="gb-chart-card">
+                <div class="gb-chart-title">Net Torque vs. Crank Angle</div>
+                <div class="gb-canvas-wrap">
+                  <canvas id="chartTorqueAngle"></canvas>
+                  <canvas id="chartTorqueAngleOverlay" class="gb-overlay-canvas"></canvas>
+                  <div id="tooltipTorqueAngle" class="plot-tooltip"></div>
+                </div>
+              </div>
+              <div class="gb-chart-card">
+                <div class="gb-chart-title">Permissible Load vs. Position</div>
+                <div class="gb-canvas-wrap">
+                  <canvas id="chartLoadPos"></canvas>
+                  <canvas id="chartLoadPosOverlay" class="gb-overlay-canvas"></canvas>
+                  <div id="tooltipLoadPos" class="plot-tooltip"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION B: DOWNHOLE & ROD DIAGNOSTICS OUTPUT (XDIAG-STYLE) -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Pump Fillage</div>
+            <div id="kpiFillage" class="kpi-value">-- %</div>
+            <div id="kpiNetStroke" class="kpi-sub">Net Stroke: -- in</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Production (Net)</div>
+            <div id="kpiNetBPD" class="kpi-value">-- BPD</div>
+            <div id="kpiTheoBPD" class="kpi-sub">Theoretical: -- BPD</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Gross Pump Stroke</div>
+            <div id="kpiGrossStroke" class="kpi-value">-- in</div>
+            <div id="kpiSurfaceStroke" class="kpi-sub">Surface: -- in</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Fluid Load (F<sub>o</sub>)</div>
+            <div id="kpiFluidLoad" class="kpi-value">-- lbf</div>
+            <div id="kpiPeakMinLoad" class="kpi-sub">Peak / Min: -- / -- lbf</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Est. Pump Intake (PIP)</div>
+            <div id="kpiPIP" class="kpi-value">-- psia</div>
+            <div id="kpiFluidSub" class="kpi-sub">Bubble-free fluid head</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Pattern Match Score</div>
+            <div id="kpiMatchScore" class="kpi-value">-- / 10000</div>
+            <div id="kpiMatchLabel" class="kpi-sub">Closest XDIAG Template</div>
+          </div>
+        </div>
+
+        <!-- Surface vs Downhole Pump Card Chart -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>Surface vs. Downhole Pump Card</span>
+              <span id="headerSeverityBadge" class="badge badge-normal">Ready</span>
+            </div>
+            <div class="plot-controls">
+              <button id="btnViewOverlay" class="btn btn-sm active" type="button">Overlay</button>
+              <button id="btnViewSideBySide" class="btn btn-sm" type="button">Side-by-Side</button>
+              <label class="toggle-chip">
+                <input id="chkTubingStretch" type="checkbox" />
+                <span>Tubing-Corrected Card</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="chkGroundTruth" type="checkbox" checked />
+                <span>Ground Truth</span>
+              </label>
+              <label class="toggle-chip">
+                <input id="chkRefLines" type="checkbox" checked />
+                <span>V<sub>1</sub>/V<sub>2</sub>/H<sub>3</sub>/H<sub>4</sub> Lines</span>
+              </label>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="canvasGrid" class="canvas-grid">
+              <div class="canvas-wrap" id="wrapMainPlot">
+                <canvas id="canvasMainPlot"></canvas>
+                <div id="tooltipMain" class="plot-tooltip"></div>
+              </div>
+              <div class="canvas-wrap" id="wrapPumpOnly" style="display:none;">
+                <canvas id="canvasPumpOnly"></canvas>
+                <div id="tooltipPump" class="plot-tooltip"></div>
+              </div>
+            </div>
+            <div class="legend-bar">
+              <span class="legend-item"><span class="swatch" style="background:var(--accent-surface);"></span>Surface Card</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--accent-pump);"></span>Downhole Pump Card</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--accent-notubing);"></span>Tubing-Corrected</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--accent-gt);height:2px;border-top:2px dashed var(--accent-gt);background:none;"></span>Saved Ground Truth</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--accent-cursor);"></span>Valve / Load Cursors</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Diagnostic Summary + Rod Taper Stress & % Goodman Table -->
+        <div class="two-col-panel">
+          <section class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Expert Diagnostic Analysis Report</div>
+              <span id="diagSeverityBadge" class="badge badge-normal">Normal</span>
+            </div>
+            <div class="panel-body">
+              <div id="primarySummaryBox" style="font-size:13.5px;font-weight:700;color:var(--text-primary);"></div>
+              <div id="findingsList" class="finding-list"></div>
+
+              <div class="subsection-title">Why the Pump Card Looks This Way</div>
+              <ul id="explanationList" class="bullet-list"></ul>
+
+              <div class="subsection-title">Recommended Field Actions</div>
+              <ul id="recommendationList" class="bullet-list"></ul>
+
+              <div class="subsection-title">Report Sections</div>
+              <div id="expertReportSections" class="finding-list"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Rod Taper Stress &amp; % Goodman (API 11BR)</div>
+              <span id="rodStressBadge" class="badge badge-normal">OK</span>
+            </div>
+            <div class="panel-body">
+              <div class="table-wrap">
+                <table class="data-table" id="rodStressTable">
+                  <thead>
+                    <tr>
+                      <th>Taper</th>
+                      <th>Grade</th>
+                      <th>Diam (in)</th>
+                      <th>Len (ft)</th>
+                      <th>Peak (psi)</th>
+                      <th>Min (psi)</th>
+                      <th>Bot. Min (psi)</th>
+                      <th>% Goodman</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <p id="rodStressNote" class="muted-note" style="margin-top:8px;margin-bottom:0;">
+                API Modified Goodman allowable stress computed at top of each taper. Values &gt; 100% indicate overstressed rod sections.
+              </p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ===== DEPTH MORPHING & VALIDATION (now part of Results page) ===== -->
+      <div class="section-divider"><span>Depth Morphing &amp; Validation</span></div>
+  <section id="viewAdvanced" class="embedded-view">
+    <div class="secondary-container">
+      <!-- Depth Morphing Studio -->
+      <section class="panel" style="margin-bottom:14px;">
+        <div class="panel-header">
+          <div class="panel-title">Surface-to-Pump Depth Morphing Studio (<span class="mono">0 ft &rarr; Pump Depth</span>)</div>
+          <div class="morph-controls-bar" style="margin-bottom:0;">
+            <button id="btnMorphViewAbs" class="btn btn-sm active" type="button">Absolute Load View</button>
+            <button id="btnMorphViewGhost" class="btn btn-sm" type="button">Normalized / Ghost Trail View</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="morph-controls-bar">
+            <button id="btnMorphPlay" class="btn btn-sm btn-primary" type="button">&#9654; Play</button>
+            <button id="btnMorphReset" class="btn btn-sm" type="button">&#8634; Surface (0 ft)</button>
+            <label class="toggle-chip">
+              <input id="chkMorphLoop" type="checkbox" checked />
+              <span>Loop</span>
+            </label>
+            <div class="demo-group" style="padding:2px 6px;">
+              <label for="selMorphSpeed">Speed:</label>
+              <select id="selMorphSpeed" style="padding:2px 6px;">
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x</option>
+                <option value="2">2x</option>
+              </select>
+            </div>
+            <span id="morphViewDesc" class="muted-note">Absolute Load shifts down as suspended rod weight above depth <em>z</em> is shed.</span>
+          </div>
+
+          <div class="scrubber-box">
+            <input id="morphSlider" class="scrubber-slider" type="range" min="0" max="100" step="0.5" value="0" />
+            <div id="taperTicks" class="taper-ticks"></div>
+          </div>
+
+          <div class="morph-grid">
+            <div class="morph-canvas-wrap">
+              <canvas id="canvasMorph"></canvas>
+            </div>
+
+            <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div class="readout-stack">
+                <div class="readout-tile">
+                  <div class="k">Depth (z)</div>
+                  <div id="roDepth" class="v">0 ft</div>
+                </div>
+                <div class="readout-tile">
+                  <div class="k">Current Taper</div>
+                  <div id="roTaper" class="v">-- in</div>
+                </div>
+                <div class="readout-tile">
+                  <div class="k">Remaining Rod Wt</div>
+                  <div id="roRemWeight" class="v">-- lbf</div>
+                </div>
+                <div class="readout-tile">
+                  <div class="k">Stroke Width</div>
+                  <div id="roStroke" class="v">-- in</div>
+                </div>
+                <div class="readout-tile">
+                  <div class="k">Peak Load @ z</div>
+                  <div id="roPeak" class="v">-- lbf</div>
+                </div>
+                <div class="readout-tile">
+                  <div class="k">Min Load @ z</div>
+                  <div id="roMin" class="v">-- lbf</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="k muted-note" style="font-weight:600;margin-bottom:4px;">Rod String Taper Profile (Click tick mark to jump)</div>
+                <div id="taperDiagramBar" class="taper-diagram-bar"></div>
+              </div>
+
+              <div id="roSurveyExtra" class="muted-note mono" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Verification & Ground-Truth Diff Harness -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Verification &amp; Ground-Truth Diff Harness</div>
+          <span id="gtStatusBadge" class="badge badge-info">No Ground Truth</span>
+        </div>
+        <div class="panel-body">
+          <p id="gtSummaryText" class="muted-note" style="margin-top:0;">
+            Load an XDIAG solved file (<span class="mono">.xdg</span> / <span class="mono">.rdg</span>) to compare computed downhole curve points &amp; KPIs directly against saved binary ground truth.
+          </p>
+          <div class="table-wrap">
+            <table class="data-table" id="validationTable">
+              <thead>
+                <tr>
+                  <th>Metric / Check</th>
+                  <th>Computed</th>
+                  <th>Ground Truth</th>
+                  <th>Diff</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="surveyDiagBox" style="margin-top:12px;display:none;">
+            <div class="subsection-title" style="margin-top:0;">Deviated Wellbore (<span class="mono">TEImpred</span>) Metrics</div>
+            <div id="surveyDiagDetails" class="muted-note mono"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+      <div class="stage-footer">
+        <span class="stage-footer-note">Need to change something? Edit the inputs and run again.</span>
+        <span class="stage-footer-actions">
+          <button id="btnExportReport2" class="btn btn-accent btn-export" type="button">&#128196; Export Report</button>
+          <button id="btnBackToInput2" class="btn btn-back" type="button">&larr; Back to Input Data</button>
+        </span>
+      </div>
+    </div>
+    </div>
+  </main>
+
+  <!-- ==================== TAB 2: QUICK CBE ESTIMATOR (SECONDARY) ==================== -->
+  <section id="viewQuickCbe" class="suite-view">
+    <div class="secondary-container">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Quick CBE Estimator (No Dynamometer Card Required)</div>
+          <span class="badge badge-info">API Approximation</span>
+        </div>
+        <div class="panel-body">
+          <p class="muted-note" style="margin-top:0;">
+            Estimate equivalent counterbalance moment and counterweight movement from Peak (PPRL) and Minimum (MPRL) polished rod loads.
+          </p>
+          <div id="qbHwProfileBar"></div>
+          <div class="form-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+            <div class="field" style="grid-column:1 / -1;">
+              <label for="qbUnitSearch">Search Catalog Units (Filter by Model / Size)</label>
+              <input type="text" id="qbUnitSearch" placeholder="Type to filter e.g. LC640, 640, 305-144, LUFKIN..." />
+            </div>
+            <div class="field">
+              <label for="qbPPRL">Peak Load PPRL (lb)</label>
+              <input id="qbPPRL" type="number" step="10" placeholder="e.g. 22000" />
+            </div>
+            <div class="field">
+              <label for="qbMPRL">Min Load MPRL (lb)</label>
+              <input id="qbMPRL" type="number" step="10" placeholder="e.g. 9500" />
+            </div>
+            <div class="field">
+              <label for="qbUnitSize">Pumping Unit</label>
+              <select id="qbUnitSize"></select>
+            </div>
+            <div class="field">
+              <label for="qbStrokeLength">Stroke Length (in)</label>
+              <select id="qbStrokeLength"></select>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;">
+            <div class="kpi-card">
+              <div class="kpi-label">Effective CBE</div>
+              <div id="qbEffCBE" class="kpi-value">-</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Max Torque Factor (TF<sub>max</sub>)</div>
+              <div id="qbTFmax" class="kpi-value">-</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Equivalent Moment (M<sub>ic</sub>)</div>
+              <div id="qbMic" class="kpi-value" style="color:var(--accent-surface);">-</div>
+            </div>
+          </div>
+          <div id="qbCbeNote" class="muted-note" style="margin-top:8px;"></div>
+
+          <div class="field" style="margin-top:14px;max-width:560px;">
+            <label for="qbCrankId">Crank Model (CBal geometry)</label>
+            <select id="qbCrankId"></select>
+            <div id="qbCrankNote" class="muted-note"></div>
+          </div>
+          <div style="margin-top:10px;">
+            <div class="cw-box-title" style="margin-bottom:4px;">Counterbalance Slots &mdash; 4 &times; (Master + Auxiliary)</div>
+            <div id="qbCbSlots"></div>
+            <div class="table-wrap" style="margin-top:8px;">
+              <table class="data-table" id="qbCbTable">
+                <thead>
+                  <tr>
+                    <th>Slot</th>
+                    <th>Master Weight</th>
+                    <th>Aux Weight</th>
+                    <th class="num">Recommended Move (in)</th>
+                    <th class="num">Slot Moment (in-lb)</th>
+                  </tr>
+                </thead>
+                <tbody id="qbRecBody"></tbody>
+              </table>
+            </div>
+            <div id="qbRecSummary" class="muted-note" style="margin-top:6px;"></div>
+          </div>
+          <div id="qbCwcWarning" class="db-toast warn" style="display:none;margin-top:8px;"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <footer class="app-about-wrap" aria-label="About the author">
+    <section class="app-about-card">
+      <img class="app-about-avatar" src="../newIcon/about-avatar.svg" alt="Gamal Salama" />
+      <div class="app-about-body">
+        <div class="app-about-name">Gamal Salama <span class="app-about-role">Petroleum Engineer &middot; Sucker-Rod Pumping</span></div>
+        <p class="app-about-desc">GSDyno-Suite is a dynamometer card diagnostics and gearbox balance workspace: surface &amp; downhole pump analysis, 12-harmonic &amp; deviated wave diagnostics, and counterweight movement optimization &mdash; with print-ready engineering reports.</p>
+        <div class="app-about-links">
+          <a href="mailto:Gamal.Salama86@gmail.com">&#9993; Gamal.Salama86@gmail.com</a>
+          <a href="https://wa.me/201289630938" target="_blank" rel="noopener">WhatsApp +20 128 963 0938</a>
+        </div>
+      </div>
+    </section>
+  </footer>
+
+  <script>
+  /* Layout-only wizard: Input Data <-> Results. Does not touch any calculation. */
+  (function () {
+    function $(id) { return document.getElementById(id); }
+    var inp = $('stageInput'), res = $('stageResults');
+    var stInp = $('stepBtnInput'), stRes = $('stepBtnResults');
+
+    function show(stage) {
+      var toRes = stage === 'results';
+      inp.classList.toggle('active', !toRes);
+      res.classList.toggle('active', toRes);
+      stInp.classList.toggle('active', !toRes);
+      stRes.classList.toggle('active', toRes);
+      stInp.classList.toggle('done', toRes);
+      if (toRes) {
+        var w = $('inWellName');
+        $('resultsWellLabel').textContent = w && w.value ? w.value : '';
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
+    }
+
+    function goResults() {
+      var unit = $('gbUnitSize');
+      var slots = $('gbCbSlots');
+      var hasCw = false;
+      if (slots) {
+        Array.prototype.forEach.call(slots.querySelectorAll('select[id^="gb_m_master"]'), function (s) {
+          if (Number(s.value) > 0) hasCw = true;
+        });
+      }
+      var warning = $('dbToast');
+      if (!unit || !unit.value || !hasCw) {
+        if (warning) {
+          warning.textContent = !unit || !unit.value
+            ? 'Select a pumping unit before opening Results.'
+            : 'Select at least one master counterweight before opening Results.';
+          warning.className = 'db-toast warn';
+          warning.style.display = 'block';
+        }
+        return;
+      }
+      if (warning) warning.style.display = 'none';
+      show('results');
+      var run = $('btnRunDiag');
+      if (run) run.click();
+      setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 120);
+    }
+
+    /* ---------------- Export Report (reads the DOM only; no calculations) ---------------- */
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function txt(id) { var e = $(id); return e ? (e.textContent || '').trim() : ''; }
+    function val(id) {
+      var e = $(id);
+      if (!e) return '';
+      if (e.type === 'checkbox') return e.checked ? 'Yes' : 'No';
+      if (e.tagName === 'SELECT') { var o = e.options[e.selectedIndex]; return o ? o.text.trim() : ''; }
+      return (e.value || '').trim();
+    }
+    function lab(id, fb) {
+      var l = document.querySelector('label[for="' + id + '"]');
+      return l ? l.textContent.trim() : (fb || id);
+    }
+    function dash(v) { return (v === '' || v == null) ? '&mdash;' : esc(v); }
+
+    /* ONE compact table: category header bars + 4 label/value pairs per row (8 columns) */
+    var COLS = 8;
+    function catRow(title) {
+      return '<tr class="cat"><th colspan="' + COLS + '">' + esc(title) + '</th></tr>';
+    }
+    function pairRows(pairs) {
+      var h = '';
+      for (var i = 0; i < pairs.length; i += 4) {
+        h += '<tr>';
+        for (var j = 0; j < 4; j++) {
+          var p = pairs[i + j];
+          h += p ? '<th class="k">' + esc(p[0]) + '</th><td class="v">' + dash(p[1]) + '</td>' : '<th class="k"></th><td class="v"></td>';
+        }
+        h += '</tr>';
+      }
+      return h;
+    }
+    function rodRows() {
+      var t = $('rodTable');
+      if (!t) return '';
+      var rows = '<tr class="sub"><th>#</th><th>Diam (in)</th><th>Len (ft)</th><th colspan="2">Grade / Material</th><th>E (Mpsi)</th><th>&rho; (lb/ft&sup3;)</th><th>Damp</th></tr>';
+      Array.prototype.forEach.call(t.querySelectorAll('tbody tr'), function (tr) {
+        var cells = tr.children, out = [];
+        for (var i = 0; i < 7; i++) {
+          var td = cells[i], v = '';
+          if (td) {
+            var sel = td.querySelector('select'), inp = td.querySelector('input');
+            if (sel) { var o = sel.options[sel.selectedIndex]; v = o ? o.text.trim() : ''; }
+            else if (inp) v = inp.value.trim();
+            else v = td.textContent.trim();
+          }
+          out.push(v);
+        }
+        rows += '<tr class="rod"><td>' + dash(out[0]) + '</td><td>' + dash(out[1]) + '</td><td>' + dash(out[2]) +
+          '</td><td colspan="2">' + dash(out[3]) + '</td><td>' + dash(out[4]) + '</td><td>' + dash(out[5]) + '</td><td>' + dash(out[6]) + '</td></tr>';
+      });
+      return rows;
+    }
+    function idPairs(list) {
+      return list.map(function (it) {
+        var id = it[0];
+        return [it[1] || lab(id), val(id)];
+      });
+    }
+    function tile(label, value, sub, cls) {
+      return '<div class="tile ' + (cls || '') + '"><div class="t-l">' + esc(label) + '</div><div class="t-v">' + dash(value) +
+        '</div><div class="t-s">' + (sub ? esc(sub) : '&nbsp;') + '</div></div>';
+    }
+    /* canvas (+ optional overlay) -> PNG. Flattened on the dark chart background, then
+       colour-inverted (invert + hue-rotate 180) so the page ends up white with dark text
+       and curves that keep their hue: saves ink when printed. */
+    function snap(baseId, overlayId) {
+      var b = $(baseId), o = overlayId ? $(overlayId) : null;
+      if (!b || !b.width || !b.height) return null;
+      var c = document.createElement('canvas');
+      c.width = b.width; c.height = b.height;
+      var x = c.getContext('2d');
+      if (!x) return null;
+      x.fillStyle = '#080e17';
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(b, 0, 0);
+      if (o && o.width && o.height) x.drawImage(o, 0, 0, c.width, c.height);
+      try {
+        var im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+        function cl(v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
+        for (var i = 0; i < d.length; i += 4) {
+          var r = 255 - d[i], g = 255 - d[i + 1], bl = 255 - d[i + 2];
+          var nr = cl(-0.574 * r + 1.43 * g + 0.144 * bl);
+          var ng = cl(0.426 * r + 0.43 * g + 0.144 * bl);
+          var nb = cl(0.426 * r + 1.43 * g - 0.856 * bl);
+          if (nr > 228 && ng > 228 && nb > 228) { nr = ng = nb = 255; }   /* pure white background */
+          d[i] = nr; d[i + 1] = ng; d[i + 2] = nb; d[i + 3] = 255;
+        }
+        x.putImageData(im, 0, 0);
+        return c.toDataURL('image/png');
+      } catch (e) { return null; }
+    }
+    function figure(src, caption) {
+      if (!src) return '<div class="fig missing">Chart not available &mdash; run Diagnose first.</div>';
+      return '<figure class="fig"><img src="' + src + '" alt="' + esc(caption) + '" /><figcaption>' + esc(caption) + '</figcaption></figure>';
+    }
+    function briefUnitLabel() {
+      var s = $('gbUnitSize');
+      if (!s || !s.value) return '\u2014';
+      var o = s.options[s.selectedIndex];
+      var t = o ? o.text.trim() : '';
+      if (!t) return '\u2014';
+      var parts = t.split(/\s+[\u2014\u2013]\s+|\s+-\s+/);
+      return (parts[0] || t).trim();
+    }
+    function cwOptionInfo(sel) {
+      if (!sel || !(Number(sel.value) > 0)) return null;
+      var o = sel.options[sel.selectedIndex];
+      var t = o ? o.text.trim() : '';
+      if (!t || /^none$/i.test(t)) return null;
+      var parts = t.split(/\s+-\s+/);
+      var type = parts.length > 1 ? parts[0].trim() : t.replace(/\s*@.*$/, '').trim();
+      var wm = t.match(/([\d,]+(?:\.\d+)?)\s*lb/i);
+      return { type: type, weight: wm ? wm[1] + ' lb' : '' };
+    }
+
+    function buildReport() {
+      var well = val('inWellName') || 'Unnamed well';
+      var now = new Date().toLocaleString();
+      var logoEl = document.querySelector('.brand-logo');
+      var logo = logoEl ? logoEl.src : '';
+      var fileLbl = txt('loadedFileLabel').replace(/^Active:\s*/i, '');
+      var briefUnit = briefUnitLabel();
+      var avatarUrl = '';
+      try { avatarUrl = new URL('../newIcon/about-avatar.svg', location.href).href; } catch (e) { avatarUrl = '../newIcon/about-avatar.svg'; }
+
+      /* ---- 1. input summary ---- */
+      var general = [
+        ['Well / Lease', well], ['Surface card file', fileLbl],
+        ['Card points', txt('cardPointStats')], ['Solver mode', txt('solverModeBadge')]
+      ];
+      var unit = idPairs([
+        ['gbUnitSize', 'Pumping unit'], ['gbStrokeLength', 'Unit stroke (in)'],
+        ['gbRotation', 'Crank rotation'], ['gbCrankId', 'Crank model']
+      ]);
+      if (unit.length) unit[0][1] = briefUnit;
+      for (var si = 0; si < 4; si++) {
+        var mSel = $('gb_m_master' + si), aSel = $('gb_m_aux' + si), mvInp = $('gb_m_move' + si);
+        if (!mSel || !(Number(mSel.value) > 0)) continue;
+        var mTxt = mSel.options[mSel.selectedIndex] ? mSel.options[mSel.selectedIndex].text.trim() : '';
+        var aTxt = aSel && Number(aSel.value) > 0 && aSel.options[aSel.selectedIndex] ? aSel.options[aSel.selectedIndex].text.trim() : 'None';
+        unit.push(['Slot ' + (si + 1) + ' master', mTxt]);
+        unit.push(['Slot ' + (si + 1) + ' auxiliary', aTxt]);
+        unit.push(['Slot ' + (si + 1) + ' existing move (in)', mvInp && mvInp.value.trim() !== '' ? mvInp.value.trim() : '0']);
+      }
+      var wellPump = idPairs([
+        ['inSPM'], ['inPumpDepth'], ['inPlungerSize'], ['inTubingOD'], ['inTubingID'],
+        ['inTubingAnchorDepth'], ['inMeasuredStroke'], ['inRuntime']
+      ]);
+      wellPump.push(['Tubing mechanically anchored', val('inTubingAnchored')]);
+      var fluids = idPairs([
+        ['inWaterCut'], ['inOilAPI'], ['inWaterSPGR'], ['inFluidSPGR'], ['inFriction'], ['inFluidLevel'],
+        ['inTubingPressure'], ['inCasingPressure'], ['inStuffingBox'], ['inKnownPIP']
+      ]);
+      fluids.push(['Taper-transition buoyancy forces', val('inIncludeBuoyancy')]);
+
+      var inputTable = '<section class="sec">' +
+        '<h3>Input Data Summary</h3>' +
+        '<table class="inp"><tbody>' +
+        catRow('General') + pairRows(general) +
+        catRow('Surface Unit & Counterbalance') + pairRows(unit) +
+        catRow('Well & Pump') + pairRows(wellPump) +
+        catRow('Fluids & Damping') + pairRows(fluids) +
+        catRow('Rod String (Tapers)') + rodRows() +
+        '<tr class="foot"><td colspan="' + COLS + '">Rod total: <b>' + dash(txt('rodTotalLen').replace(/^Total:\s*/i, '')) +
+          '</b> &nbsp;&bull;&nbsp; Directional survey: <b>' + dash(txt('surveyStats')) + '</b></td></tr>' +
+        '</tbody></table></section>';
+
+      /* ---- 2. gearbox & counterbalance ---- */
+      var warn = $('gbCwWarning');
+      var reportWarn = (warn && warn.style.display !== 'none') ? warn.textContent.trim() : '';
+      /* Compact report table: Slot (counterweight type + weight, small) | Existing Move | Recommended Move.
+         Master/Aux weight selects and the slot moment stay in the live app only. */
+      var recRows = '';
+      var recBody = $('gbRecBody');
+      if (recBody) {
+        Array.prototype.forEach.call(recBody.querySelectorAll('tr'), function (tr, ri) {
+          if (tr.children.length < 5) return;
+          var cSlot = tr.children[0], cAux = tr.children[2], cMove = tr.children[3], cRec = tr.children[4];
+          var mInfo = cwOptionInfo(tr.children[1].querySelector('select'));
+          if (!mInfo) return;
+          var aInfo = cwOptionInfo(cAux.querySelector('select'));
+          var slotDigits = cSlot.textContent.replace(/[^0-9]/g, '');
+          var slotNo = slotDigits || String(ri + 1);
+          var moveInp = cMove.querySelector('input');
+          var existingMove = moveInp && moveInp.value.trim() !== '' ? moveInp.value.trim() : '0';
+          var rawRec = cRec.textContent.replace(/\s+/g, ' ').trim();
+          var numM = rawRec.match(/-?\d+(?:\.\d+)?/);
+          var recNum = numM ? parseFloat(numM[0]) : NaN;
+          var tag = '';
+          if (/negative/i.test(rawRec)) {
+            tag = '<span class="rm-tag rm-bad" title="Negative &mdash; counterweight would sit outside the outer position">outside</span>';
+          } else if (/>\s*max/i.test(rawRec)) {
+            var maxM = rawRec.match(/>\s*max\s*([\d.]+)/i);
+            tag = '<span class="rm-tag rm-warn" title="Exceeds maximum physical travel' + (maxM ? ' (' + esc(maxM[1]) + ' in)' : '') + '">&gt; max</span>';
+          } else if (/\(set\)/i.test(rawRec)) {
+            tag = '<span class="rm-tag">fixed</span>';
+          }
+          var recCell = Number.isFinite(recNum)
+            ? '<span class="rec-val' + (recNum < 0 ? ' neg' : '') + '">' + esc(recNum.toFixed(2)) + ' in</span>' + tag
+            : '<span class="muted-cell">' + dash(rawRec) + '</span>';
+          var cwHtml = '<span class="cw-name">' + esc(mInfo.type) + '</span>' +
+            (mInfo.weight ? '<span class="cw-wt">' + esc(mInfo.weight) + '</span>' : '') +
+            (aInfo ? '<span class="cw-aux">+ ' + esc(aInfo.type) + (aInfo.weight ? ' &middot; ' + esc(aInfo.weight) : '') + '</span>' : '');
+          recRows += '<tr>' +
+            '<td class="slot-cell"><span class="slot-no">Slot ' + esc(slotNo) + '</span>' + cwHtml + '</td>' +
+            '<td class="num">' + esc(existingMove) + '</td>' +
+            '<td class="num rec-cell">' + recCell + '</td>' +
+            '</tr>';
+        });
+      }
+      var recSummary = txt('gbRecSummary');
+      var s2 = '<section class="sec">' +
+        '<h2>Torque Analysis and Counterbalance Detail <span class="status">' + esc(txt('gbStatusBadge')) + '</span></h2>' +
+        '<div class="tiles t4">' +
+          tile('GB Loading (Current)', txt('kpiGbLoadCurr'), txt('kpiGbPeakCurr')) +
+          tile('GB Loading (Optimized)', txt('kpiGbLoadOpt'), txt('kpiGbPeakOpt'), 'good') +
+          tile('CLF (Cyclic Load Factor)', txt('kpiGbClf'), txt('kpiGbCbeOpt')) +
+          tile('Motor Power (Est.)', txt('kpiGbMotorHp'), txt('kpiGbPrHp')) +
+        '</div>' +
+        '<h3>Recommended Counterweight Movement <small>(distance from crank pin / end of crank, in)</small></h3>' +
+        (recRows
+          ? '<table class="grid rec-tbl"><thead><tr><th>Slot / Counterweight</th><th class="num">Existing Move (in)</th><th class="num">Recommended Move (in)</th></tr></thead><tbody>' + recRows + '</tbody></table>'
+          : '<p class="note">No counterbalance slots configured.</p>') +
+        (recSummary ? '<p class="note">' + esc(recSummary) + '</p>' : '') +
+        (reportWarn ? '<div class="warnbox">' + esc(reportWarn) + '</div>' : '') +
+        '<div class="figs gbf">' +
+          figure(snap('chartTorqueAngle', 'chartTorqueAngleOverlay'), 'Net Torque vs. Crank Angle') +
+          figure(snap('chartLoadPos', 'chartLoadPosOverlay'), 'Permissible Load vs. Position') +
+        '</div>' +
+        '</section>';
+
+      /* ---- 3. surface vs downhole pump card ---- */
+      var figs = figure(snap('canvasMainPlot'), 'Surface vs. Downhole Pump Card');
+      var wp = $('wrapPumpOnly');
+      if (wp && wp.style.display !== 'none') figs += figure(snap('canvasPumpOnly'), 'Downhole Pump Card');
+      var tc = $('chkTubingStretch') && $('chkTubingStretch').checked ? 'On' : 'Off';
+      var s3 = '<section class="sec">' +
+        '<h2>Downhole Pump Card and Calculated Metrics <span class="status">' + esc(txt('headerSeverityBadge')) + '</span></h2>' +
+        '<div class="tiles t3">' +
+          tile('Pump Fillage', txt('kpiFillage'), txt('kpiNetStroke')) +
+          tile('Production (Net)', txt('kpiNetBPD'), txt('kpiTheoBPD')) +
+          tile('Gross Pump Stroke', txt('kpiGrossStroke'), txt('kpiSurfaceStroke')) +
+          tile('Fluid Load (Fo)', txt('kpiFluidLoad'), txt('kpiPeakMinLoad')) +
+          tile('Est. Pump Intake (PIP)', txt('kpiPIP'), txt('kpiFluidSub')) +
+          tile('Pattern Match Score', txt('kpiMatchScore'), txt('kpiMatchLabel')) +
+        '</div>' +
+        '<div class="figs one">' + figs + '</div>' +
+        '<div class="legend">' +
+          '<span><i style="background:#38bdf8"></i>Surface Card</span>' +
+          '<span><i style="background:#22c55e"></i>Downhole Pump Card</span>' +
+          '<span><i style="background:#a78bfa"></i>Tubing-Corrected</span>' +
+          '<span><i style="background:#f472b6"></i>Saved Ground Truth</span>' +
+          '<span><i style="background:#f59e0b"></i>Valve / Load Cursors</span>' +
+        '</div>' +
+        '<p class="note">Tubing-corrected card: ' + tc + '.</p>' +
+        '</section>';
+
+      function expertCardBody(index) {
+        var cards = $('expertReportSections') ? $('expertReportSections').querySelectorAll('.finding-card') : [];
+        if (!cards[index]) return '<p class="note">No analysis was generated for this section.</p>';
+        var copy = cards[index].cloneNode(true);
+        var head = copy.querySelector('.finding-head');
+        if (head) head.remove();
+        if (index === 5) {
+          var values = Array.prototype.slice.call(copy.querySelectorAll('span'));
+          if (values.length) {
+            var table = document.createElement('table');
+            table.className = 'summary-grid';
+            var tbody = document.createElement('tbody');
+            for (var rowIndex = 0; rowIndex < 2; rowIndex++) {
+              var row = document.createElement('tr');
+              for (var colIndex = 0; colIndex < 3; colIndex++) {
+                var cell = document.createElement('td');
+                var item = values[rowIndex * 3 + colIndex];
+                if (item) cell.appendChild(item.cloneNode(true));
+                row.appendChild(cell);
+              }
+              tbody.appendChild(row);
+            }
+            table.appendChild(tbody);
+            copy.appendChild(table);
+            var oldGrid = copy.querySelector('div');
+            if (oldGrid) oldGrid.remove();
+          }
+        }
+        return copy.innerHTML;
+      }
+      var stressBody = $('rodStressTable') ? $('rodStressTable').querySelector('tbody').innerHTML : '';
+      var stressTable = '<table class="grid"><thead><tr><th>Taper</th><th>Grade</th><th>Diameter (in)</th><th>Length (ft)</th><th>Peak (psi)</th><th>Min (psi)</th><th>Bottom Min (psi)</th><th>% Goodman</th></tr></thead><tbody>' +
+        (stressBody || '<tr><td colspan="8">No rod stress results available.</td></tr>') + '</tbody></table>';
+      var aboutCard = '<div class="about">' +
+        (avatarUrl ? '<img src="' + esc(avatarUrl) + '" alt="Gamal Salama" />' : '') +
+        '<div class="ab-body"><div class="ab-name">Gamal Salama <span class="ab-role">Petroleum Engineer &middot; Sucker-Rod Pumping</span></div>' +
+        '<div class="ab-desc">GSDyno-Suite &mdash; dynamometer card diagnostics &amp; gearbox balance: surface &amp; downhole pump analysis, 12-harmonic &amp; deviated wave diagnostics and counterweight movement optimization.</div>' +
+        '<div class="ab-links"><a href="mailto:Gamal.Salama86@gmail.com">Gamal.Salama86@gmail.com</a> &nbsp;&middot;&nbsp; <a href="https://wa.me/201289630938">WhatsApp +20 128 963 0938</a></div></div></div>';
+      var expertReport = '<div class="report-sheet report-sheet-first"><section class="sec"><h2><span class="n">1</span>Downhole Equipment Analysis</h2>' + expertCardBody(0) + '</section>' +
+        s3 +
+        '<section class="sec"><h2><span class="n">2</span>Rod Stress Analysis</h2>' + expertCardBody(1) + stressTable + '</section></div>' +
+        '<div class="report-sheet"><section class="sec"><h2><span class="n">3</span>Surface Equipment Analysis</h2>' + expertCardBody(2) + expertCardBody(5) + '</section>' +
+        s2 + '</div>' +
+        '<div class="report-sheet"><section class="sec"><h2><span class="n">4</span>Input Data Analysis</h2>' + expertCardBody(3) + '</section>' +
+        inputTable +
+        '<section class="sec"><h2><span class="n">5</span>Dynamometer Card Processing Options</h2>' + expertCardBody(4) + '</section>' +
+        aboutCard +
+        '<div class="ftr"><span>GSDyno-Suite &bull; ' + esc(well) + '</span><span>' + esc(now) + '</span></div></div>';
+
+      var css = '@page{size:A4;margin:12mm 11mm 13mm}*{box-sizing:border-box}' +
+        'body{margin:0;font-family:"Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;font-size:11px;color:#14202f;background:#e7edf5;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+        '.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 18px;background:linear-gradient(90deg,#0b111b,#12233a);color:#e7eef8;box-shadow:0 4px 16px rgba(0,0,0,.25)}' +
+        '.bar button{font:600 13px "Segoe UI",Arial;padding:8px 16px;border-radius:8px;border:1px solid #3b82f6;background:#2563eb;color:#fff;cursor:pointer}' +
+        '.bar button:hover{background:#1d4ed8}.bar button.g{background:transparent;border-color:#364968;color:#cbd5e1}' +
+        '.page{max-width:210mm;margin:14px auto;background:#fff;padding:10mm 10mm 9mm;border-radius:12px;box-shadow:0 10px 34px rgba(10,25,45,.18)}' +
+        '.report-sheet{break-before:page;page-break-before:always}.report-sheet-first{break-before:auto;page-break-before:auto}' +
+        '.hdr{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:linear-gradient(135deg,#0b1b33,#123c6b);color:#fff}' +
+        '.hdr img{width:46px;height:46px;object-fit:contain;border-radius:9px;background:#fff;padding:3px;flex:none}' +
+        '.hdr .tt{flex:1;min-width:0}.hdr .tt .a{font-size:17px;font-weight:800;letter-spacing:.2px;line-height:1.2}' +
+        '.hdr .tt .b{font-size:9.5px;color:#bfdbfe;margin-top:2px}' +
+        '.hdr .mt{text-align:right;font-size:9px;color:#bfdbfe;line-height:1.45;white-space:nowrap}' +
+        '.hero{margin:10px 0 2px;padding:8px 14px;border-radius:9px;background:linear-gradient(135deg,#0e7490,#155e75 55%,#1e3a8a);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px}' +
+        '.hero>div{min-width:0}.hero .k{font-size:8.5px;text-transform:uppercase;letter-spacing:.8px;opacity:.82}' +
+        '.hero .v{font-size:16px;font-weight:800;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:125mm}' +
+        '.hero .unit .v{font-size:13.5px;color:#e0f2fe}' +
+        '.sec{margin-top:14px}' +
+        'h2{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:0 0 8px;padding:6px 10px;background:linear-gradient(90deg,#eef4fc,#f8fbff);border-left:4px solid #1d4ed8;border-radius:4px;color:#0b1b33}' +
+        'h2 .n{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#1d4ed8;color:#fff;font-size:11.5px;flex:none}' +
+        'h2 .status{margin-left:auto;font-size:9.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;white-space:nowrap}' +
+        'h3{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:#334960;margin:11px 0 4px}h3 small{text-transform:none;letter-spacing:0;font-weight:500;color:#6b7d95}' +
+        'table{width:100%;border-collapse:collapse;break-inside:avoid}' +
+        'table.kv th{width:19%;text-align:left;font-weight:600;color:#4a5b72;background:#f5f7fb;padding:4px 7px;border:1px solid #dbe3ee;font-size:10px}' +
+        'table.kv td{width:31%;padding:4px 7px;border:1px solid #dbe3ee;font-family:Consolas,"Cascadia Mono",monospace;font-size:10px;font-weight:600}' +
+        'table.grid th{background:#143a63;color:#fff;padding:4px 7px;font-size:9.6px;text-align:left;border:1px solid #143a63}' +
+        'table.grid th.num{text-align:right}' +
+        'table.grid td{padding:4px 7px;border:1px solid #dbe3ee;font-family:Consolas,"Cascadia Mono",monospace;font-size:10px}' +
+        'table.grid tbody tr:nth-child(even){background:#f5f8fc}' +
+        'table.rec-tbl{table-layout:fixed}table.rec-tbl th:nth-child(1){width:46%}table.rec-tbl th:nth-child(2){width:23%}table.rec-tbl th:nth-child(3){width:31%}' +
+        'table.grid td.num{text-align:right}' +
+        'table.rec-tbl td.slot-cell{font-family:"Segoe UI",Arial,sans-serif;line-height:1.25}' +
+        '.slot-no{font-weight:800;color:#0b1b33;margin-right:6px}' +
+        '.cw-name{font-size:8.6px;font-weight:700;color:#334155}.cw-wt{font-size:8.2px;color:#64748b;margin-left:4px}' +
+        '.cw-aux{display:block;font-size:7.8px;color:#64748b;margin-top:1px}' +
+        '.rec-val{font-family:Consolas,"Cascadia Mono",monospace;font-weight:800;font-size:11px;color:#0b1b33}.rec-val.neg{color:#b91c1c}' +
+        '.rm-tag{display:inline-block;margin-left:5px;padding:0 5px;border-radius:99px;font-family:"Segoe UI",Arial,sans-serif;font-size:7.6px;font-weight:700;letter-spacing:.2px;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;white-space:nowrap}' +
+        '.rm-tag.rm-bad{background:#fef2f2;color:#b91c1c;border-color:#fca5a5}.rm-tag.rm-warn{background:#fffbeb;color:#92400e;border-color:#fcd34d}' +
+        '.muted-cell{color:#64748b;font-size:9px}' +
+        'table.summary-grid{width:100%;margin:10px 0;table-layout:fixed;border-collapse:separate;border-spacing:5px 4px;break-inside:avoid;page-break-inside:avoid}' +
+        'table.summary-grid td{width:33.333%;padding:6px 8px;border:1px solid #dbe3ee;border-radius:5px;background:#f5f8fc;font-size:9.6px;line-height:1.3;vertical-align:middle}' +
+        'table.summary-grid strong{font-family:Consolas,"Cascadia Mono",monospace;color:#0b1b33;white-space:nowrap}' +
+        '.tiles{display:grid;gap:7px;margin-top:6px}.t4{grid-template-columns:repeat(4,1fr)}.t3{grid-template-columns:repeat(3,1fr)}.t2{grid-template-columns:repeat(2,1fr)}' +
+        '.tile{border:1px solid #dbe3ee;border-top:3px solid #1d4ed8;border-radius:6px;padding:7px 9px;background:linear-gradient(180deg,#fff,#f8fbff);break-inside:avoid}' +
+        '.tile.good{border-top-color:#16a34a}.tile.warn{border-top-color:#d97706}' +
+        '.t-l{font-size:9.2px;text-transform:uppercase;letter-spacing:.45px;color:#4a5b72;font-weight:700}' +
+        '.t-v{font-family:Consolas,"Cascadia Mono",monospace;font-size:16px;font-weight:800;color:#0b1b33;margin:2px 0}.t-s{font-size:9.2px;color:#6b7d95}' +
+        '.warnbox{margin:4px 0;padding:4px 8px;border:1px solid #f59e0b;background:#fffbeb;color:#92400e;border-radius:6px;font-size:9px;line-height:1.25;break-inside:avoid;page-break-inside:avoid}' +
+        '.figs{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}' +
+        '.fig{margin:0;border:1px solid #cbd5e1;border-radius:7px;overflow:hidden;background:#fff;break-inside:avoid}.fig img{display:block;width:100%;height:auto}' +
+        '.figs.gbf .fig{max-width:142mm;margin:0 auto;width:100%}' +
+        'table.inp{width:100%;table-layout:fixed;border-collapse:collapse;break-inside:avoid;font-size:9.5px}' +
+        'table.inp tr{break-inside:avoid}' +
+        'table.inp tr.cat th{background:#143a63;color:#fff;text-align:left;padding:4px 8px;font-size:9.6px;letter-spacing:.5px;text-transform:uppercase;border:1px solid #143a63}' +
+        'table.inp th.k{background:#f5f7fb;color:#4a5b72;font-weight:600;text-align:left;padding:3px 6px;border:1px solid #dbe3ee;font-size:9px;width:14%}' +
+        'table.inp td.v{padding:3px 6px;border:1px solid #dbe3ee;font-family:Consolas,"Cascadia Mono",monospace;font-weight:700;font-size:9.5px;width:11%;word-break:break-word}' +
+        'table.inp tr.sub th{background:#e6edf8;color:#17407a;padding:3px 6px;font-size:9px;text-align:left;border:1px solid #dbe3ee}' +
+        'table.inp tr.rod td{padding:3px 6px;border:1px solid #dbe3ee;font-family:Consolas,"Cascadia Mono",monospace;font-size:9.5px}' +
+        'table.inp tr.foot td{padding:4px 8px;border:1px solid #dbe3ee;background:#f5f7fb;font-size:9.5px;color:#334960}' +
+        '.fig figcaption{background:#eef4fc;color:#0b1b33;font-weight:700;font-size:10px;padding:4px 10px;border-top:1px solid #dbe3ee}' +
+        '.fig.missing{padding:18px;text-align:center;background:#f5f7fb;color:#6b7d95;border-style:dashed}' +
+        '.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:9.5px;color:#4a5b72}.legend i{display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle;border-radius:2px}' +
+        '.note{font-size:9.4px;color:#5b6f88;margin:5px 0 0}' +
+        '.about{display:flex;align-items:center;gap:12px;margin-top:16px;padding:9px 11px;border:1px solid #cbd5e1;border-left:4px solid #0e7490;border-radius:8px;background:linear-gradient(90deg,#f0f9ff,#f8fafc);break-inside:avoid;page-break-inside:avoid}' +
+        '.about img{width:46px;height:46px;border-radius:10px;flex:none;border:1px solid #cbd5e1}' +
+        '.about .ab-body{min-width:0}.about .ab-name{font-size:10.8px;font-weight:800;color:#0b1b33}' +
+        '.about .ab-role{font-weight:600;color:#0e7490;font-size:9px;margin-left:5px}' +
+        '.about .ab-desc{font-size:8.8px;color:#475569;line-height:1.4;margin:2px 0 3px}' +
+        '.about .ab-links{font-size:8.8px;color:#334155;font-weight:600}.about a{color:#0e7490;text-decoration:none}' +
+        '.ftr{margin-top:14px;padding-top:7px;border-top:1px solid #dbe3ee;display:flex;justify-content:space-between;font-size:9px;color:#6b7d95}' +
+        '@media screen and (max-width:760px){' +
+          '.bar{padding:9px 12px;font-size:12px}.bar button{padding:7px 12px}' +
+          '.page{margin:8px 6px;padding:12px 11px;border-radius:10px}' +
+          '.hdr{flex-wrap:wrap;padding:10px}.hdr .mt{text-align:left;white-space:normal}.hdr .tt .a{font-size:15px}' +
+          '.hero{flex-direction:column;align-items:flex-start;gap:5px;padding:9px 12px}.hero .v{font-size:14px;white-space:normal;overflow-wrap:anywhere;max-width:100%}' +
+          '.report-sheet{overflow-x:auto;-webkit-overflow-scrolling:touch}' +
+          'h2{font-size:12.5px;flex-wrap:wrap}h2 .status{margin-left:0}' +
+          '.tiles.t4,.tiles.t3{grid-template-columns:repeat(2,minmax(0,1fr))}' +
+          'table.inp{min-width:600px}table.grid{min-width:360px}' +
+          'table.summary-grid td{font-size:9px;padding:5px 6px}' +
+          '.figs.gbf .fig{max-width:100%}' +
+          '.about{flex-direction:column;align-items:flex-start;gap:8px}.about img{width:42px;height:42px}' +
+          '.ftr{flex-direction:column;gap:3px}' +
+        '}' +
+        '@media print{body{background:#fff}.bar{display:none}.page{margin:0;max-width:none;box-shadow:none;padding:0;border-radius:0}' +
+          '.report-sheet{break-after:page;page-break-after:always;overflow:visible}.report-sheet:last-child{break-after:auto;page-break-after:auto}' +
+          '.report-sheet-first .sec{margin-top:8px}.report-sheet-first .figs{margin-top:6px;gap:6px}.report-sheet-first .fig img{max-height:75mm;object-fit:contain}.report-sheet-first .tiles{gap:5px}' +
+          '.figs.gbf{margin-top:6px;gap:6px}.figs.gbf .fig{max-width:138mm}.figs.gbf .fig img{max-height:56mm;object-fit:contain}' +
+        '}';
+
+      var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GSDyno Report - ' + esc(well) + '</title><style>' + css + '</style></head><body>' +
+        '<div class="bar"><span>Report preview &mdash; use <b>Save as PDF</b> in the print dialog</span><span>' +
+        '<button type="button" onclick="window.print()">Print / Save as PDF</button> <button type="button" class="g" onclick="window.close()">Close</button></span></div>' +
+        '<div class="page">' +
+        '<div class="hdr">' + (logo ? '<img src="' + esc(logo) + '" alt="Logo" />' : '') +
+          '<div class="tt"><div class="a">GSDyno-Suite &mdash; Engineering Report</div>' +
+          '<div class="b">Gearbox Torque &amp; Counterbalance Optimization &bull; Downhole Rod Diagnostics</div></div>' +
+          '<div class="mt">Generated<br><b>' + esc(now) + '</b></div></div>' +
+        '<div class="hero"><div><div class="k">Well / Lease</div><div class="v" title="' + esc(well) + '">' + esc(well) + '</div></div>' +
+          '<div class="unit" style="text-align:right"><div class="k">Pumping Unit</div><div class="v" title="' + esc(briefUnit) + '">' + esc(briefUnit) + '</div></div></div>' +
+        expertReport +
+        '</div></body></html>';
+      return html;
+    }
+
+    function exportReport() {
+      var html;
+      try { html = buildReport(); }
+      catch (err) { alert('Could not build the report: ' + err.message); return; }
+      var w = window.open('', '_blank');
+      if (!w) { alert('The browser blocked the report window. Please allow pop-ups for this page and try again.'); return; }
+      w.document.open();
+      w.document.write(html);
+      w.document.close();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.btn-export'), function (b) {
+      b.addEventListener('click', exportReport);
+    });
+
+    /* Dark / Light theme */
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      $('themeIcon').innerHTML = t === 'light' ? '&#9728;' : '&#9790;';
+      $('themeLabel').textContent = t === 'light' ? 'Light' : 'Dark';
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', t === 'light' ? '#eef2f7' : '#0b111b');
+      try { localStorage.setItem('gsdyno-theme', t); } catch (e) {}
+    }
+    applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+    $('btnThemeToggle').addEventListener('click', function () {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+    });
+
+    // Mirror the existing Results KPIs without changing their layout or behavior.
+    function syncCurrentGbKpis() {
+      [['kpiGbLoadCurr', 'inputKpiGbLoadCurr'], ['kpiGbPeakCurr', 'inputKpiGbPeakCurr']].forEach(function (ids) {
+        var source = $(ids[0]), target = $(ids[1]);
+        if (source && target) target.textContent = source.textContent;
+      });
+    }
+    var currentKpiObserver = new MutationObserver(syncCurrentGbKpis);
+    ['kpiGbLoadCurr', 'kpiGbPeakCurr'].forEach(function (id) {
+      var source = $(id);
+      if (source) currentKpiObserver.observe(source, { childList: true, characterData: true, subtree: true });
+    });
+    syncCurrentGbKpis();
+
+    $('btnNextToResults').addEventListener('click', goResults);
+    stRes.addEventListener('click', goResults);
+    stInp.addEventListener('click', function () { show('input'); });
+    $('btnBackToInput').addEventListener('click', function () { show('input'); });
+    $('btnBackToInput2').addEventListener('click', function () { show('input'); });
+
+    /* Any Diagnose button (top bar / card 3) reveals the results first (capture phase). */
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('#btnRunDiag, #btnApplyEdits');
+      if (!b) return;
+      var main = $('viewMain');
+      if (main && main.classList.contains('active') && !res.classList.contains('active')) show('results');
+    }, true);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRoD 2.0 — Sucker Rod Pumping System Simulation Studio</title>
+  <link rel="icon" href="../newIcon/GRod_Suite.ico" />
+  <link rel="apple-touch-icon" href="../newIcon/GRoD.png" />
+  <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GRoD"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b2a4a" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="../js/suite-brand.js"></script>
+<script defer src="../db/suite-db.js"></script>
+<script defer src="../db/cbal-model.js"></script>
+<script defer src="../js/hardware-profiles.js"></script>
+<script defer src="../js/hardware-profiles-ui.js"></script>
+</head>
+<body>
+  <!-- GLOBAL TOP TOOLBAR -->
+  <header class="app-header" id="topToolbar">
+    <div class="header-top">
+      <div class="brand">
+        <img class="brand-icon" src="../newIcon/GRoD.png" alt="GRoD" />
+        <div class="brand-badge">GRoD <span class="brand-ver">2.0</span></div>
+        <div class="brand-title">
+          <h1>GRoD 2.0 &mdash; Sucker Rod Simulation Studio</h1>
+          <span id="hdrCaseSubtitle">Wave Equation · API RP 11L · 3D Deviation · Reducer Torque · Motor Slip · PVT/IPR · Inverse Gibbs</span>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <a class="btn suite-home-btn" href="../" title="Return to GSuite Home" aria-label="GSuite Home"><img src="../newIcon/GRoD_Suite.jpeg" alt="" /></a>
+        <select id="unitSystemSelect" title="Display Unit System">
+          <option value="english">Units: US Oilfield (English)</option>
+          <option value="metric">Units: SI Metric</option>
+          <option value="canadian">Units: Canadian</option>
+        </select>
+        <button type="button" class="btn btn-amber" id="btnCatalogAdmin" title="Manage Surface Units, Cranks, Counterweights, Rod Grades &amp; Motors">⚙ Equipment Admin</button>
+        <label class="btn" style="display:inline-flex;align-items:center;gap:4px;">
+          Import Case / .xdg / .xddx
+          <input type="file" id="importInp6File" accept=".inp6,.inp6e,.rsdx,.rsvx,.xddx,.rstx,.xdg,.rdg,.imp,.xml" hidden />
+        </label>
+        <button type="button" class="btn" id="btnExportInp6">Export .inp6</button>
+        <button type="button" class="btn" id="btnToggleTheme" title="Toggle Dark / Light Theme">☀️ Light</button>
+        <span class="badge badge-ok" id="simTimestampBadge" style="font-family:var(--mono)">Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- STAGE 1: INPUT STUDIO -->
+  <div class="stage-container" id="inputWorkspace">
+    <div class="studio-body" id="studioBody">
+      <!-- Vertical Left Stepper Sidebar -->
+      <aside class="stepper-bar stepper-vertical" id="stepStepper">
+        <div class="stepper-track" role="tablist" aria-label="Input Steps">
+          <button type="button" class="step-btn active" data-step="0" data-step-id="step-0">
+            <span class="step-num">0</span>
+            <span class="step-label">Start / Case</span>
+          </button>
+          <button type="button" class="step-btn" data-step="1" data-step-id="step-1">
+            <span class="step-num">1</span>
+            <span class="step-label">Well &amp; Survey</span>
+            <span class="step-readiness ok" id="badgeStep1">Ready</span>
+          </button>
+          <button type="button" class="step-btn" data-step="2" data-step-id="step-2">
+            <span class="step-num">2</span>
+            <span class="step-label">Pump &amp; Fluid</span>
+            <span class="step-readiness ok" id="badgeStep2">Ready</span>
+          </button>
+          <button type="button" class="step-btn" data-step="3" data-step-id="step-3">
+            <span class="step-num">3</span>
+            <span class="step-label">Rod String</span>
+            <span class="step-readiness ok" id="badgeStep3">Ready</span>
+          </button>
+          <button type="button" class="step-btn" data-step="4" data-step-id="step-4">
+            <span class="step-num">4</span>
+            <span class="step-label">Surface Unit &amp; CBal</span>
+            <span class="step-readiness ok" id="badgeStep4">Ready</span>
+          </button>
+          <button type="button" class="step-btn" data-step="5" data-step-id="step-5">
+            <span class="step-num">5</span>
+            <span class="step-label">Drive &amp; Speed</span>
+            <span class="step-readiness ok" id="badgeStep5">Ready</span>
+          </button>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnToggleRail" style="width:100%;" title="Toggle Live Wellbore &amp; Pre-Check Side Rail">Hide Live Rail</button>
+      </aside>
+
+      <!-- Primary Form Column -->
+      <main class="studio-forms">
+        <div id="validationAlertBox" class="alert-box alert-bad" style="display:none;margin-bottom:14px;"></div>
+
+        <!-- STEP 0: START / CASE SETUP -->
+        <section class="step-panel active" id="step-0">
+          <div class="card">
+            <div class="card-title">
+              <span>0. Start / Case Setup</span>
+              <span class="badge badge-step">Choose How to Begin</span>
+            </div>
+            <p class="field-hint" style="margin-bottom:14px;">
+              Start a blank well case, import an existing <code>.inp6</code> / <code>.inp6e</code> file, or load one of the built-in presets below.
+            </p>
+            <div class="start-options-grid">
+              <div class="start-option-card">
+                <div class="start-option-title">New Blank Case</div>
+                <p class="field-hint">Clear all input fields and enter well, pump, rod, unit, and drive parameters from scratch.</p>
+                <button type="button" class="btn btn-primary" id="btnNewCase">+ New Case</button>
+              </div>
+              <div class="start-option-card">
+                <div class="start-option-title">Import GRoD File</div>
+                <p class="field-hint">Load an existing <code>.inp6</code> or <code>.inp6e</code> XML case file and review/edit in Step 1.</p>
+                <label class="btn btn-amber" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                  Import .inp6 / .rsdx / .xddx / .xdg
+                  <input type="file" id="step0ImportInp6File" accept=".inp6,.inp6e,.rsdx,.rsvx,.xddx,.rstx,.xdg,.rdg,.imp,.xml" hidden />
+                </label>
+              </div>
+              <div class="start-option-card">
+                <div class="start-option-title">Built-in Presets</div>
+                <p class="field-hint">Load a pre-configured example well to explore or modify.</p>
+                <select id="demoSelect" title="Load built-in well preset" style="width:100%;">
+                  <option value="">-- Select a Preset Case --</option>
+                  <option value="vertical">Preset: Vertical Mark II (5000 ft, 60% Fill)</option>
+                  <option value="deviated">Preset: Deviated Air-Bal (6120 ft, 70 Survey)</option>
+                  <option value="shallow">Preset: Shallow + Flowline Hammer (1285 ft)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="newCasePromptBox" class="alert-box alert-warn" style="display:none;margin-top:14px;">
+              <div style="font-weight:600;margin-bottom:6px;">Existing Case Data Detected</div>
+              <div id="casePromptMessage" style="margin-bottom:10px;">Do you want to save the current case as a <code>.inp6</code> file before clearing all fields for a new case?</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn btn-sm btn-primary" id="btnNewCaseSaveClear">Save .inp6 &amp; Clear</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btnNewCaseDiscardClear">Discard &amp; Clear All Fields</button>
+                <button type="button" class="btn btn-sm" id="btnNewCaseCancel">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 1: WELL & SURVEY -->
+        <section class="step-panel" id="step-1">
+          <div class="card">
+            <div class="card-title">
+              <span>1. General Well Information</span>
+              <span class="badge badge-step">Step 1 of 5</span>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label for="in_wellName">Well Name</label><input type="text" id="in_wellName" /></div>
+              <div class="field"><label for="in_company">Company</label><input type="text" id="in_company" /></div>
+              <div class="field"><label for="in_analyst">Analyst</label><input type="text" id="in_analyst" /></div>
+              <div class="field"><label for="in_caseName">Case Name</label><input type="text" id="in_caseName" /></div>
+              <div class="field"><label for="in_date">Date</label><input type="text" id="in_date" placeholder="MM/DD/YYYY" /></div>
+              <div class="field"><label for="el_runtime">Run Time (hr/day)</label><input type="number" step="1" min="1" max="24" id="el_runtime" /></div>
+              <div class="field field-wide"><label for="in_comments">Engineering Comments</label><input type="text" id="in_comments" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Wellbore Trajectory &amp; Special Configuration</span></div>
+            <select id="in_wellDevType" hidden>
+              <option value="0">Vertical Well</option>
+              <option value="1">Deviated Well</option>
+            </select>
+            <div class="seg-cards" id="trajSegCards" style="margin-bottom:12px">
+              <button type="button" class="seg-card active" data-traj="0">
+                <span class="seg-card-title">Vertical Well</span>
+                <span class="seg-card-sub">Zero dogleg friction; survey section hidden</span>
+              </button>
+              <button type="button" class="seg-card" data-traj="1">
+                <span class="seg-card-title">Deviated Well (3D Directional Survey)</span>
+                <span class="seg-card-sub">Minimum-curvature trajectory, side-load drag &amp; rod guides</span>
+              </button>
+            </div>
+            <div class="field">
+              <label class="check-label"><input type="checkbox" id="in_shallowBigBore" /> Shallow Well / Big Bore Pump (apply fluid column weight damping bias)</label>
+            </div>
+          </div>
+
+          <!-- Conditional Disclosure: Deviation Survey -->
+          <div class="card" id="sec_deviationSurvey" style="display:none">
+            <div class="card-title">
+              <span>Directional Survey, Side Loads &amp; Rod Friction</span>
+              <span class="badge badge-warn">Deviated Mode Active</span>
+            </div>
+            <div class="form-section">
+              <div class="form-section-title">Survey Header &amp; Friction / Side-Load Limits</div>
+              <div class="form-grid">
+                <div class="field"><label for="in_devDate">Survey Date</label><input type="text" id="in_devDate" placeholder="MM/DD/YYYY" /></div>
+                <div class="field"><label for="in_rodMu">Rod-Tubing Friction &mu;</label><input type="number" step="0.02" id="in_rodMu" /></div>
+                <div class="field"><label for="in_moldedRatio">Molded Guide &mu; Ratio</label><input type="number" step="0.1" id="in_moldedRatio" /></div>
+                <div class="field"><label for="in_wheeledRatio">Wheeled Guide &mu; Ratio</label><input type="number" step="0.1" id="in_wheeledRatio" /></div>
+                <div class="field"><label for="in_maxSideBase">Bare Rod Max Side <span class="unit u-load"></span></label><input type="number" id="in_maxSideBase" /></div>
+                <div class="field"><label for="in_maxSideMolded">Molded Guide Max <span class="unit u-load"></span></label><input type="number" id="in_maxSideMolded" /></div>
+                <div class="field"><label for="in_maxSideWheeled">Wheeled Guide Max <span class="unit u-load"></span></label><input type="number" id="in_maxSideWheeled" /></div>
+                <div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px;">
+                  <label class="check-label" style="margin:0;"><input type="checkbox" id="in_polyLinedTubing" /> Poly-Lined Tubing (&mu;/2)</label>
+                </div>
+              </div>
+            </div>
+            <div class="form-section">
+              <div class="form-section-title">Synthetic Build &amp; Hold Profile Generator</div>
+              <div class="form-grid">
+                <div class="field"><label for="syn_kop">KOP (ft)</label><input type="number" id="syn_kop" value="1000" /></div>
+                <div class="field"><label for="syn_build">Build Rate (&deg;/100ft)</label><input type="number" step="0.5" id="syn_build" value="2.5" /></div>
+                <div class="field"><label for="syn_maxInc">Max Inc (&deg;)</label><input type="number" step="1" id="syn_maxInc" value="25" /></div>
+                <div class="field"><label for="syn_az">Azimuth (&deg;)</label><input type="number" step="5" id="syn_az" value="45" /></div>
+              </div>
+              <div class="action-row">
+                <button type="button" class="btn btn-sm btn-primary" id="btnGenSurvey">Generate 3D Survey</button>
+                <button type="button" class="btn btn-sm" id="btnClearSurvey">Reset Vertical</button>
+              </div>
+            </div>
+            <div class="form-section">
+              <div class="form-section-title">Editable / Pasted Survey Stations (MD, Inclination, Azimuth)</div>
+              <textarea id="in_surveyText" rows="5" style="width:100%;font-family:var(--mono);font-size:11px" placeholder="0, 0, 0&#10;1000, 0, 45&#10;2000, 25, 45"></textarea>
+              <div class="action-row">
+                <button type="button" class="btn btn-sm" id="btnApplySurveyText">Apply Pasted Survey</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: PUMP & FLUID -->
+        <section class="step-panel" id="step-2">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span>2A. Pump &amp; Tubing</span><span class="badge badge-step">Step 2 of 5</span></div>
+              <div class="form-grid">
+                <div class="field"><label for="in_pumpDepth">Pump Depth (MD) <span class="unit u-depth"></span></label><input type="number" step="10" id="in_pumpDepth" /></div>
+                <div class="field"><label for="in_pumpDiam">Pump Diameter <span class="unit u-smallLen"></span></label><input type="number" step="0.125" id="in_pumpDiam" /></div>
+                <div class="field"><label for="in_tubingSize">Tubing Size</label><select id="in_tubingSize"></select></div>
+                <div class="field"><label for="in_anchorDepth">Tubing Anchor Depth <span class="unit u-depth"></span></label><input type="number" step="10" id="in_anchorDepth" /></div>
+                <div class="field"><label for="in_pumpEff">Pump Mechanical Efficiency (%)</label><input type="number" step="1" min="10" max="100" id="in_pumpEff" /></div>
+                <div class="field field-wide">
+                  <label for="in_fillOpt">Pump Fillage Option</label>
+                  <select id="in_fillOpt">
+                    <option value="1">COMPLETE (100% Fillage)</option>
+                    <option value="2">Incomplete Fillage / Fluid Pound</option>
+                    <option value="3">Gas Interference (Polytropic Compression)</option>
+                  </select>
+                </div>
+                <div class="field"><label for="in_fillInches">Incomplete Fillage <span class="unit u-smallLen"></span></label><input type="number" step="0.5" min="0" id="in_fillInches" /></div>
+                <div class="field"><label for="in_fillPct">Pump Fillage (%)</label><input type="number" step="1" min="15" max="100" id="in_fillPct" /></div>
+                <div class="field"><label for="in_freeGas">Free Gas at Intake (%)</label><input type="number" step="1" min="0" max="80" id="in_freeGas" /></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>2B. Reservoir Fluid &amp; Pressures</span></div>
+              <div class="form-grid">
+                <div class="field field-wide">
+                  <label for="in_tbgGrad">Tubing Fluid Gradient <span class="unit u-gradient"></span></label>
+                  <div class="inline-action-group">
+                    <input type="number" step="0.005" id="in_tbgGrad" />
+                    <button type="button" class="btn btn-sm btn-amber" id="btnModalGrad">Calculate Gradient&hellip;</button>
+                  </div>
+                </div>
+                <div class="field"><label for="in_thp">Tubing Head Pressure <span class="unit u-pressure"></span></label><input type="number" step="5" id="in_thp" /></div>
+                <div class="field field-wide">
+                  <label for="in_pip">Pump Intake Pressure <span class="unit u-pressure"></span></label>
+                  <div class="inline-action-group">
+                    <input type="number" step="5" id="in_pip" />
+                    <button type="button" class="btn btn-sm btn-amber" id="btnModalPip">Calculate Pump Intake&hellip;</button>
+                  </div>
+                </div>
+                <div id="fluidStore" hidden>
+                  <!-- values kept for the engine; edited only inside the "Calculate" drawers -->
+                  <input type="number" id="in_wc" /><input type="number" id="in_api" />
+                  <input type="number" id="in_fluidDepth" /><input type="number" id="in_chp" />
+                </div>
+                <div class="field"><label for="in_perfTop">Perforation Top <span class="unit u-depth"></span></label><input type="number" step="10" id="in_perfTop" /></div>
+                <div class="field"><label for="in_perfBot">Perforation Bottom <span class="unit u-depth"></span></label><input type="number" step="10" id="in_perfBot" /></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>2C. Friction, Damping &amp; Flowline</span></div>
+            <div class="form-grid">
+              <div class="field"><label for="in_upDamp">Upstroke Damping</label><input type="number" step="0.01" id="in_upDamp" placeholder="0.05" /></div>
+              <div class="field"><label for="in_dnDamp">Downstroke Damping</label><input type="number" step="0.01" id="in_dnDamp" placeholder="0.15" /></div>
+              <div class="field"><label for="in_sbFric">Stuffing Box Friction <span class="unit u-load"></span></label><input type="number" step="10" id="in_sbFric" placeholder="100" /></div>
+              <div class="field"><label for="in_pumpFric">Pump Mechanical Friction <span class="unit u-load"></span></label><input type="number" step="10" id="in_pumpFric" placeholder="200" /></div>
+              <div class="field"><label for="in_flLen">Flowline Length <span class="unit u-depth"></span> (0=Off)</label><input type="number" step="50" id="in_flLen" /></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;">
+              <label class="check-label" style="margin:0;"><input type="checkbox" id="in_autoDamping" /> GSRoD Auto-Damping</label>
+              <label class="check-label" style="margin:0;"><input type="checkbox" id="in_fluidInertia" /> Compressible Fluid Inertia (&lt;4,250 ft, &ge;2.0&Prime;)</label>
+            </div>
+            <div class="form-section" style="margin-top:12px">
+              <div class="form-section-title" style="margin-bottom:4px;">
+                <label class="check-label" style="margin:0;"><input type="checkbox" id="in_pumpAdvToggle" /> Advanced Pump &amp; Buoyancy Overrides</label>
+              </div>
+              <div id="pumpAdvancedBox" class="form-grid" style="display:none;margin-top:10px;">
+                <div class="field"><label for="in_pumpLoadCoeff">Pump Load Coeff (lb/ft/s)</label><input type="number" step="0.5" id="in_pumpLoadCoeff" /></div>
+                <div class="field"><label for="in_pumpLoadAdj">Pump Load Adj <span class="unit u-load"></span></label><input type="number" step="10" id="in_pumpLoadAdj" /></div>
+                <div class="field"><label for="in_buoyAdj">Buoyant Weight Adj <span class="unit u-load"></span></label><input type="number" step="10" id="in_buoyAdj" /></div>
+                <div class="field"><label for="in_compIdx">Fluid Compressibility Index (0&ndash;5)</label><input type="number" min="0" max="5" step="0.5" id="in_compIdx" /></div>
+                <div class="field"><label for="in_svLeak">Standing Valve Leakage <span class="unit u-rate"></span></label><input type="number" min="0" step="1" id="in_svLeak" /></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3: ROD STRING -->
+        <section class="step-panel" id="step-3">
+          <div class="card">
+            <div class="card-title">
+              <span>3. Rod String &amp; Sinker Bar Configuration (Top &rarr; Bottom)</span>
+              <div class="card-title-actions">
+                <span class="badge badge-ok" id="rodLenStatusBadge">Total: 0 / 0 ft</span>
+                <button type="button" class="btn btn-sm" id="btnQuickAddGrade">+ Add New Rod Grade</button>
+              </div>
+            </div>
+
+            <div class="sub-panel">
+              <div class="form-grid">
+                <div class="field field-wide">
+                  <label for="in_rodDesignOpt">Rod String Design Option</label>
+                  <select id="in_rodDesignOpt"></select>
+                </div>
+                <div class="field">
+                  <label for="in_rodSectionsCount">Taper Sections (1&ndash;10)</label>
+                  <input type="number" id="in_rodSectionsCount" min="1" max="10" value="3" />
+                </div>
+                <div class="field">
+                  <label for="in_lenDistMode">Length Input Mode</label>
+                  <select id="in_lenDistMode">
+                    <option value="actual">Actual Length (ft)</option>
+                    <option value="pct">Percentage (% of Pump Depth)</option>
+                  </select>
+                </div>
+                <div class="field"><label for="in_sf">Service Factor (rod loading limit)</label><select id="in_sf">
+                  <option value="1">1.00</option>
+                  <option value="0.9">0.90</option>
+                  <option value="0.8">0.80</option>
+                  <option value="0.7">0.70</option>
+                  <option value="0.6">0.60</option>
+                  <option value="0.5">0.50</option>
+                </select></div>
+              </div>
+              <div id="rodDesignControls" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-soft);">
+                <div class="form-grid">
+                  <div class="field rd-api" style="display:none"><label>API Rod Code</label><select id="rd_apiCode"></select></div>
+                  <div class="field rd-steel rd-api rd-fg"><label>Steel Rod Grade</label><select id="rd_steelGrade"></select></div>
+                  <div class="field rd-steel" style="display:none"><label>Max Rod Diam (<span class="u-smallLen"></span>)</label><select id="rd_maxDiam"></select></div>
+                  <div class="field rd-steel" style="display:none"><label>Min Rod Diam (<span class="u-smallLen"></span>)</label><select id="rd_minDiam"></select></div>
+                  <div class="field rd-fg" style="display:none"><label>FG Rod Diam (<span class="u-smallLen"></span>)</label><select id="rd_fgDiam"></select></div>
+                  <div class="field rd-fg" style="display:none"><label>Fiberglass % Depth</label><input type="number" id="rd_fgPct" value="65" min="30" max="85" step="5" /></div>
+                </div>
+                <div class="action-row">
+                  <button type="button" class="btn btn-sm btn-amber" id="btnAutoTaper">Build / Balance Rod String</button>
+                </div>
+              </div>
+              <div id="sinkerBarBox" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-soft);">
+                <div class="form-grid">
+                  <div class="field"><label class="check-label"><input type="checkbox" id="rd_incSinker" /> Include Sinker Bar</label><select id="rd_sinkerGrade"></select></div>
+                  <div class="field"><label>Sinker Bar Size (<span class="u-smallLen"></span>)</label><select id="rd_sinkerDiam"></select></div>
+                  <div class="field">
+                    <label for="rd_barLen">Bar Unit Length</label>
+                    <select id="rd_barLen">
+                      <option value="25">25 ft (Standard)</option>
+                      <option value="30">30 ft</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Total Sinker Length (<span class="u-depth"></span>)</label><input type="number" id="rd_sinkerLen" value="200" step="25" /></div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
+                  <div id="rd_sinkerCalcInfo" class="field-hint" style="margin:0;flex:1;min-width:240px;"></div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" id="btnGSRoDSinkerAuto" title="Converge sinker bar count &amp; length using GSRoD bottom stress band">GSRoD Converge Sinker</button>
+                    <button type="button" class="btn btn-sm btn-primary" id="btnApplySinkerQty">Apply Required Qty to Rod String</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Diameter (<span class="u-smallLen">in</span>)</th>
+                    <th>Rod Grade / Material</th>
+                    <th>Length (<span class="u-depth">ft</span>)</th>
+                    <th>Modulus (<span class="u-modulus">Mpsi</span>)</th>
+                    <th>MTS (<span class="u-stress">psi</span>)</th>
+                    <th>Weight (<span class="u-weightPerFt">lb/ft</span>)</th>
+                    <th>Guide Code</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="taperTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="action-row" style="justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border-soft);">
+              <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+                <button type="button" class="btn btn-sm" id="btnAddTaper">+ Add Taper</button>
+                <label class="inline-field"><input type="checkbox" id="in_addGuideWt" /> Auto Add Rod Guide Weights</label>
+                <label class="inline-field"><input type="checkbox" id="in_applyDerating" /> Slim-Hole Coupling Derating</label>
+              </div>
+              
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 4: SURFACE UNIT & CBAL -->
+        <section class="step-panel" id="step-4">
+          <div id="grodHwProfileBar"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">
+                <span>4A. Surface Pumping Unit</span>
+                <div class="card-title-actions">
+                  <button type="button" class="btn btn-sm btn-amber" id="btnEstimateUnit">Smart Unit Sizing</button>
+                  <button type="button" class="btn btn-sm" id="btnQuickAddUnit">+ Add New Unit</button>
+                </div>
+              </div>
+              <div id="txtEstimatedUnitSize" class="alert-box info" style="display:none;margin-bottom:10px;"></div>
+              <div class="form-grid">
+                <div class="field field-wide">
+                  <label for="in_unitSearch">Search Catalog Units (Filter by Model / Size)</label>
+                  <input type="text" id="in_unitSearch" placeholder="Type to filter e.g. C-912, M-640, Air..." />
+                </div>
+                <div class="field field-wide">
+                  <label for="in_unitId">Surface Unit Model</label>
+                  <select id="in_unitId"></select>
+                </div>
+                <div class="field field-wide">
+                  <label class="check-label"><input type="checkbox" id="in_isHydraulic" /> Simulate Hydraulic Pumping (Constant Velocity)</label>
+                  <div id="hydraulicOptWrap" style="display:none;margin-top:4px;">
+                    <label for="in_upTimePct" style="font-size:11px;">Upstroke Time % (20–80%)</label>
+                    <input type="number" id="in_upTimePct" value="50" min="20" max="80" />
+                  </div>
+                </div>
+              </div>
+
+              <details id="geomDetailsBox" style="margin-top:10px;" class="sub-panel">
+                <summary style="cursor:pointer;font-weight:700;font-size:12px;color:var(--accent);">Four-Bar Linkage Geometry (A, C, I, P, K, R)</summary>
+                <div class="form-grid" style="margin-top:10px;">
+                  <div class="field"><label for="in_geomA">Dim A (Front) in</label><input type="number" step="0.5" id="in_geomA" /></div>
+                  <div class="field"><label for="in_geomC">Dim C (Rear) in</label><input type="number" step="0.5" id="in_geomC" /></div>
+                  <div class="field"><label for="in_geomI">Dim I (Horiz) in</label><input type="number" step="0.5" id="in_geomI" /></div>
+                  <div class="field"><label for="in_geomP">Dim P (Pitman) in</label><input type="number" step="0.5" id="in_geomP" /></div>
+                  <div class="field"><label for="in_geomK">Dim K (Crank-Sad) in</label><input type="number" step="0.5" id="in_geomK" /></div>
+                  <div class="field"><label for="in_geomR">Dim R (Crank) in</label><input type="number" step="0.5" id="in_geomR" /></div>
+                </div>
+              </details>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>4B. Crank, Stroke &amp; Counterbalance</span><span class="badge badge-step">Step 4 of 5</span></div>
+              <div class="form-section">
+                <div class="form-section-title">Crank Hole &amp; Rotation (Wellhead to Right)</div>
+                <div class="form-grid">
+                  <div class="field field-wide"><label for="in_crankHole">Crank Hole &amp; Stroke Pair</label><select id="in_crankHole"></select></div>
+                  <div class="field"><label for="in_stroke">Surface Stroke <span class="unit u-smallLen"></span></label><input type="number" step="0.5" id="in_stroke" /></div>
+                </div>
+                <select id="in_rotKey" hidden>
+                  <option value="1">Clockwise (+1)</option>
+                  <option value="-1">Counter-Clockwise (-1)</option>
+                </select>
+                <div class="seg-cards" id="rotSegCards" style="margin-top:10px;">
+                  <button type="button" class="seg-card active" data-rot="1">
+                    <span class="seg-card-title">Clockwise (C'WISE)</span>
+                    <span class="seg-card-sub">Crank moves 12 &rarr; 3 &rarr; 6</span>
+                  </button>
+                  <button type="button" class="seg-card" data-rot="-1">
+                    <span class="seg-card-title">Counter-Clockwise (CC'WISE)</span>
+                    <span class="seg-card-sub">Crank moves 12 &rarr; 9 &rarr; 6</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <div class="form-section-title">Counterbalance Moment</div>
+                <select id="in_cbalOpt" hidden>
+                  <option value="0">Auto Balance (Optimal)</option>
+                  <option value="1">Manual CBal Moment</option>
+                  <option value="2">Min-Energy Balance (GSRoD)</option>
+                </select>
+                <div class="field" style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:14px;">
+                  <label class="check-label" style="margin:0;"><input type="checkbox" id="in_cbalAutoToggle" /> Auto-Estimate Required Counterbalance</label>
+                  <label class="check-label" style="margin:0;"><input type="checkbox" id="in_cbalMinEnerToggle" /> GSRoD Minimum-Energy Balance (Equalize Peak Amps)</label>
+                </div>
+                <div class="form-grid">
+                  <div class="field field-wide">
+                    <label for="in_actualCbal">Counterbalance Moment (in-lbs)</label>
+                    <div class="inline-action-group">
+                      <input type="number" step="1000" id="in_actualCbal" />
+                      <button type="button" class="btn btn-sm btn-amber" id="btnModalCbal">Open CBal Calculator</button>
+                    </div>
+                  </div>
+                  <div class="field" id="airMaxFieldWrap" style="display:none;"><label for="in_airMax">Air Max Press <span class="unit u-pressure"></span></label><input type="number" step="5" id="in_airMax" /></div>
+                  <div class="field" id="airMinFieldWrap" style="display:none;"><label for="in_airMin">Air Min Press <span class="unit u-pressure"></span></label><input type="number" step="5" id="in_airMin" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 5: DRIVE & SPEED -->
+        <section class="step-panel" id="step-5">
+          <div class="grid-2">
+            <!-- Left: Prime Mover -->
+            <div class="card">
+              <div class="card-title">
+                <span>5A. Prime Mover</span>
+                <button type="button" class="btn btn-sm" id="btnQuickAddMotor">+ Add New Motor</button>
+              </div>
+              <div class="form-section">
+                <div class="field"><label class="check-label"><input type="checkbox" id="el_recNemaD" /> Auto-Recommend NEMA D Motor</label></div>
+                <div class="field"><label class="check-label"><input type="checkbox" id="el_gasToggle" /> Gas Engine (Internal Combustion)</label></div>
+                <div id="gasEngineSpeedWrap" style="display:none;margin-top:8px;">
+                  <label class="inline-field"><input type="radio" name="gasSpeedType" value="gasSlow" checked /> Slow Speed (Single-Cyl)</label>
+                  <label class="inline-field"><input type="radio" name="gasSpeedType" value="gasHigh" /> High Speed (Multi-Cyl)</label>
+                </div>
+              </div>
+
+              <div class="form-grid" id="electricMotorBox">
+                <div class="field field-wide"><label for="el_motorSearch">Filter Motors (Baldor / GE / Reliance / Custom)</label><input type="text" id="el_motorSearch" placeholder="Filter motors e.g. BA100HP, 50HZ, GE..." /></div>
+                <div class="field field-wide"><label for="el_motorPreset">Motor ID Preset</label><select id="el_motorPreset"></select></div>
+                <div class="field">
+                  <label for="el_type">Slip Curve Class</label>
+                  <select id="el_type">
+                    <option value="nemaD">NEMA D High-Slip Electric</option>
+                    <option value="normalSlip">Normal-Slip Electric (NEMA B/C)</option>
+                    <option value="gasSlow">Gas Engine (Slow Speed)</option>
+                    <option value="gasHigh">Gas Engine (Multi-Cyl)</option>
+                  </select>
+                </div>
+                <div class="field"><label for="el_hp">Rated Power (HP)</label><input type="number" id="el_hp" /></div>
+                <div class="field">
+                  <label for="el_hz">Line Frequency (Hz)</label>
+                  <select id="el_hz">
+                    <option value="60">60 Hz (1200 RPM)</option>
+                    <option value="50">50 Hz (1000 RPM)</option>
+                  </select>
+                </div>
+                <div class="field"><label for="el_volts">Rated Voltage (V)</label><input type="number" step="20" id="el_volts" /></div>
+                <div class="field"><label for="el_ampsRated">Nameplate Rated Current (A, optional)</label><input type="number" min="0" step="1" id="el_ampsRated" placeholder="Use catalog or estimate" /></div>
+              </div>
+              <div id="motorLiveReadout" class="alert-box info" style="margin-top:10px;font-family:var(--mono);font-size:11.5px;"></div>
+            </div>
+
+            <!-- Right: Speed & Production Control (Strict Mutual Exclusion) -->
+            <div class="card">
+              <div class="card-title"><span>5B. Speed &amp; Production Control (Mutual Exclusion)</span><span class="badge badge-step">Step 5 of 5</span></div>
+              <select id="in_spdOpt" hidden>
+                <option value="1">1 - Input Pumping Speed (SPM)</option>
+                <option value="2">2 - Desired Production (BPD @ 24h)</option>
+                <option value="3">3 - Calculate Speed by Sheaves / VFD</option>
+              </select>
+
+              <!-- Mode 1 -->
+              <div class="mode-card active" id="spdModeCard1" data-spd-mode="1">
+                <div class="mode-card-hdr">
+                  <label><input type="radio" name="spdModeRadio" value="1" checked /> Mode 1 &mdash; Input Pumping Speed (SPM)</label>
+                </div>
+                <div class="form-grid">
+                  <div class="field"><label for="in_spm">Pumping Speed (SPM)</label><input type="number" step="0.1" id="in_spm" /></div>
+                </div>
+              </div>
+
+              <!-- Mode 2 -->
+              <div class="mode-card" id="spdModeCard2" data-spd-mode="2">
+                <div class="mode-card-hdr">
+                  <label><input type="radio" name="spdModeRadio" value="2" /> Mode 2 &mdash; Input Desired Production</label>
+                </div>
+                <div class="form-grid">
+                  <div class="field field-wide"><label for="in_desiredBpd">Pump Capacity (<span class="u-flow">bpd</span> @ 24 h/d)</label><input type="number" step="10" id="in_desiredBpd" /></div>
+                </div>
+                <div class="action-row">
+                  <button type="button" class="btn btn-sm btn-amber" id="btnModalCap">Calculate Pump Capacity by Production</button>
+                  <button type="button" class="btn btn-sm btn-amber" id="btnModalIpr">Estimate Production via IPR Curve</button>
+                </div>
+              </div>
+
+              <!-- Mode 3 -->
+              <div class="mode-card" id="spdModeCard3" data-spd-mode="3">
+                <div class="mode-card-hdr">
+                  <label><input type="radio" name="spdModeRadio" value="3" /> Mode 3 &mdash; Calculate Speed by Sheaves / VFD</label>
+                  <select id="el_spdSubMode" style="width:125px;min-height:26px;font-size:11px;">
+                    <option value="sheave">By Sheave</option>
+                    <option value="vfd">By VFD</option>
+                  </select>
+                </div>
+                <div class="form-grid">
+                  <div class="field"><label for="el_mSheave">Motor Sheave Pitch (in)</label><input type="number" step="0.5" id="el_mSheave" /></div>
+                  <div class="field"><label for="el_uSheave">Unit Sheave Pitch (in)</label><input type="number" step="1" id="el_uSheave" /></div>
+                  <div class="field"><label for="el_beltSlip">Nominal Belt Slip (%)</label><input type="number" step="0.5" id="el_beltSlip" value="1" /></div>
+                  <div class="field" id="sheaveGroovesWrap"><label for="el_sheaveGrooves">Sheave Grooves (1–12)</label><input type="number" min="1" max="12" id="el_sheaveGrooves" value="4" /></div>
+                  <div class="field" id="vfdMinWrap" style="display:none"><label for="el_vfdMinSpm">VFD Min SPM</label><input type="number" step="0.5" id="el_vfdMinSpm" value="3" /></div>
+                  <div class="field" id="vfdMaxWrap" style="display:none"><label for="el_vfdMaxSpm">VFD Max SPM</label><input type="number" step="0.5" id="el_vfdMaxSpm" value="9" /></div>
+                </div>
+                <div id="sheaveLiveReadout" class="field-hint" style="margin-top:8px;font-family:var(--mono);"></div>
+              </div>
+
+              <div class="form-section" style="margin-top:10px;">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="el_slipOn">Consider Motor Speed Variation</label>
+                    <select id="el_slipOn">
+                      <option value="1">Varied (Torque-Speed Coupling)</option>
+                      <option value="0">Constant Crank RPM</option>
+                    </select>
+                  </div>
+                  <div class="field"><label for="el_cost">Electric Cost (&cent;/kWh)</label><input type="number" step="0.5" id="el_cost" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Live Wellbore & Quick-Check Side Rail (~30%) -->
+      <aside class="live-rail" id="livePreviewRail" aria-label="Live Wellbore Schematic & Pre-Check Diagnostics">
+        <div class="live-rail-head">
+          <span>Live Wellbore &amp; Pre-Check</span>
+          <button type="button" class="btn btn-sm" id="btnCollapseRail" title="Collapse rail">&times;</button>
+        </div>
+        <div class="rail-svg-wrap" id="liveWellboreSvg"></div>
+        <div class="precheck-list" id="preCheckList"></div>
+      </aside>
+    </div>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="studio-footer-nav" id="inputFooterNav">
+      <div class="studio-footer-inner">
+        <button type="button" class="btn" id="btnNavPrev">&larr; Previous</button>
+        <span id="footerStepHint" style="font-size:12px;color:var(--text-muted);font-family:var(--mono);">Step 1 of 5</span>
+        <div class="footer-center-actions">
+          <button type="button" class="btn btn-green" id="btnDiagMode" style="display:none;" title="Open Inverse Gibbs Fourier Downhole Card Diagnostic from active well parameters">Downhole Card Diagnostic (Inverse Gibbs Fourier)</button>
+          <button type="button" class="btn btn-primary btn-run-hero" id="btnRunSim" style="display:none;">RUN Forward Simulation</button>
+          <button type="button" class="btn btn-amber" id="btnNavNext">Next &rarr;</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- STAGE 2: RESULTS COMMAND CENTER (Hidden until RUN Forward Simulation) -->
+  <div class="stage-container stage-hidden" id="resultsWorkspace">
+    <div class="results-action-bar">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button type="button" class="btn btn-amber" id="btnBackToInput">&larr; Back to Input Data</button>
+        <button type="button" class="btn btn-green" id="btnOpenGibbsDiag">Downhole Card Diagnostic</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button type="button" class="btn btn-primary" id="btnPrintReport">Print / Export PDF</button>
+        <button type="button" class="btn" id="btnExportCsv">Export Cards CSV</button>
+        <button type="button" class="btn" id="btnExportXdiagCsv" title="Export Theta XDIAG xdiag-output1.csv">Export XDIAG CSV</button>
+        <button type="button" class="btn" id="btnExportInp6FromResults">Export .inp6</button>
+        <button type="button" class="btn" id="btnPinCaseHeader">+ Pin Case for Compare</button>
+      </div>
+    </div>
+
+    <!-- Executive Health Scorecard -->
+    <div class="kpi-strip" id="globalKpiStrip"></div>
+
+    <!-- Quick What-If Bar -->
+    <div class="whatif-bar" id="whatIfBar">
+      <div style="font-weight:700;font-size:12px;color:var(--accent);padding-bottom:7px;">Quick What-If Tweaker</div>
+      <div class="whatif-field"><label for="wi_spm">Pumping Speed (SPM)</label><input type="number" step="0.1" id="wi_spm" /></div>
+      <div class="whatif-field" style="min-width:190px;"><label for="wi_crankHole">Crank Hole / Stroke</label><select id="wi_crankHole"></select></div>
+      <div class="whatif-field"><label for="wi_cbalM">CBal Moment (in-lbs)</label><input type="number" step="1000" id="wi_cbalM" /></div>
+      <div class="whatif-field" style="min-width:auto;padding-bottom:6px;"><label class="check-label" style="margin:0;"><input type="checkbox" id="wi_cbalAuto" /> Auto Bal</label></div>
+      <button type="button" class="btn btn-primary" id="btnWhatIfRerun">Re-Run</button>
+    </div>
+
+    <!-- Stage 2 View Switcher -->
+    <div class="results-view-tabs" id="resultsViewSwitch">
+      <button type="button" class="btn btn-primary" id="btnViewReport">8-Page GRoD 2.0 Engineering Report</button>
+      <button type="button" class="btn" id="btnViewDiag">Interactive Diagnostics Studio</button>
+    </div>
+
+    <!-- Default View: 7-Page Engineering Report Preview -->
+    <div id="viewReportPreview">
+      <div class="rp-inline-shell">
+        <div id="reportPreviewBody" class="rp-preview-body"></div>
+      </div>
+    </div>
+
+    <!-- Alternate View: Interactive Diagnostics Studio -->
+    <div id="viewInteractiveDiag" style="display:none;">
+      <div class="subtab-bar" id="diagSubtabBar">
+        <button type="button" class="btn btn-sm btn-primary" data-subtab="subtab-dyno">Surface &amp; Downhole Dyno</button>
+        <button type="button" class="btn btn-sm" data-subtab="subtab-torque">Reducer Torque &amp; Permissible</button>
+        <button type="button" class="btn btn-sm" data-subtab="subtab-rods">Rod Fatigue &amp; Buckling</button>
+        <button type="button" class="btn btn-sm" data-subtab="subtab-dev">3D Deviation &amp; Guides</button>
+        <button type="button" class="btn btn-sm" data-subtab="subtab-elec">Electrical Power</button>
+        <button type="button" class="btn btn-sm" data-subtab="subtab-api">API RP 11L Unit Search</button>
+        <button type="button" class="btn btn-sm" data-subtab="subtab-gibbs">Inverse Gibbs Diagnostic</button>
+        <button type="button" class="btn btn-sm" data-subtab="subtab-compare">Multi-Case Comparison</button>
+      </div>
+
+      <section class="subtab-panel active" id="subtab-dyno">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>Surface &amp; Downhole Dynamometer Cards</span><span class="badge badge-ok" id="dynoStatusBadge">Converged</span></div>
+            <div class="chart-box"><div id="chartDynoOverlay"></div><div class="chart-tooltip" id="tipDynoOverlay">Hover plot to inspect Position &amp; Load</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Downhole Pump Card (Enlarged)</span><span id="pumpCardSubtitle" style="font-size:11px;color:var(--text-muted)"></span></div>
+            <div class="chart-box"><div id="chartPumpCard"></div><div class="chart-tooltip" id="tipPumpCard">Hover plot to inspect Downhole Stroke &amp; Pump Load</div></div>
+          </div>
+          <div class="card"><div class="card-title"><span>Wave Equation Summary</span></div><div class="summary-kv" id="waveSummaryKv"></div></div>
+          <div class="card"><div class="card-title"><span>Wave Equation vs. API RP 11L</span></div><div class="summary-kv" id="waveVsApiKv"></div><div class="alert-box info" id="waveAlertsBox" style="display:none"></div></div>
+        </div>
+        <div class="card" id="expertScoreCard" style="margin-top:14px;">
+          <div class="card-title">
+            <span>GSRoD Expert System Design Score &amp; Verification</span>
+            <span id="expertScoreBadge" class="badge"></span>
+          </div>
+          <div id="expertScoreBody"></div>
+        </div>
+      </section>
+
+      <section class="subtab-panel" id="subtab-torque">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>Gearbox Reducer Torque vs. Crank Angle</span><span id="torqueSummaryBadge" class="badge badge-ok"></span></div>
+            <div class="chart-box"><div id="chartTorque"></div><div class="chart-tooltip" id="tipTorque">Hover to inspect Net, Rod &amp; Counterbalance Torque</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>Permissible Load Diagram (Up &amp; Down Envelopes)</span></div>
+            <div class="chart-box"><div id="chartPermissible"></div><div class="chart-tooltip" id="tipPermissible">Surface Card plotted inside Gearbox Rating Envelope</div></div>
+          </div>
+          <div class="card" style="grid-column:1 / -1;"><div class="card-title"><span>Gearbox &amp; Counterbalance Metrics</span></div><div class="summary-kv" id="torqueKv"></div></div>
+        </div>
+      </section>
+
+      <section class="subtab-panel" id="subtab-rods">
+        <div class="card">
+          <div class="card-title"><span>Fatigue Loading by Taper</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Taper</th><th>Grade / Criterion</th><th class="num">Depth Range</th><th class="num">Diam (<span class="u-smallLen"></span>)</th><th class="num">Max Load (<span class="u-load"></span>)</th><th class="num">Min Load (<span class="u-load"></span>)</th><th class="num">Max Stress (<span class="u-stress"></span>)</th><th class="num">Min Stress (<span class="u-stress"></span>)</th><th class="num">Allowable (<span class="u-stress"></span>)</th><th class="num">Loading %</th><th>Status</th></tr></thead>
+              <tbody id="rodLoadingTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-title"><span>Axial Force &amp; Effective Buckling vs. Depth</span></div><div class="chart-box"><div id="chartAxial"></div><div class="chart-tooltip" id="tipAxial">Compression (Effective Axial &lt; 0) triggers buckling</div></div></div>
+          <div class="card"><div class="card-title"><span>Pumping Speed Sensitivity Sweep (2&ndash;14 SPM)</span></div><div class="chart-box"><div id="chartSpmSweep"></div><div class="chart-tooltip" id="tipSpmSweep">API RP 11L Net BPD, Peak Torque &amp; Rod Load % vs SPM</div></div></div>
+        </div>
+      </section>
+
+      <section class="subtab-panel" id="subtab-dev">
+        <div class="grid-2">
+          <div class="card"><div class="card-title"><span>Directional Wellbore Plan (Minimum Curvature)</span></div><div class="chart-box"><div id="chartWellboreProfile"></div><div class="chart-tooltip" id="tipWellboreProfile">TVD vs Horizontal Closure</div></div></div>
+          <div class="card"><div class="card-title"><span>Rod Side Load &amp; Coulomb Drag along MD</span></div><div class="chart-box"><div id="chartSideLoad"></div><div class="chart-tooltip" id="tipSideLoad">Side load per rod vs thresholds</div></div></div>
+          <div class="card" style="grid-column:1 / -1;">
+            <div class="card-title"><span>Recommended Rod Guide Placement &amp; Deviation Summary</span></div>
+            <div class="summary-kv" id="devSummaryKv" style="margin-bottom:10px"></div>
+            <div class="table-wrap" style="max-height:310px;overflow-y:auto">
+              <table class="data-table"><thead><tr><th class="num">MD</th><th class="num">TVD</th><th class="num">Inc (&deg;)</th><th class="num">DLS</th><th class="num">Side/Rod</th><th class="num">Eff. Buckling</th><th>Guide Type</th><th class="num">Guides/Rod</th></tr></thead><tbody id="guideTableBody"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="subtab-panel" id="subtab-elec">
+        <div class="grid-2">
+          <div class="card"><div class="card-title"><span>Motor Input Power (kW) &amp; Line Current (Amps)</span></div><div class="chart-box"><div id="chartElectrical"></div><div class="chart-tooltip" id="tipElectrical">Input kW &amp; Amps across crank cycle</div></div></div>
+          <div class="card"><div class="card-title"><span>Electric &amp; Power Summary</span></div><div class="summary-kv" id="elecKv"></div></div>
+        </div>
+      </section>
+
+      <section class="subtab-panel" id="subtab-api">
+        <div class="grid-1-2">
+          <div class="card">
+            <div class="card-title"><span>Automated Unit / Stroke / Rod String Optimizer</span><div class="card-title-actions"><label class="inline-field">Target (<span class="u-flow"></span>): <input type="number" id="opt_targetRate" value="250" style="width:85px" /></label><button type="button" class="btn btn-sm btn-primary" id="btnRunApiSearch">Search Designs</button></div></div>
+            <div class="table-wrap" style="max-height:420px;overflow-y:auto"><table class="data-table"><thead><tr><th>Unit</th><th>Type</th><th class="num">Stroke</th><th class="num">SPM</th><th>API Rod</th><th class="num">Rate</th><th class="num">PPRL</th><th class="num">PT (M)</th><th class="num">Red %</th><th class="num">Rod %</th><th class="num">BHP</th><th></th></tr></thead><tbody id="apiSearchBody"></tbody></table></div>
+          </div>
+          <div class="card"><div class="card-title"><span>API RP 11L Scorecard</span></div><div class="summary-kv" id="apiFullKv"></div></div>
+        </div>
+      </section>
+
+      <section class="subtab-panel" id="subtab-gibbs">
+        <div class="card" id="gibbsTabMount"></div>
+      </section>
+
+      <section class="subtab-panel" id="subtab-compare">
+        <div class="card">
+          <div class="card-title"><span>Multi-Case Engineering Comparison</span><div class="card-title-actions"><button type="button" class="btn btn-sm btn-primary" id="btnPinCase">+ Pin Current Case</button><button type="button" class="btn btn-sm" id="btnClearCases">Clear Cases</button></div></div>
+          <div class="grid-2">
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Case Label</th><th>Unit / Stroke / SPM</th><th class="num">PPRL</th><th class="num">MPRL</th><th class="num">Net BPD</th><th class="num">Peak Tq (M)</th><th class="num">Red %</th><th class="num">Rod %</th><th class="num">$/mo</th></tr></thead><tbody id="caseCompareBody"></tbody></table></div>
+            <div class="chart-box"><div id="chartCaseCompare"></div><div class="chart-tooltip" id="tipCaseCompare">Pin 2+ runs to overlay Surface Dynamometer Cards</div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ABOUT THE AUTHOR -->
+  <footer class="app-about-wrap" aria-label="About the author">
+    <section class="app-about-card">
+      <img class="app-about-avatar" src="../newIcon/about-avatar.svg" alt="Gamal Salama" />
+      <div class="app-about-body">
+        <div class="app-about-name">Gamal Salama <span class="app-about-role">Petroleum Engineer &middot; Sucker-Rod Pumping</span></div>
+        <p class="app-about-desc">GRoD 2.0 is a sucker-rod pumping design and simulation studio: wave-equation prediction, API RP 11L, deviated wellbores, reducer torque &amp; counterbalance, motor slip, PVT/IPR and inverse Gibbs downhole diagnostics &mdash; with print-ready engineering reports.</p>
+        <div class="app-about-links">
+          <a href="mailto:Gamal.Salama86@gmail.com">&#9993; Gamal.Salama86@gmail.com</a>
+          <a href="https://wa.me/201289630938" target="_blank" rel="noopener">WhatsApp +20 128 963 0938</a>
+        </div>
+      </div>
+    </section>
+  </footer>
+
+  <!-- SLIDE-OVER DRAWERS BACKDROP -->
+  <div class="grod-drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <!-- DRAWER 1: AUTO-CALCULATE PIP (Fluid Level Dead Oil) -->
+  <aside class="grod-drawer" id="drawerPip" hidden aria-hidden="true">
+    <div class="grod-drawer-hdr"><h3>Auto-Calculate PIP (Acoustic Fluid Level)</h3><button type="button" class="btn btn-sm drawer-close">&times;</button></div>
+    <div class="grod-drawer-body">
+      <div class="form-grid">
+        <div class="field"><label for="pip_api">Oil Gravity (&deg;API)</label><input type="number" step="0.5" id="pip_api" value="35" /></div>
+        <div class="field"><label for="pip_wc">Water Cut (%)</label><input type="number" step="1" id="pip_wc" value="0" /></div>
+        <div class="field"><label for="pip_fl">True Fluid Depth from Surf <span class="unit u-depth"></span></label><input type="number" id="pip_fl" value="4200" /></div>
+        <div class="field"><label for="pip_chp">Casing Head Press <span class="unit u-pressure"></span></label><input type="number" id="pip_chp" value="35" /></div>
+        <div class="field"><label for="pip_wsg">Water SG</label><input type="number" step="0.01" id="pip_wsg" value="1.02" /></div>
+      </div>
+      <div class="summary-kv" id="pipOutputKv" style="margin-top:16px"></div>
+    </div>
+    <div class="grod-drawer-ftr">
+      <button type="button" class="btn drawer-close">Cancel</button>
+      <button type="button" class="btn btn-primary" id="btnApplyPip">Apply PIP to Well</button>
+    </div>
+  </aside>
+
+  <!-- DRAWER 2: AUTO-CALCULATE TUBING GRADIENT -->
+  <aside class="grod-drawer" id="drawerGrad" hidden aria-hidden="true">
+    <div class="grod-drawer-hdr"><h3>Auto-Calculate Tubing Fluid Gradient (No Free Gas)</h3><button type="button" class="btn btn-sm drawer-close">&times;</button></div>
+    <div class="grod-drawer-body">
+      <div class="form-grid">
+        <div class="field"><label for="grad_api">Oil Gravity (&deg;API)</label><input type="number" step="0.5" id="grad_api" value="35" /></div>
+        <div class="field"><label for="grad_wc">Water Cut (%)</label><input type="number" step="1" id="grad_wc" value="0" /></div>
+        <div class="field"><label for="grad_wsg">Water Specific Gravity</label><input type="number" step="0.01" id="grad_wsg" value="1.02" /></div>
+      </div>
+      <div class="summary-kv" id="gradOutputKv" style="margin-top:16px"></div>
+    </div>
+    <div class="grod-drawer-ftr">
+      <button type="button" class="btn drawer-close">Cancel</button>
+      <button type="button" class="btn btn-primary" id="btnApplyGrad">Apply Gradient to Well</button>
+    </div>
+  </aside>
+
+  <!-- DRAWER 3: CBAL COUNTERWEIGHT OPTIMIZER -->
+  <aside class="grod-drawer drawer-wide" id="drawerCbal" hidden aria-hidden="true">
+    <div class="grod-drawer-hdr"><h3>Counterbalance Counterweight Optimizer (CBal)</h3><button type="button" class="btn btn-sm drawer-close">&times;</button></div>
+    <div class="grod-drawer-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <span class="badge badge-step" id="cbal_rotReadout">Rotation: Clockwise (+1)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <label class="btn btn-sm">Import .cbl / .cblx<input type="file" id="cbal_importFile" accept=".cbl,.cblx,.xblx,.xml" hidden /></label>
+          <button type="button" class="btn btn-sm" id="btnQuickAddCrank">+ Add New Crank</button>
+          <button type="button" class="btn btn-sm" id="btnQuickAddCwt">+ Add New Counterweight</button>
+        </div>
+      </div>
+      <div id="cbalHwProfileBar"></div>
+      <div class="form-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr));">
+        <div class="field" style="grid-column:1 / -1;"><label for="cbal_crankId">Crank Model (ID)</label><select id="cbal_crankId"></select></div>
+        <div class="field" style="grid-column:1 / -1;"><div class="field-hint" id="cbal_crankInfo" style="margin:0;"></div></div>
+        <div class="field" style="grid-column:1 / -1;"><label for="cbal_targetM">Balanced Target M (M in-lbf)</label><input type="number" id="cbal_targetM" value="1540" /></div>
+      </div>
+      <div class="sub-panel" style="margin-top:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+          <strong style="font-size:12px;">Counterweight Slots &mdash; Master + Auxiliary</strong>
+          <span class="field-hint" style="margin:0;">Leave Move blank for Auto-solve; Move = 0 is the outermost position. Negative or beyond-max moves are accepted and flagged as out of range.</span>
+        </div>
+        <div id="cbalSlots"></div>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table class="data-table" id="cbalMoveTable">
+            <thead>
+              <tr>
+                <th>Slot</th>
+                <th>Master Weight</th>
+                <th>Auxiliary Weight</th>
+                <th class="num">Input Move (in)</th>
+                <th class="num">Output Move (in)</th>
+                <th class="num">Slot Moment (in-lbf)</th>
+              </tr>
+            </thead>
+            <tbody id="cbalMoveBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="chart-box"><div id="chartCbalGraphic"></div></div>
+        <div class="summary-kv" id="cbalOutputKv" style="align-content:start;"></div>
+      </div>
+    </div>
+    <div class="grod-drawer-ftr">
+      <button type="button" class="btn drawer-close">Close</button>
+      <button type="button" class="btn btn-amber" id="btnApplyCbalToUnit">Apply Existing Moment to Well</button>
+    </div>
+  </aside>
+
+  <!-- DRAWER 4: CALCULATE PUMP CAPACITY BY PRODUCTION -->
+  <aside class="grod-drawer drawer-wide" id="drawerCap" hidden aria-hidden="true">
+    <div class="grod-drawer-hdr"><h3>Calculate Pump Capacity by Production</h3><button type="button" class="btn btn-sm drawer-close">&times;</button></div>
+    <div class="grod-drawer-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="display:flex;gap:6px;" id="capDrawerTabs">
+          <button type="button" class="btn btn-sm btn-primary" data-cap-tab="capTabInput">Input Data</button>
+          <button type="button" class="btn btn-sm" data-cap-tab="capTabOut">Predicted Quantities</button>
+          <button type="button" class="btn btn-sm" data-cap-tab="capTabGraph">Graphic Representation</button>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" id="btnCalcPvt">Calculate</button>
+      </div>
+      <div id="capTabInput" class="cap-tab-panel">
+        <div class="form-grid">
+          <div class="field"><label for="pvt_api">Oil Gravity (&deg;API)</label><input type="number" id="pvt_api" value="35" /></div>
+          <div class="field"><label for="pvt_gasSG">Gas Spec Gravity</label><input type="number" step="0.02" id="pvt_gasSG" value="0.7" /></div>
+          <div class="field"><label for="pvt_temp">Pump Temp <span class="unit u-temp"></span></label><input type="number" id="pvt_temp" value="140" /></div>
+          <div class="field"><label for="pvt_gor">Producing GOR <span class="unit u-gor"></span></label><input type="number" id="pvt_gor" value="350" /></div>
+          <div class="field"><label for="pvt_sepP">Separator Press <span class="unit u-pressure"></span></label><input type="number" id="pvt_sepP" value="40" /></div>
+          <div class="field"><label for="pvt_pb">Known Pb (0=calc) <span class="unit u-pressure"></span></label><input type="number" id="pvt_pb" value="0" /></div>
+          <div class="field"><label for="cap_mu">Viscosity (cp)</label><input type="number" id="cap_mu" value="4.5" /></div>
+          <div class="field"><label for="cap_clr">Plunger Clearance (in)</label><input type="number" step="0.001" id="cap_clr" value="0.003" /></div>
+          <div class="field"><label for="cap_plen">Plunger Length (ft)</label><input type="number" step="0.5" id="cap_plen" value="4" /></div>
+          <div class="field"><label for="cap_vent">Gas Venting Eff (%)</label><input type="number" id="cap_vent" value="50" /></div>
+          <div class="field"><label for="cap_start">Startup Fill % / Time %</label><input type="text" id="cap_start" value="95 / 20" /></div>
+          <div class="field"><label for="cap_down">Pumpdown Fill % / Time %</label><input type="text" id="cap_down" value="70 / 80" /></div>
+        </div>
+      </div>
+      <div id="capTabOut" class="cap-tab-panel" style="display:none">
+        <div class="form-section"><div class="form-section-title">PVT Fluid Summary</div><div class="summary-kv" id="pvtOutputKv"></div></div>
+        <div class="form-section"><div class="form-section-title">Pump Slippage &amp; Volumetric Capacity</div><div class="summary-kv" id="capOutputKv"></div></div>
+      </div>
+      <div id="capTabGraph" class="cap-tab-panel" style="display:none">
+        <div class="chart-box"><div id="chartCapGraphic"></div></div>
+      </div>
+    </div>
+    <div class="grod-drawer-ftr">
+      <button type="button" class="btn drawer-close">Close</button>
+      <button type="button" class="btn btn-primary" id="btnApplyCapToBpd">Apply Capacity to Desired Prod</button>
+    </div>
+  </aside>
+
+  <!-- DRAWER 5: ESTIMATE PRODUCTION VIA IPR CURVE -->
+  <aside class="grod-drawer drawer-wide" id="drawerIpr" hidden aria-hidden="true">
+    <div class="grod-drawer-hdr"><h3>Estimate Production via Reservoir IPR Curve</h3><button type="button" class="btn btn-sm drawer-close">&times;</button></div>
+    <div class="grod-drawer-body">
+      <div class="form-grid">
+        <div class="field field-wide"><label for="ipr_mode">IPR Model</label>
+          <select id="ipr_mode">
+            <option value="Vogel">Vogel Solution-Gas Drive</option>
+            <option value="Composite">Composite (PI above Pb + Vogel below Pb)</option>
+            <option value="Fetkovich">Fetkovich Multipoint Log-Log OLS</option>
+          </select>
+        </div>
+        <div class="field"><label for="ipr_pr">Static Res Press Pr <span class="unit u-pressure"></span></label><input type="number" id="ipr_pr" /></div>
+        <div class="field"><label for="ipr_pb">Bubble Point Pb <span class="unit u-pressure"></span></label><input type="number" id="ipr_pb" /></div>
+        <div class="field"><label for="ipr_rd">Reservoir Depth <span class="unit u-depth"></span></label><input type="number" id="ipr_rd" /></div>
+        <div class="field"><label for="ipr_pwf">Test Pwf <span class="unit u-pressure"></span></label><input type="number" id="ipr_pwf" /></div>
+        <div class="field"><label for="ipr_qo">Test Oil Rate <span class="unit u-flow"></span></label><input type="number" id="ipr_qo" /></div>
+        <div class="field"><label for="ipr_qw">Test Water Rate <span class="unit u-flow"></span></label><input type="number" id="ipr_qw" /></div>
+      </div>
+      <div style="margin-top:10px;">
+        <label class="field-label-block" for="ipr_fetkText">Fetkovich Multipoint (Pwf, TotalRate per line):</label>
+        <textarea id="ipr_fetkText" rows="3" style="width:100%;font-family:var(--mono);font-size:11px">1600, 120&#10;1200, 260&#10;800, 380</textarea>
+      </div>
+      <div class="action-row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-sm btn-primary" id="btnCalcIpr">Update IPR Curve</button>
+      </div>
+      <div class="grid-2">
+        <div class="chart-box"><div id="chartIpr"></div><div class="chart-tooltip" id="tipIpr">Reservoir IPR &amp; Nodal Operating Point</div></div>
+        <div class="summary-kv" id="iprOutputKv" style="align-content:start;"></div>
+      </div>
+    </div>
+    <div class="grod-drawer-ftr">
+      <button type="button" class="btn drawer-close">Close</button>
+      <button type="button" class="btn btn-amber" id="btnSyncIprPip">Set Well PIP to IPR PIP</button>
+      <button type="button" class="btn btn-primary" id="btnApplyIprRate">Apply Target Rate to Desired Prod</button>
+    </div>
+  </aside>
+
+  <!-- DRAWER 6: DOWNHOLE CARD DIAGNOSTIC (INVERSE GIBBS) -->
+  <aside class="grod-drawer drawer-wide" id="drawerGibbs" hidden aria-hidden="true">
+    <div class="grod-drawer-hdr"><h3>Downhole Card Diagnostic (Inverse Gibbs Fourier)</h3><button type="button" class="btn btn-sm drawer-close">&times;</button></div>
+    <div class="grod-drawer-body" id="gibbsDrawerMount">
+      <div id="gibbsDiagInner">
+        <div class="card-title">
+          <span>Inverse Gibbs Fourier Downhole Card Diagnostic</span>
+          <div class="card-title-actions">
+            <label class="btn btn-sm">Upload .dyn/.dat/.dns/.xdg/CSV<input type="file" id="diag_csvFile" accept=".dat,.dyn,.tfr,.dns,.dynx,.xddx,.rstx,.xdg,.rdg,.csv,.txt" hidden /></label>
+            <button type="button" class="btn btn-sm" id="btnLoadPredSurf">Use Predicted Surface Card</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnRunGibbs">Compute Downhole Card</button>
+            <button type="button" class="btn btn-sm btn-green" id="btnRunDiagSim" style="display:none;" title="Calculate actual unit loading, gearbox torque, and counterbalance needed from the loaded surface card">Run Actual Unit &amp; Balance Analysis</button>
+          </div>
+        </div>
+        <label class="field-label-block" for="diag_csvInput">Measured Surface Card (.dyn, .dat, .tfr, .dns, .dynx, .xdg/.rdg, .xddx, or CSV Position_in, Load_lbf &mdash; minimum 8 points):</label>
+        <textarea id="diag_csvInput" rows="5" style="width:100%;font-family:var(--mono);font-size:11px;margin-bottom:10px" placeholder="0.0, 12500&#10;15.4, 21400&#10;..."></textarea>
+        <div class="chart-box">
+          <div id="chartGibbsDiag"></div>
+          <div class="chart-tooltip" id="tipGibbsDiag">Fourier-reconstructed Downhole Diagnostic Pump Card (green) vs. Measured Surface Card (blue)</div>
+        </div>
+        <div class="summary-kv" id="gibbsKv" style="margin-top:12px"></div>
+        <div id="gibbsExpertBox" style="margin-top:10px;"></div>
+      </div>
+    </div>
+    <div class="grod-drawer-ftr"><button type="button" class="btn drawer-close">Close</button></div>
+  </aside>
+
+  <!-- DRAWER 7: 5-TAB EQUIPMENT CATALOG ADMIN -->
+  <aside class="grod-drawer drawer-wide" id="drawerCatalogAdmin" hidden aria-hidden="true">
+    <div class="grod-drawer-hdr"><h3>GRoD 2.0 Equipment Catalog Admin</h3><button type="button" class="btn btn-sm drawer-close">&times;</button></div>
+    <div class="grod-drawer-body">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="admTabBar">
+        <button type="button" class="btn btn-sm btn-primary" data-adm-cat="units">Surface Units</button>
+        <button type="button" class="btn btn-sm" data-adm-cat="cranks">Crank Types</button>
+        <button type="button" class="btn btn-sm" data-adm-cat="counterweights">Counterweights</button>
+        <button type="button" class="btn btn-sm" data-adm-cat="rodGrades">Rod Grades</button>
+        <button type="button" class="btn btn-sm" data-adm-cat="motors">Motors</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+        <input type="text" id="admSearch" placeholder="Search equipment..." style="flex:1;min-width:160px;" />
+        <button type="button" class="btn btn-sm btn-primary" id="btnAdmNew">+ New Item</button>
+        <button type="button" class="btn btn-sm" id="btnAdmExport">Export JSON</button>
+        <label class="btn btn-sm">Import JSON<input type="file" id="admImportFile" accept=".json" hidden /></label>
+        <button type="button" class="btn btn-sm btn-danger" id="btnAdmReset">Reset Custom</button>
+      </div>
+      <div class="grid-2">
+        <div class="table-wrap" style="max-height:430px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;">
+          <table class="data-table"><thead><tr><th>ID / Name</th><th>Key Specs</th><th></th></tr></thead><tbody id="admListBody"></tbody></table>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-title"><span id="admFormTitle">Edit / Add Equipment</span></div>
+          <div id="admFormBody" class="form-grid"></div>
+          <div class="action-row" style="margin-top:14px;">
+            <button type="button" class="btn btn-sm btn-primary" id="btnAdmSave">Save Item</button>
+            <button type="button" class="btn btn-sm btn-danger" id="btnAdmDelete">Delete Item</button>
+          </div>
+          <div id="admStatusMsg" class="field-hint" style="margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="grod-drawer-ftr"><button type="button" class="btn drawer-close">Done</button></div>
+  </aside>
+
+  <!-- PRINTABLE 7-PAGE WHITE-PAPER REPORT CONTAINER -->
+  <div id="printReportContainer" class="print-only-report"></div>
+
+  <!-- engine (the equations, run locally) -->
+  <script defer src="js/engine/apiTables.js"></script>
+  <script defer src="js/engine/units.js"></script>
+  <script defer src="js/engine/gsrodData.js"></script>
+  <script defer src="js/engine/catalog.js"></script>
+  <script defer src="js/engine/deviation.js"></script>
+  <script defer src="js/engine/kinematics.js"></script>
+  <script defer src="js/engine/fluidAndIpr.js"></script>
+  <script defer src="js/engine/rodAndApi.js"></script>
+  <script defer src="js/engine/waveSolver.js"></script>
+  <script defer src="js/engine/engine.js"></script>
+  <script defer src="js/engine/expertSystem.js"></script>
+  <!-- screens -->
+  <script defer src="js/ui/gsdiagParsers.js"></script>
+  <!-- local adapter: replaces the online client -->
+  <script defer src="js/offline/local-engine.js"></script>
+  <script defer src="js/ui/charts.js"></script>
+  <script defer src="js/ui/report.js"></script>
+  <script defer src="js/ui/app.js"></script>
+  <script defer src="js/ui/wizard.js"></script>
+</body>
+</html>
