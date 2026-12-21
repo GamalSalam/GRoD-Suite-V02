@@ -541,13 +541,12 @@ function analyzeDeviationAndGuides({
       }
     }
 
-    // Hydrostatic pressure & Lubinski Triaxial Buckling (GSROD_FORMULAS.md 4.3)
+    // Hydrostatic pressure & Lubinski effective axial buckling force:
+    // dnStep.unm is true axial force (F_true), so F_eff = F_true + P_hydro * A.
     const tvdMid = 0.5 * (s1.tvd + s2.tvd);
     const pHydro = tvdMid * fluidGradient + tubingPressure;
-    const gradeObj = GRoD.findRodGrade ? GRoD.findRodGrade(tap.rodTypeId) : null;
-    const nu = gradeObj?.poissonsRatio ?? ((tap.modulus || 30.5) < 15 ? 0.27 : 0.30);
     const area = 0.7853982 * tap.diameter * tap.diameter;
-    const effAxialMin = dnStep.unm - (1 - 2 * nu) * pHydro * area;
+    const effAxialMin = dnStep.unm + pHydro * area;
     const bucklingForce = effAxialMin < -1 ? Math.abs(effAxialMin) : 0;
 
     const dragLbPerFt = muEff * maxSidePerFt;

@@ -1160,7 +1160,7 @@ function renderAllResults(res) {
         <strong>${c.label}</strong>
         <div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden;"><div style="width:${Math.max(2, Math.min(100, c.score)).toFixed(0)}%;height:100%;background:${col};"></div></div>
         <span style="text-align:right;font-weight:700;color:${col};">${c.score.toFixed(0)}/100</span>
-        <span style="color:var(--text-muted);font-size:11px;text-align:right;">${c.summary || `${c.valPct.toFixed(1)}%`}</span>
+        <span style="color:var(--text-muted);font-size:11px;text-align:right;">${c.summary || (typeof c.valPct === 'number' ? `${c.valPct.toFixed(1)}%` : String(c.valPct || ''))}</span>
       </div>`;
     }).join('');
     const verHtml = (xScore.verifications || []).length > 0
@@ -1226,12 +1226,19 @@ function renderAllResults(res) {
     $('torqueSummaryBadge').className = torqueResult.reducerLoadingPct > 100 ? 'badge badge-bad' : 'badge badge-ok';
   }
   const ib = torqueResult.inBalance;
+  const isForceCBal = unit.unitType === 3 || unit.unitType === 4;
+  const cbalKvTitle = unit.unitType === 3
+    ? 'Air Cyl. Load (Exist / In Bal)'
+    : (unit.unitType === 4 ? 'Weight Box Load (Exist / In Bal)' : 'CBal Moment (Exist / In Bal)');
+  const cbalKvVal = isForceCBal
+    ? `${fmt(torqueResult.effectiveCBalM, 'load', 0)} / ${ib ? fmt(ib.effectiveCBalM, 'load', 0) : '—'} ${uLbl('load')}`
+    : `${fmt(torqueResult.effectiveCBalK, 'torque', 1)} / ${ib ? fmt(ib.effectiveCBalK, 'torque', 1) : '—'} ${uLbl('torque')}`;
   renderKV('torqueKv', [
     ['Peak / Min Torque (Existing)', `${fmt(torqueResult.peakTorqueMInLbf, 'torque', 1)} / ${fmt(torqueResult.minTorqueM, 'torque', 1)} ${uLbl('torque')}`],
     ['Peak / Min Torque (In Balance)', ib ? `${fmt(ib.peakTorqueMInLbf, 'torque', 1)} / ${fmt(ib.minTorqueM, 'torque', 1)} ${uLbl('torque')}` : '—'],
     ['Peak Upstroke / Downstroke Torque', `${fmt(torqueResult.peakUpstrokeM, 'torque', 1)} / ${fmt(torqueResult.peakDownstrokeM, 'torque', 1)} ${uLbl('torque')}`],
     ['RMS Torque / Cyclic Load Factor (CLF)', `${fmt(torqueResult.rmsTorqueM, 'torque', 1)} ${uLbl('torque')} / CLF ${torqueResult.clf.toFixed(3)}`],
-    ['CBal Moment (Exist / In Bal)', `${fmt(torqueResult.effectiveCBalK, 'torque', 1)} / ${ib ? fmt(ib.effectiveCBalK, 'torque', 1) : '—'} ${uLbl('torque')}`],
+    [cbalKvTitle, cbalKvVal],
     ['Counterbalance Effect Peak / CBE90', `${fmt(torqueResult.cbeLbs, 'load', 0)} / ${fmt(torqueResult.cbe90ExistLb, 'load', 0)} ${uLbl('load')} (Bal: ${fmt(torqueResult.cbe90BalLb, 'load', 0)})`],
     ['Reducer Loading (Exist / In Bal)', `${torqueResult.reducerLoadingPct.toFixed(1)}% / ${ib ? ib.reducerLoadingPct.toFixed(1) : (torqueResult.gbLoadingOptPct?.toFixed(1) || '—')}% (${torqueResult.xdiagBalanceTier || torqueResult.balanceStatus})`],
     ['Min-Energy CBal (GSRoD)', torqueResult.minEnergyCBalK != null ? `${fmt(torqueResult.minEnergyCBalK, 'torque', 1)} ${uLbl('torque')} (Peak ~${fmt(torqueResult.minEnergyPeakTorqueM, 'torque', 1)})` : '—'],

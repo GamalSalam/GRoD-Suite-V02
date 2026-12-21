@@ -419,7 +419,7 @@ function runWaveEquation({
         || devAnalysis.stations[devAnalysis.stations.length - 1];
       nodeSideCoef1[i] = st.sideCoef1 || 0;
       nodeSideCoef2[i] = st.sideCoef2 || 0;
-      nodeMuEff[i] = st.muEff || (rods.rodFrictionCoeff || 0.2);
+      nodeMuEff[i] = st.muEff ?? (rods.rodFrictionCoeff ?? 0.2);
     }
   }
 
@@ -541,8 +541,20 @@ function runWaveEquation({
   const recordStepInterval = Math.max(1, Math.floor(substepsPerCycle / nSurf));
   const surfCardOut = [];
   const pumpCardOut = [];
+  // nodeMinLoad / nodeMaxLoad track true axial force (F_true);
+  // nodeEffMin / nodeEffMax track Lubinski effective axial force (F_eff = F_true + P_hydro * A),
+  // which is continuous across taper shoulders.
   const nodeMinLoad = new Float64Array(Nnodes).fill(Infinity);
   const nodeMaxLoad = new Float64Array(Nnodes).fill(-Infinity);
+  const nodeEffMin = new Float64Array(Nnodes).fill(Infinity);
+  const nodeEffMax = new Float64Array(Nnodes).fill(-Infinity);
+  const nodePHydroA = new Float64Array(Nnodes);
+  for (let i = 0; i < Nnodes; i++) {
+    const mdNode = Math.min(L, i * dx);
+    const secNode = secAt(mdNode);
+    const tvdNode = devAnalysis?.trajectory ? getTVDAtMD(devAnalysis.trajectory, mdNode) : mdNode;
+    nodePHydroA[i] = (pSurf + grad * tvdNode) * secNode.area;
+  }
 
   // Optional custom dt schedule from Motor Slip solver
   const useCustomTimes = customStepDtRatio && customStepDtRatio.length === substepsPerCycle;
@@ -564,6 +576,8 @@ function runWaveEquation({
 
       const isSurfUp = uSurfNext <= uCur[0];
       const cVal = isSurfUp ? cUp : cDn;
+      // SROD YHWH:9775 backward-Euler viscous damping:
+      // (1 + C*dt)*uNext = 2*uCur - uPrev + C*dt*uCur + FFCTR*fNet/dx
       const cDt = cVal * dtLocal;
       const invDamp = 1 / (1 + cDt);
 
@@ -571,7 +585,7 @@ function runWaveEquation({
       for (let i = 1; i < Ncells; i++) {
         const FFCTR = (32.174 * dtLocal * dtLocal) / Math.max(0.05, nodeW[i]);
         const fNet = cellK[i] * (uCur[i + 1] - uCur[i]) - cellK[i - 1] * (uCur[i] - uCur[i - 1]);
-        const trial = invDamp * (2 * uCur[i] - uPrev[i] + cDt * uPrev[i] + (FFCTR * fNet) / dx);
+        const trial = invDamp * ((2 + cDt) * uCur[i] - uPrev[i] + (FFCTR * fNet) / dx);
 
         // Deviated-well Coulomb stick-slip clamping (NewWaveEquationSolverForDeviatedWell)
         if (isDeviated) {
@@ -613,8 +627,12 @@ function runWaveEquation({
 
       // Extrapolate bottom velocity from current step
       const uBotPrev = uCur[nLast];
-      // Force-conserving bottom relation: kBot * (u_N - u_{N-1}) = W_p
-      const uTargetWithLoad = (loadVal) => uNext[nLast - 1] + loadVal / kBot;
+      // SROD PumpRoutine 2nd-order one-sided bottom gradient:
+      // W_p = kBot * (1.5*u_N - 2*u_{N-1} + 0.5*u_{N-2}) = kBotEff * (u_N - uBotRef)
+      const uBotRef = (4 * uNext[nLast - 1] - uNext[nLast - 2]) / 3;
+      const uBotRefPrev = (4 * uCur[nLast - 1] - uCur[nLast - 2]) / 3;
+      const kBotEff = 1.5 * kBot;
+      const uTargetWithLoad = (loadVal) => uBotRef + loadVal / kBotEff;
 
       // Test whether plunger tries to move up or down relative to previous step
       const uFreeZero = uTargetWithLoad(-halfPumpFric);
@@ -625,7 +643,25 @@ function runWaveEquation({
       const uFluidHit = bdcPrev - targetFillFrac * spSpan;
 
       let nextUBot;
-      if (useGasInterference && targetFillFrac < 0.99) {
+      if (targetFillFrac >= 0.995 && !useGasInterference) {
+        // Exact unilateral valve law for a full pump (with coupled elastic tubing stretch when unanchored):
+        // when both valves are closed, delta(u_N) = (kBotEff / (kTubing + kBotEff)) * delta(uBotRef) and
+        // delta(F) = -kSeries * delta(uBotRef); anchored wells use kTubing = 1e9 so delta(u_N) ~ 0.
+        const fPrev = kBotEff * (uBotPrev - uBotRefPrev);
+        const duRef = uBotRef - uBotRefPrev;
+        const kSeries = (kTubing * kBotEff) / (kTubing + kBotEff);
+        const fStick = fPrev - kSeries * duRef;
+        if (fStick > W_dynTarget + halfPumpFric) {
+          nextUBot = uLoaded;
+          pumpLoad = W_dynTarget + halfPumpFric;
+        } else if (fStick < -halfPumpFric) {
+          nextUBot = uFreeZero;
+          pumpLoad = -halfPumpFric;
+        } else {
+          nextUBot = uBotPrev + (kBotEff / (kTubing + kBotEff)) * duRef;
+          pumpLoad = kBotEff * (nextUBot - uBotRef);
+        }
+      } else if (useGasInterference && targetFillFrac < 0.99) {
         // Compressible gas + liquid fillage (GoSub5395)
         const clearanceLenFt = Math.max(0.1, (pump.freeGasPercent / 100 || (1 - targetFillFrac)) * spSpan);
         const solved = solveGasInterferenceNode({
@@ -654,7 +690,7 @@ function runWaveEquation({
         // Preserves full inertial overtravel at TDC & BDC (no premature rodAboveUp cut-off or wave-ripple freeze)
         const pastBdcGate = (uBdcSeat - uBotPrev) > 0.55 * spSpan;
         const pastTdcGate = (uBotPrev - uTdcSeat) > 0.55 * spSpan;
-        const fHoldBot = kBot * (uBotPrev - uNext[nLast - 1]);
+        const fHoldBot = kBotEff * (uBotPrev - uBotRef);
         const tdcUnloadThresh = targetFillFrac < 0.995 ? 0.85 * W_dynTarget : 0.25 * W_dynTarget;
 
         if (!isUpstrokePump && pastTdcGate && uFreeZero < uBotPrev) {
@@ -667,22 +703,31 @@ function runWaveEquation({
         }
 
         if (isUpstrokePump) {
-          // Coupled series spring: F = kTubing * (uBdcSeat - u_N) = kBot * (u_N - u_{N-1})
-          const uCoupled = (kTubing * uBdcSeat + kBot * uNext[nLast - 1]) / (kTubing + kBot);
-          const fCoupled = kBot * (uCoupled - uNext[nLast - 1]);
-          if (!pastBdcGate && fCoupled < W_dynTarget + halfPumpFric) {
+          // Coupled series spring: F = kTubing * (uBdcSeat - u_N) = kBotEff * (u_N - uBotRef)
+          const uCoupled = (kTubing * uBdcSeat + kBotEff * uBotRef) / (kTubing + kBotEff);
+          const fCoupled = kBotEff * (uCoupled - uBotRef);
+          if (!pastBdcGate && fCoupled < -halfPumpFric) {
+            // Reversed downward past BDC seat before loading: TV re-opens instead of hitting a rigid wall.
+            nextUBot = uFreeZero;
+            uBdcSeat = uFreeZero;
+          } else if (!pastBdcGate && fCoupled < W_dynTarget + halfPumpFric) {
             nextUBot = Math.min(uBdcSeat, uCoupled);
           } else if (uLoaded <= uBotPrev || !pastBdcGate) {
             nextUBot = uLoaded;
+          } else if (fHoldBot < -halfPumpFric) {
+            // Compressive wave at TDC seat opens the traveling valve instead of clamping below -halfPumpFric.
+            nextUBot = uFreeZero;
+            isUpstrokePump = false;
+            uTdcSeat = uBotPrev;
           } else {
-            // Transient wave slowdown before TDC: SV momentarily seats without dropping above-load cap or freezing
+            // Transient wave slowdown before TDC: SV momentarily seats while -halfPumpFric <= fHoldBot <= W_dynTarget + halfPumpFric
             nextUBot = uBotPrev;
           }
-          pumpLoad = kBot * (nextUBot - uNext[nLast - 1]);
+          pumpLoad = kBotEff * (nextUBot - uBotRef);
         } else {
           // Downstroke: unload along tubing elasticity from TDC seat, then hold fluid pound or open TV
-          const uUnloadTbg = (kTubing * (uTdcSeat + W_dynTarget / kTubing) + kBot * uNext[nLast - 1]) / (kTubing + kBot);
-          const fUnload = kBot * (uUnloadTbg - uNext[nLast - 1]);
+          const uUnloadTbg = (kTubing * (uTdcSeat + W_dynTarget / kTubing) + kBotEff * uBotRef) / (kTubing + kBotEff);
+          const fUnload = kBotEff * (uUnloadTbg - uBotRef);
 
           if (targetFillFrac < 0.995 && armedForPound) {
             if (uFreeZero < uFluidHit) {
@@ -706,7 +751,7 @@ function runWaveEquation({
           } else {
             nextUBot = uTargetWithLoad(-halfPumpFric);
           }
-          pumpLoad = kBot * (nextUBot - uNext[nLast - 1]);
+          pumpLoad = kBotEff * (nextUBot - uBotRef);
         }
       }
 
@@ -766,15 +811,21 @@ function runWaveEquation({
       const wDynSurf = (cellEA[0] / dx) * duSurf * fA;
       const W1 = buoyantRodWeight + (isSurfUp ? sbFriction : -sbFriction) + wDynSurf;
 
-      // Record min/max axial loads along string and dyno cards during final cycle
+      // Record min/max true and effective axial loads along string and dyno cards during final cycle
       if (isFinal) {
         for (let i = 0; i < Ncells; i++) {
-          const cellTot = nodeAxStatic[i] + cellK[i] * (uNext[i + 1] - uNext[i]);
-          if (cellTot < nodeMinLoad[i]) nodeMinLoad[i] = cellTot;
-          if (cellTot > nodeMaxLoad[i]) nodeMaxLoad[i] = cellTot;
+          const cellTrue = nodeAxStatic[i] + cellK[i] * (uNext[i + 1] - uNext[i]);
+          const cellEff = cellTrue + nodePHydroA[i];
+          if (cellTrue < nodeMinLoad[i]) nodeMinLoad[i] = cellTrue;
+          if (cellTrue > nodeMaxLoad[i]) nodeMaxLoad[i] = cellTrue;
+          if (cellEff < nodeEffMin[i]) nodeEffMin[i] = cellEff;
+          if (cellEff > nodeEffMax[i]) nodeEffMax[i] = cellEff;
         }
-        nodeMinLoad[nLast] = Math.min(nodeMinLoad[nLast], pumpLoad);
-        nodeMaxLoad[nLast] = Math.max(nodeMaxLoad[nLast], pumpLoad);
+        const pumpTrue = pumpLoad - nodePHydroA[nLast];
+        if (pumpTrue < nodeMinLoad[nLast]) nodeMinLoad[nLast] = pumpTrue;
+        if (pumpTrue > nodeMaxLoad[nLast]) nodeMaxLoad[nLast] = pumpTrue;
+        if (pumpLoad < nodeEffMin[nLast]) nodeEffMin[nLast] = pumpLoad;
+        if (pumpLoad > nodeEffMax[nLast]) nodeEffMax[nLast] = pumpLoad;
 
         if (step % recordStepInterval === 0 && surfCardOut.length < 180) {
           surfCardOut.push({
@@ -859,18 +910,25 @@ function runWaveEquation({
   });
 
   // Extract taper-top axial loads, interval bottom stresses, and Effective Load + Neutral Point + Buckling
+  // Interpolate the continuous effective load (F_eff = F_true + P_hydro * A) so taper
+  // boundaries never jump across a shoulder due to grid rounding, then convert back to F_true
+  // using the target taper's own cross-sectional area.
+  const interpNode = (arr, md) => {
+    const pos = Math.max(0, Math.min(Ncells, md / dx));
+    const i0 = Math.min(Ncells, Math.floor(pos));
+    const i1 = Math.min(Ncells, i0 + 1);
+    const f = pos - i0;
+    return arr[i0] * (1 - f) + arr[i1] * f;
+  };
   const taperLoads = [];
   let mdStart = 0;
   for (let s = 0; s < phys.sections.length; s++) {
     const sec = phys.sections[s];
-    const nodeIdx = Math.min(Ncells - 1, Math.max(0, Math.round(mdStart / dx)));
-    const botIdx = Math.min(Ncells, Math.max(nodeIdx, Math.round((mdStart + sec.length) / dx)));
     const tvdTop = devAnalysis?.trajectory ? getTVDAtMD(devAnalysis.trajectory, mdStart) : mdStart;
     const pHydroTop = pSurf + grad * tvdTop;
-    const maxL = s === 0 ? pprl : nodeMaxLoad[nodeIdx];
-    const minL = s === 0 ? mprl : nodeMinLoad[nodeIdx];
-    const minBotL = botIdx === Ncells ? pumpLoad : nodeMinLoad[botIdx];
-    const effMinBot = (s === phys.sections.length - 1 ? minPumpLoad : nodeMinLoad[Math.min(Ncells, botIdx)]);
+    const effMaxTop = s === 0 ? pprl : interpNode(nodeEffMax, mdStart);
+    const effMinTop = s === 0 ? mprl : interpNode(nodeEffMin, mdStart);
+    const effMinBot = s === phys.sections.length - 1 ? minPumpLoad : interpNode(nodeEffMin, mdStart + sec.length);
     const tvdBottom = devAnalysis?.trajectory ? getTVDAtMD(devAnalysis.trajectory, mdStart + sec.length) : mdStart + sec.length;
     const pHydroBottom = pSurf + grad * tvdBottom;
     const trueMinBottom = effMinBot - pHydroBottom * sec.area;
@@ -888,19 +946,21 @@ function runWaveEquation({
       rodTypeId: sec.rodTypeId,
       gradeName: sec.grade.name,
       isSteel: sec.grade.isSteel,
-      maxLoad: maxL,
-      minLoad: minL,
+      maxLoad: effMaxTop,
+      minLoad: effMinTop,
       // Surface load includes stuffing-box drag; rod-body fatigue excludes it.
-      trueMaxLoad: mdStart === 0 ? pprl - sbFriction : maxL - pHydroTop * sec.area,
-      trueMinLoad: mdStart === 0 ? mprl + sbFriction : minL - pHydroTop * sec.area,
-      effMaxLoad: maxL,
-      effMinLoad: minL,
+      trueMaxLoad: mdStart === 0 ? pprl - sbFriction : effMaxTop - pHydroTop * sec.area,
+      trueMinLoad: mdStart === 0 ? mprl + sbFriction : effMinTop - pHydroTop * sec.area,
+      effMaxLoad: effMaxTop,
+      effMinLoad: effMinTop,
       minStressBottomPsi,
     });
     mdStart += sec.length;
   }
 
-  // Full axial profile along wellbore (True Axial = Buoyant Eff - P_hydro*A; Lubinski Triaxial Buckling F_buck = F_true + 2*nu*P_hyd*A)
+  // Full axial profile along wellbore:
+  // nodeMinLoad / nodeMaxLoad / nodeAxStatic are True Axial (F_true).
+  // nodeEffMin / nodeEffMax are Lubinski Effective Axial (F_eff = F_true + P_hydro * A).
   const axialProfile = [];
   let maxBucklingLb = 0;
   let maxBucklingMD = L;
@@ -909,14 +969,11 @@ function runWaveEquation({
   for (let i = 0; i <= Ncells; i++) {
     const md = i * dx;
     const sec = secAt(md);
-    const tvdNode = devAnalysis?.trajectory ? getTVDAtMD(devAnalysis.trajectory, md) : md;
-    const pHydro = md > 0 ? (pSurf + grad * tvdNode) : 0;
-    const effMax = i === 0 ? pprl : nodeMaxLoad[i];
-    const effMin = i === 0 ? mprl : nodeMinLoad[i];
-    const trueMax = effMax - pHydro * sec.area;
-    const trueMin = effMin - pHydro * sec.area;
-    const nu = sec.poissonsRatio ?? (sec.E < 15 ? 0.27 : 0.30);
-    const lubinskiBuckEff = trueMin + 2 * nu * pHydro * sec.area;
+    const trueMax = i === 0 ? pprl : nodeMaxLoad[i];
+    const trueMin = i === 0 ? mprl : nodeMinLoad[i];
+    const effMax = i === 0 ? pprl : nodeEffMax[i];
+    const effMin = i === 0 ? mprl : nodeEffMin[i];
+    const lubinskiBuckEff = effMin;
     const buck = lubinskiBuckEff < -1 ? Math.abs(lubinskiBuckEff) : 0;
     if (buck > maxBucklingLb) {
       maxBucklingLb = buck;
@@ -933,7 +990,7 @@ function runWaveEquation({
       lubinskiBuckEff,
       buckStressPsi: lubinskiBuckEff / Math.max(1e-4, sec.area),
       buckling: buck,
-      staticTrue: nodeAxStatic[i] - pHydro * sec.area,
+      staticTrue: nodeAxStatic[i],
     });
   }
 

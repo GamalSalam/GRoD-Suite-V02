@@ -711,7 +711,7 @@ const PUMPING_UNITS = [
 ];
 
 function _defaultCatalogUnit() {
-  return PUMPING_UNITS.find((u) => u.id === 'LC640-305-144') || PUMPING_UNITS[0];
+  return PUMPING_UNITS.find((u) => u.id === 'LC640-305-144' || u.id === 'LC-640D-305-144') || PUMPING_UNITS[0];
 }
 
 function findUnitById(id) {
@@ -723,6 +723,12 @@ function findUnitById(id) {
       (u.unitKey && u.unitKey.toUpperCase().replace(/[^A-Z0-9]/g, '') === norm)
   );
   if (exact) return exact;
+  // Match optional API 'D' gear-reducer suffix when running without SuiteDB (e.g. LC640-305-144 -> LC-640D-305-144)
+  const normNoD = norm.replace(/(\d)D(?=\d)/g, '$1');
+  const dMatch = PUMPING_UNITS.find(
+    (u) => u.id.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(\d)D(?=\d)/g, '$1') === normNoD
+  );
+  if (dMatch) return dMatch;
   if (norm.startsWith('M') || norm.startsWith('LM')) return PUMPING_UNITS.find((u) => u.unitType === 2) || _defaultCatalogUnit();
   if (norm.startsWith('A') || norm.startsWith('AC')) return PUMPING_UNITS.find((u) => u.unitType === 3) || _defaultCatalogUnit();
   if (norm.startsWith('R') || norm.startsWith('RM')) return PUMPING_UNITS.find((u) => u.unitType === 4) || _defaultCatalogUnit();
@@ -744,7 +750,7 @@ const MOTOR_CATALOG = [
   { id: 'RM125E', label: 'RM125E (NEMA D 125 HP · 60Hz 460V)', hp: 125, hz: 60, volts: 460, slipMode: 'nemaD' },
   { id: 'BA40HP', label: 'BALDOR BA40HP (40HP TEFC 50Hz 380V)', hp: 40, hz: 50, volts: 380, ampsRated: 63, slipMode: 'normalSlip', desc: 'BALDOR 40HP TEFC 50HZ 380V' },
   { id: 'BA50HP', label: 'BALDOR BA50HP (50HP TEFC 50Hz 380V)', hp: 50, hz: 50, volts: 380, slipMode: 'normalSlip', desc: 'BALDOR 50HP TEFC 50HZ 380V' },
-  { id: 'BA60HP', label: 'BALDOR BA60HP (60HP TEFC 50Hz 380V)', hp: 60, hz: 50, volts: 380, slipMode: 'normalSlip', desc: 'BALDOR 60HP TEFC 50HZ 380V' },
+  { id: 'BA60HP', label: 'BALDOR BA60HP (60HP TEFC 50Hz 380V)', hp: 60, hz: 50, volts: 380, ampsRated: 87, slipMode: 'normalSlip', desc: 'BALDOR 60HP TEFC 50HZ 380V' },
   { id: 'BA75HP', label: 'BALDOR BA75HP (75HP TEFC 50Hz 380V)', hp: 75, hz: 50, volts: 380, slipMode: 'normalSlip', desc: 'BALDOR 75HP TEFC 50HZ 380V' },
   { id: 'BA100HP', label: 'BALDOR BA100HP (100HP TEFC 50Hz 380V FR449T)', hp: 100, hz: 50, volts: 380, ampsRated: 140, slipMode: 'normalSlip', desc: 'BALDOR 100HP TEFC 50HZ 380V FR449T' },
 ];
