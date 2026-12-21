@@ -529,6 +529,20 @@
     const bpdAt100 = ws.grossCapacityBPD * (ws.fillagePct / 100) * ((motor.runtimeHours || 24) / 24);
     const bpdAtEff = bpdAt100 * (pumpEffPct / 100);
     const dimRVal = cs.unit.customGeometry?.R || unitObj.R || 0;
+    const isForceCBal = unitObj.unitType === 3 || unitObj.unitType === 4;
+    const cbalMetricLabel = unitObj.unitType === 3
+      ? `Air Cylinder Load (${u.load})`
+      : (unitObj.unitType === 4 ? `Weight Box Load (${u.load})` : `CounterBalance Moment (${u.torque})`);
+    const cbalKVLabel = unitObj.unitType === 3
+      ? "C'BAL Option / Air Load:"
+      : (unitObj.unitType === 4 ? "C'BAL Option / Weight Box:" : "C'BAL Option / Moment:");
+    const cbalOptLabel = cs.unit.cbalOption === 1
+      ? 'User Defined'
+      : (cs.unit.cbalOption === 2 ? 'Min-Energy Balance' : 'SROD Defined');
+    const fmtCBal = (tObj) => (isForceCBal
+      ? f(tObj.effectiveCBalM, 'load', unitSys, 0)
+      : f(tObj.effectiveCBalK, 'torque', unitSys, 1));
+    const cbalUnitLabel = isForceCBal ? u.load : u.torque;
 
     const brandIcon = (window.Suite && window.Suite.Brand) ? window.Suite.Brand.img('grod', 36, 'rp-brand-icon') : '';
     const headerBanner = (subTitle = '') => `
@@ -746,7 +760,7 @@
         <div class="rp-sec-hdr">GRoD 2.0 Expert Design Score &mdash; Grade ${esc(ex.grade)} (${ex.totalScorePct.toFixed(1)}%)</div>
         <table class="rp-data-tbl rp-score-tbl">
           <tbody>
-            ${(ex.categories || []).map((c) => `<tr><td style="width:34%">${esc(c.label)}</td><td class="num" style="width:9%"><b>${c.score.toFixed(0)}</b></td><td style="width:22%"><span class="rp-bar"><i style="width:${Math.max(0, Math.min(100, c.score))}%"></i></span></td><td>${esc(cleanTxt(c.summary || `${c.valPct.toFixed(1)}%`))}</td></tr>`).join('')}
+            ${(ex.categories || []).map((c) => `<tr><td style="width:34%">${esc(c.label)}</td><td class="num" style="width:9%"><b>${c.score.toFixed(0)}</b></td><td style="width:22%"><span class="rp-bar"><i style="width:${Math.max(0, Math.min(100, c.score))}%"></i></span></td><td>${esc(cleanTxt(c.summary || (typeof c.valPct === 'number' ? `${c.valPct.toFixed(1)}%` : String(c.valPct || ''))))}</td></tr>`).join('')}
           </tbody>
         </table>` : ''}
 
@@ -822,7 +836,7 @@
           <tbody>
             <tr><td>Max Torque (${u.torque})</td><td class="num">${f(tr.peakTorqueMInLbf, 'torque', unitSys, 1)}</td><td class="num">${f(ib.peakTorqueMInLbf, 'torque', unitSys, 1)}</td></tr>
             <tr><td>Min Torque (${u.torque})</td><td class="num">${f(tr.minTorqueM, 'torque', unitSys, 1)}</td><td class="num">${f(ib.minTorqueM, 'torque', unitSys, 1)}</td></tr>
-            <tr><td>CounterBalance Moment (${u.torque})</td><td class="num">${f(tr.effectiveCBalK, 'torque', unitSys, 1)}</td><td class="num">${f(ib.effectiveCBalK, 'torque', unitSys, 1)}</td></tr>
+            <tr><td>${cbalMetricLabel}</td><td class="num">${fmtCBal(tr)}</td><td class="num">${fmtCBal(ib)}</td></tr>
             <tr><td>Counterbalance Effect Peak (X100 ${u.load})</td><td class="num">${cbeExistX100.toFixed(2)} (${f(tr.cbeLbs, 'load', unitSys, 0)})</td><td class="num">${cbeBalX100.toFixed(2)} (${f(ib.cbeLbs, 'load', unitSys, 0)})</td></tr>
             <tr><td>CBE90 at 90&deg; Crank (${u.load})</td><td class="num">${f(tr.cbe90ExistLb ?? tr.cbeLbs, 'load', unitSys, 0)}</td><td class="num">${f(tr.cbe90BalLb ?? ib.cbeLbs, 'load', unitSys, 0)}</td></tr>
             <tr><td>Percent of Reducer Rating (%) [Rating: ${f(unitObj.reducerRating, 'torque', unitSys, 0)}]</td><td class="num">${tr.reducerLoadingPct.toFixed(1)}%</td><td class="num">${ib.reducerLoadingPct.toFixed(1)}%</td></tr>
@@ -1000,7 +1014,7 @@
             <table class="rp-kv-tbl">
               <tr><td>Unit ID / Desc:</td><td class="num">${esc(unitObj.id)} (${esc(rotStr)})</td></tr>
               <tr><td>Crank Hole / Dim R (${u.smallLen}):</td><td class="num">${esc(cs.unit.crankHole || 'Hole 1')} / ${f(dimRVal, 'smallLen', unitSys, 2)}</td></tr>
-              <tr><td>C'BAL Option / Moment:</td><td class="num">${cs.unit.cbalOption === 1 ? 'User Defined' : 'SROD Defined'} (${f(tr.effectiveCBalK, 'torque', unitSys, 1)} ${u.torque})</td></tr>
+              <tr><td>${cbalKVLabel}</td><td class="num">${cbalOptLabel} (${fmtCBal(tr)} ${cbalUnitLabel})</td></tr>
               <tr><td>Prime Mover / Speed Var:</td><td class="num">${esc(er.motorSpec.id)} (${motor.considerMotorSlip ? 'Varied' : 'Constant'})</td></tr>
               <tr><td>Motor / Unit Sheave:</td><td class="num">${f(er.motorSheaveDiam, 'smallLen', unitSys, 1)}" / ${f(er.unitSheaveDiam, 'smallLen', unitSys, 1)}"</td></tr>
               <tr><td>Service Factor / Elec Cost:</td><td class="num">${(rods.serviceFactor ?? 0.9).toFixed(1)} / ${(motor.electricCostCentsPerKwh ?? 10).toFixed(1)} &cent;/kWh</td></tr>

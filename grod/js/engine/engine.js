@@ -24,7 +24,25 @@ function resolveUnitForCase(caseData) {
     };
   }
   const custom = caseData.unit.customGeometry;
-  return custom ? { ...base, ...custom } : { ...base };
+  const resolved = custom ? { ...base, ...custom } : { ...base };
+  // Resolve crank radius R from the active crank hole when no custom R override is given
+  if (!(custom && custom.R > 0) && Array.isArray(base.crankHoles) && base.crankHoles.length > 0) {
+    const holeMatch = String(caseData.unit.crankHole || '').match(/(?:^|\bhole\s*)(\d+)/i);
+    const holeNum = holeMatch ? Number(holeMatch[1]) : null;
+    const targetStroke = Number(caseData.unit.strokeOverride) || 0;
+    let matched = holeNum ? base.crankHoles.find((h) => Number(h.hole) === holeNum && h.R > 0) : null;
+    if (matched && targetStroke > 0 && Math.abs(matched.stroke - targetStroke) > 3) {
+      matched = null;
+    }
+    if (!matched && targetStroke > 0) {
+      const closest = base.crankHoles
+        .filter((h) => h.R > 0 && h.stroke > 0)
+        .reduce((best, h) => (!best || Math.abs(h.stroke - targetStroke) < Math.abs(best.stroke - targetStroke) ? h : best), null);
+      if (closest && Math.abs(closest.stroke - targetStroke) <= 1.5) matched = closest;
+    }
+    if (matched) resolved.R = matched.R;
+  }
+  return resolved;
 }
 
 function ensureValidTapers(caseData) {
@@ -129,7 +147,7 @@ function runFullGRoDAnalysis(caseData) {
     tubingPressure: effectiveCase.well.tubingPressure || 50,
     rodLengthSteel: effectiveCase.rods.rodLengthSteel || 25,
     rodLengthFiberglass: effectiveCase.rods.rodLengthFiberglass || 37.5,
-    rodFrictionCoeff: effectiveCase.rods.rodFrictionCoeff || 0.2,
+    rodFrictionCoeff: effectiveCase.rods.rodFrictionCoeff ?? 0.2,
     moldedRatio: effectiveCase.rods.moldedGuideFrictionRatio || 1.5,
     wheeledRatio: effectiveCase.rods.wheeledGuideFrictionRatio || 0.5,
     maxSideBase: effectiveCase.rods.maxSideLoadBase || 50,
@@ -445,7 +463,7 @@ function runDiagnosticGRoDAnalysis(caseData, surfaceCardPts, measuredSpm = null)
     tubingPressure: effectiveCase.well.tubingPressure || 50,
     rodLengthSteel: effectiveCase.rods.rodLengthSteel || 25,
     rodLengthFiberglass: effectiveCase.rods.rodLengthFiberglass || 37.5,
-    rodFrictionCoeff: effectiveCase.rods.rodFrictionCoeff || 0.2,
+    rodFrictionCoeff: effectiveCase.rods.rodFrictionCoeff ?? 0.2,
     moldedRatio: effectiveCase.rods.moldedGuideFrictionRatio || 1.5,
     wheeledRatio: effectiveCase.rods.wheeledGuideFrictionRatio || 0.5,
     maxSideBase: effectiveCase.rods.maxSideLoadBase || 50,
