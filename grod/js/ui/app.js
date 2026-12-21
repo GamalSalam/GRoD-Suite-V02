@@ -3243,7 +3243,11 @@ function downloadFile(filename, content, mime) {
 
 // Init
 let savedTheme = 'dark';
-try { savedTheme = localStorage.getItem('grod_v02_theme') || localStorage.getItem('srodweb_theme') || 'dark'; } catch (_) {}
+try {
+  /* Stored choice wins; first visit follows the OS colour scheme. */
+  savedTheme = localStorage.getItem('grod_v02_theme') || localStorage.getItem('srodweb_theme')
+    || (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+} catch (_) {}
 applyTheme(savedTheme, false);
 populateStaticDropdowns();
 wireEvents();

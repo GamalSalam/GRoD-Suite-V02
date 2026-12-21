@@ -2,16 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>GSDyno-Suite &mdash; Gearbox Balance &amp; Downhole Rod Diagnostics</title>
   <link rel="icon" href="../newIcon/GSDyno.ico" />
   <link rel="apple-touch-icon" href="../newIcon/GSDyno.jpeg" />
-  <meta name="theme-color" content="#0b111b" />
+  <meta name="theme-color" content="#0d141c" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../css/suite-design.css" />
+  <script defer src="../js/suite-motion.js"></script>
   <script>
     (function () {
       var t = 'dark';
-      try { t = localStorage.getItem('gsdyno-theme') || 'dark'; } catch (e) {}
+      try {
+        /* Stored choice wins; first visit follows the OS colour scheme. */
+        t = localStorage.getItem('gsdyno-theme')
+          || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      } catch (e) {}
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
@@ -86,7 +92,9 @@
     <!-- ========== STAGE 1: INPUT DATA ========== -->
     <div id="stageInput" class="stage active">
       <aside class="sidebar-column input-grid">
-        <!-- 1. UPLOAD SURFACE CARD -->
+        <!-- Column 1: small upload card + hardware profile + GB loading -->
+        <div class="input-col-stack">
+<!-- 1. UPLOAD SURFACE CARD -->
         <section class="panel panel-upload">
           <div class="panel-header">
             <div class="panel-title">1. Upload Surface Card</div>
@@ -105,10 +113,30 @@
           </div>
         </section>
 
-        <!-- 2. SURFACE UNIT & COUNTERBALANCE -->
+            <div id="gbHwProfileBar"></div>
+
+<!-- Current gearbox load summary on the input page -->
+        <section class="panel panel-gb-current">
+          <div class="panel-header">
+            <div class="panel-title">GB Loading (Current)</div>
+            <span class="badge badge-info">Live</span>
+          </div>
+          <div class="panel-body">
+            <div class="kpi-card input-gb-kpi-card">
+              <div class="kpi-label">Gearbox Loading</div>
+              <div id="inputKpiGbLoadCurr" class="kpi-value">-- %</div>
+              <div id="inputKpiGbPeakCurr" class="kpi-sub">Peak Torque: -- in-lb</div>
+            </div>
+            <div class="muted-note" style="margin-top:12px;">Current load from the selected unit and counterweights.</div>
+          </div>
+        </section>
+        </div>
+
+        <!-- Column 2: surface unit & crank -->
+<!-- 2. SURFACE UNIT & CRANK -->
         <section class="panel panel-unit">
           <div class="panel-header">
-            <div class="panel-title">2. Surface Unit &amp; Counterbalance</div>
+            <div class="panel-title">2. Surface Unit &amp; Crank</div>
             <span id="dbStatusBadge" class="badge badge-normal">Built-in DB</span>
           </div>
           <div class="panel-body">
@@ -168,7 +196,6 @@
               </div>
             </div>
 
-            <div id="gbHwProfileBar"></div>
             <div class="form-grid">
               <div class="field" style="grid-column:1 / -1;">
                 <label for="gbUnitSearch">Search Catalog Units (Filter by Model / Size)</label>
@@ -201,31 +228,21 @@
               <select id="gbCrankId"></select>
               <div id="gbCrankNote" class="muted-note"></div>
             </div>
-            <div style="margin-top:10px;">
-              <div class="cw-box-title" style="margin-bottom:4px;">Existing Counterbalance &mdash; 4 Slots (Master + Auxiliary)</div>
-              <div id="gbCbSlots"></div>
-              <div class="muted-note" style="margin-top:4px;">Existing Move (in): slide distance from outermost position (0 = max arm). Leave blank for 0.</div>
-            </div>
           </div>
         </section>
 
-        <!-- Current gearbox load summary on the input page -->
-        <section class="panel panel-gb-current">
+        <!-- Existing counterbalance (own card) -->
+        <section class="panel panel-cbal">
           <div class="panel-header">
-            <div class="panel-title">GB Loading (Current)</div>
-            <span class="badge badge-info">Live</span>
+            <div class="panel-title">Existing Counterbalance &mdash; 4 Slots (Master + Auxiliary)</div>
           </div>
           <div class="panel-body">
-            <div class="kpi-card input-gb-kpi-card">
-              <div class="kpi-label">Gearbox Loading</div>
-              <div id="inputKpiGbLoadCurr" class="kpi-value">-- %</div>
-              <div id="inputKpiGbPeakCurr" class="kpi-sub">Peak Torque: -- in-lb</div>
-            </div>
-            <div class="muted-note" style="margin-top:12px;">Current load from the selected unit and counterweights.</div>
+            <div id="gbCbSlots"></div>
+            <div class="muted-note" style="margin-top:4px;">Existing Move (in): slide distance from outermost position (0 = max arm). Leave blank for 0.</div>
           </div>
         </section>
 
-        <!-- 3. ROD STRING & WELL / PUMP INPUTS -->
+<!-- 3. ROD STRING & WELL / PUMP INPUTS -->
         <section class="panel panel-wide">
           <div class="panel-header">
             <div class="panel-title">3. Rod String &amp; Well/Pump Inputs</div>
