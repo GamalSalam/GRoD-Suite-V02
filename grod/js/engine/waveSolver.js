@@ -525,8 +525,11 @@ function runWaveEquation({
   let isUpstrokePump = false;
   let armedForPound = false;
 
-  const pumpFriction = pump.pumpFriction || 200;
-  const halfPumpFric = 0.5 * pumpFriction;
+  const pumpFriction = pump.pumpFriction ?? 200;
+  // SROD PumpRoutine (§3.6): loaded upstroke applies W + G2*v^2 (no PFRIC),
+  // unloaded/floating downstroke applies -PFRIC.
+  const upPumpFric = 0;
+  const dnPumpFric = pumpFriction;
   const sbFriction = pump.stuffingBoxFriction || 100;
   const fA_dn = useHammer ? 0.70 : 0.87;
 
@@ -627,16 +630,22 @@ function runWaveEquation({
 
       // Extrapolate bottom velocity from current step
       const uBotPrev = uCur[nLast];
+      // SROD PumpRoutine quadratic fluid drag (G2 = |pumpLoadCoeff|, NEXP = 2) on loaded upstroke
+      const vPumpUp = Math.max(0, (uPrev[nLast] - uBotPrev) / Math.max(1e-5, dtLocal));
+      W_dynTarget += Math.abs(pump.pumpLoadCoeff || 0) * vPumpUp * vPumpUp;
       // SROD PumpRoutine 2nd-order one-sided bottom gradient:
-      // W_p = kBot * (1.5*u_N - 2*u_{N-1} + 0.5*u_{N-2}) = kBotEff * (u_N - uBotRef)
-      const uBotRef = (4 * uNext[nLast - 1] - uNext[nLast - 2]) / 3;
-      const uBotRefPrev = (4 * uCur[nLast - 1] - uCur[nLast - 2]) / 3;
-      const kBotEff = 1.5 * kBot;
+      // W_p = kBot * (1.5*u_N - 2*u_{N-1} + 0.5*u_{N-2}) = kBotEff * (u_N - uBotRef).
+      // Only valid when the bottom two cells share the same taper EA; extrapolating across
+      // a short sinker-bar stiffness jump causes a 2-cell checkerboard lock-up.
+      const use2ndBot = Math.abs(cellEA[nLast - 1] - cellEA[nLast - 2]) < 1e-3 * cellEA[nLast - 1];
+      const uBotRef = use2ndBot ? (4 * uNext[nLast - 1] - uNext[nLast - 2]) / 3 : uNext[nLast - 1];
+      const uBotRefPrev = use2ndBot ? (4 * uCur[nLast - 1] - uCur[nLast - 2]) / 3 : uCur[nLast - 1];
+      const kBotEff = use2ndBot ? 1.5 * kBot : kBot;
       const uTargetWithLoad = (loadVal) => uBotRef + loadVal / kBotEff;
 
       // Test whether plunger tries to move up or down relative to previous step
-      const uFreeZero = uTargetWithLoad(-halfPumpFric);
-      const uLoaded = uTargetWithLoad(W_dynTarget + halfPumpFric);
+      const uFreeZero = uTargetWithLoad(-dnPumpFric);
+      const uLoaded = uTargetWithLoad(W_dynTarget + upPumpFric);
 
       const spSpan = Math.max(0.2, bdcPrev - tdcPrev);
       if (cyc > 0) pumpStrokeEst = 0.85 * pumpStrokeEst + 0.15 * spSpan;
@@ -651,12 +660,12 @@ function runWaveEquation({
         const duRef = uBotRef - uBotRefPrev;
         const kSeries = (kTubing * kBotEff) / (kTubing + kBotEff);
         const fStick = fPrev - kSeries * duRef;
-        if (fStick > W_dynTarget + halfPumpFric) {
+        if (fStick > W_dynTarget + upPumpFric) {
           nextUBot = uLoaded;
-          pumpLoad = W_dynTarget + halfPumpFric;
-        } else if (fStick < -halfPumpFric) {
+          pumpLoad = W_dynTarget + upPumpFric;
+        } else if (fStick < -dnPumpFric) {
           nextUBot = uFreeZero;
-          pumpLoad = -halfPumpFric;
+          pumpLoad = -dnPumpFric;
         } else {
           nextUBot = uBotPrev + (kBotEff / (kTubing + kBotEff)) * duRef;
           pumpLoad = kBotEff * (nextUBot - uBotRef);
@@ -681,7 +690,7 @@ function runWaveEquation({
           plungerLenFt: pump.plungerLengthFt,
           H9: bdcPrev,
           Q4gas: clearanceLenFt,
-          pumpFriction: halfPumpFric,
+          pumpFriction: 0.5 * pumpFriction,
         });
         nextUBot = solved.u;
         pumpLoad = solved.W2;
@@ -706,21 +715,21 @@ function runWaveEquation({
           // Coupled series spring: F = kTubing * (uBdcSeat - u_N) = kBotEff * (u_N - uBotRef)
           const uCoupled = (kTubing * uBdcSeat + kBotEff * uBotRef) / (kTubing + kBotEff);
           const fCoupled = kBotEff * (uCoupled - uBotRef);
-          if (!pastBdcGate && fCoupled < -halfPumpFric) {
+          if (!pastBdcGate && fCoupled < -dnPumpFric) {
             // Reversed downward past BDC seat before loading: TV re-opens instead of hitting a rigid wall.
             nextUBot = uFreeZero;
             uBdcSeat = uFreeZero;
-          } else if (!pastBdcGate && fCoupled < W_dynTarget + halfPumpFric) {
+          } else if (!pastBdcGate && fCoupled < W_dynTarget + upPumpFric) {
             nextUBot = Math.min(uBdcSeat, uCoupled);
           } else if (uLoaded <= uBotPrev || !pastBdcGate) {
             nextUBot = uLoaded;
-          } else if (fHoldBot < -halfPumpFric) {
-            // Compressive wave at TDC seat opens the traveling valve instead of clamping below -halfPumpFric.
+          } else if (fHoldBot < -dnPumpFric) {
+            // Compressive wave at TDC seat opens the traveling valve instead of clamping below -dnPumpFric.
             nextUBot = uFreeZero;
             isUpstrokePump = false;
             uTdcSeat = uBotPrev;
           } else {
-            // Transient wave slowdown before TDC: SV momentarily seats while -halfPumpFric <= fHoldBot <= W_dynTarget + halfPumpFric
+            // Transient wave slowdown before TDC: SV momentarily seats while -dnPumpFric <= fHoldBot <= W_dynTarget + upPumpFric
             nextUBot = uBotPrev;
           }
           pumpLoad = kBotEff * (nextUBot - uBotRef);
@@ -735,21 +744,21 @@ function runWaveEquation({
               const voidLen = Math.max(0.05, uFluidHit - uTdcSeat);
               const desc = Math.max(0, uFreeZero - uTdcSeat);
               const cosEase = 0.5 * (1 - Math.cos(Math.PI * Math.min(1, desc / voidLen)));
-              const holdL = (1 - 0.12 * cosEase) * W_dynTarget - halfPumpFric;
+              const holdL = (1 - 0.12 * cosEase) * W_dynTarget - dnPumpFric;
               nextUBot = uTargetWithLoad(holdL);
             } else {
               // Fluid pound transition using smooth cosine ramp over unload band
               const unloadDist = Math.max(0.12, tspuFt + 0.06 * spSpan);
               const fracInto = Math.min(1, Math.max(0, (uFreeZero - uFluidHit) / unloadDist));
               const easeOut = 0.5 * (1 + Math.cos(Math.PI * fracInto));
-              const targetL = easeOut * W_dynTarget - halfPumpFric;
+              const targetL = easeOut * W_dynTarget - dnPumpFric;
               nextUBot = uTargetWithLoad(targetL);
               if (fracInto >= 0.999) armedForPound = false;
             }
-          } else if (fUnload > -halfPumpFric && tspuFt > 0.005) {
+          } else if (fUnload > -dnPumpFric && tspuFt > 0.005) {
             nextUBot = Math.max(uTdcSeat, uUnloadTbg);
           } else {
-            nextUBot = uTargetWithLoad(-halfPumpFric);
+            nextUBot = uTargetWithLoad(-dnPumpFric);
           }
           pumpLoad = kBotEff * (nextUBot - uBotRef);
         }
