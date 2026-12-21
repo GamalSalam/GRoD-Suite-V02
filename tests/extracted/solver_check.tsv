@@ -1,0 +1,49 @@
+case	metric	srod	grod	diff_pct	status	note
+BRENICE-02	wave_speed_ft_s	16190.259122735	16190.259122735	+0.000000	MATCH	SROD SPSD=1000*sum(RPCTL*sqrt(24.74*E*d^2/w)) vs JS buildRodPhysics().vAvg
+BRENICE-02	damping_up_1_s	0.153202765	0.153202404	-0.000236	MATCH	SROD 1.5708*SPSD*factor/L vs JS 1.5707963*vAvg*effUpDamp/L
+BRENICE-02	damping_down_1_s	0.459608296	0.459607213	-0.000236	MATCH	SROD 1.5708*SPSD*factor/L vs JS 1.5707963*vAvg*effDnDamp/L
+BRENICE-02	rod_compliance_in_per_lbf	0.005449379	0.005449379	+0.000000	MATCH	SROD sum(12*L/(A*E*1.007)) vs JS calculateStaticRodStretchIn(1, tapers)
+BRENICE-02	buoyant_weight_straight_lb	16884.971736016	16884.971736016	+0.000000	MATCH	straight Configulate path (17302-17321, air=19122.3000, shoulder=2237.328264, FLP=120.0)
+BRENICE-02	buoyant_weight_crooked_lb	16884.971736856	16884.971736900	+0.000000	MATCH	SROD GoSub7000 inserts two 0.1-ft stations at non-last taper boundaries (BF: 0.000,-215.012,-363.379,1114.539,-2773.477); JS single boundary interpolation differs by 0.000000 lb
+BRENICE-02	axial_at_bottom_lb	-2773.476662592	-2773.476662552	-0.000000	MATCH	SROD crooked BF[last] (GoSub5580/5190 pass 0); JS bfBottom differs by 0.000000 lb
+BRENICE-02	tubing_stretch_case_in	0.493287548	0.493287548	+0.000000	MATCH	key=3, anchor=8285.0 (0.96L=7968.0), Wf=6730.7006
+BRENICE-02	report_buoyant_rod_weight_lb	16885.000000000	16884.971736900	-0.000167	ROUNDED	Exported report integer vs JS wave summary buoyantRodWeight
+BRENICE-02	report_sv_load_lb	16585.000000000	16584.971736900	-0.000170	ROUNDED	Exported report SV load vs JS summary svLoad
+BRENICE-02	report_tv_load_lb	23916.000000000	23915.672319129	-0.001370	ROUNDED	Exported report TV load vs JS summary tvLoad
+BRENICE-02	report_fluid_load_lb	6731.000000000	6730.700582228	-0.004448	ROUNDED	Exported report Fo vs JS summary fluidLoadWf
+BRENICE-02	report_tubing_stretch_in	0.500000000	0.493287548	-1.342490	ROUNDED	Exported report (1 decimal) vs JS summary tubingStretchIn
+BRENICE-02	report_max_side_load_lb_per_rod	0.000000000	0.000000000	+0.000000	MATCH	Exported report max side load per rod vs JS devAnalysis summary
+BRENICE-02	report_max_drag_load_lb_per_rod	0.000000000	0.000000000	+0.000000	MATCH	Exported report max drag load per rod vs JS devAnalysis summary
+BRNICE-31	wave_speed_ft_s	16236.139483253	16236.139483253	+0.000000	MATCH	SROD SPSD=1000*sum(RPCTL*sqrt(24.74*E*d^2/w)) vs JS buildRodPhysics().vAvg
+BRNICE-31	damping_up_1_s	0.212531066	0.212530565	-0.000236	MATCH	SROD 1.5708*SPSD*factor/L vs JS 1.5707963*vAvg*effUpDamp/L
+BRNICE-31	damping_down_1_s	0.637593198	0.637591696	-0.000236	MATCH	SROD 1.5708*SPSD*factor/L vs JS 1.5707963*vAvg*effDnDamp/L
+BRNICE-31	rod_compliance_in_per_lbf	0.003463920	0.003463920	+0.000000	MATCH	SROD sum(12*L/(A*E*1.007)) vs JS calculateStaticRodStretchIn(1, tapers)
+BRNICE-31	buoyant_weight_straight_lb	13698.431696094	13698.431696094	+0.000000	MATCH	straight Configulate path (17302-17321, air=15597.5000, shoulder=1899.068304, FLP=50.0)
+BRNICE-31	buoyant_weight_crooked_lb	13698.156550904	13698.156683285	+0.000001	MATCH	SROD GoSub7000 inserts two 0.1-ft stations at non-last taper boundaries (BF: -180.564,2960.846,-4679.313); JS single boundary interpolation differs by 0.000132 lb
+BRNICE-31	axial_at_bottom_lb	-4679.313428256	-4679.313432244	+0.000000	MATCH	SROD crooked BF[last] (GoSub5580/5190 pass 0); JS bfBottom differs by 0.000004 lb
+BRNICE-31	tubing_stretch_case_in	0.228130434	0.228130434	+0.000000	MATCH	key=4, anchor=5900.0 (0.96L=5760.0), Wf=6154.7690
+BRNICE-31	report_buoyant_rod_weight_lb	13698.000000000	13698.156683285	+0.001144	ROUNDED	Exported report integer vs JS wave summary buoyantRodWeight
+BRNICE-31	report_sv_load_lb	13398.000000000	13398.156683285	+0.001169	ROUNDED	Exported report SV load vs JS summary svLoad
+BRNICE-31	report_tv_load_lb	20153.000000000	20152.925679584	-0.000369	ROUNDED	Exported report TV load vs JS summary tvLoad
+BRNICE-31	report_fluid_load_lb	6155.000000000	6154.768996299	-0.003753	ROUNDED	Exported report Fo vs JS summary fluidLoadWf
+BRNICE-31	report_tubing_stretch_in	0.200000000	0.228130434	+14.065217	ROUNDED	Exported report (1 decimal) vs JS summary tubingStretchIn
+BRNICE-31	report_max_side_load_lb_per_rod	49.000000000	46.502012261	-5.097934	APPROX	SROD report uses CalculateMinMaxSideLoadForMD with wave MaxLoad/MinLoad + StaticForce (dynamic coupling); JS devAnalysis uses static pass loads
+BRNICE-31	report_max_drag_load_lb_per_rod	10.000000000	309.641353194	+2996.413532	DIFF	SROD MaxMaxDrag is max per-rod drag |MU*MUS*SIDENM|; JS summary.maxDragLb is integrated total Coulomb drag along the string (UI 'Total Coulomb Drag')
+TUBING-KEYS	stretch_key_0_anchor_0_in	0.000000000	0.000000000	+0.000000	MATCH	header key 0, EA=n/a, depth=8300, Wf=6730.7006
+TUBING-KEYS	stretch_key_1_anchor_0_in	23.942063500	23.942063500	+0.000000	MATCH	header key 1, EA=28000000.0, depth=8300, Wf=6730.7006
+TUBING-KEYS	stretch_key_2_anchor_0_in	17.136446268	17.136446268	+0.000000	MATCH	header key 2, EA=39120000.0, depth=8300, Wf=6730.7006
+TUBING-KEYS	stretch_key_3_anchor_0_in	12.332188705	12.332188705	+0.000000	MATCH	header key 3, EA=54360000.0, depth=8300, Wf=6730.7006
+TUBING-KEYS	stretch_key_4_anchor_0_in	8.627770631	8.627770631	+0.000000	MATCH	header key 4, EA=77700000.0, depth=8300, Wf=6730.7006
+TUBING-KEYS	stretch_key_5_anchor_0_in	7.262244372	7.262244372	+0.000000	MATCH	header key 5, EA=92310000.0, depth=8300, Wf=6730.7006
+TUBING-KEYS	stretch_key_6_anchor_0_in	6.205477904	6.205477904	+0.000000	MATCH	header key 6, EA=108030000.0, depth=8300, Wf=6730.7006
+TUBING-KEYS	stretch_key_7_anchor_0_in	5.108418639	5.108418639	+0.000000	MATCH	header key 7, EA=131230000.0, depth=8300, Wf=6730.7006
+TUBING-KEYS	stretch_key_8_anchor_0_in	3.833797198	3.833797198	+0.000000	MATCH	header key 8, EA=174860000.0, depth=8300, Wf=6730.7006
+TUBING-KEYS	stretch_key_9_anchor_0_in	28.049279414	28.049279414	+0.000000	MATCH	header key 9, EA=23900000.0, depth=8300, Wf=6730.7006
+TUBING-ANCHOR	anchor_0_in	12.332188705	12.332188705	+0.000000	MATCH	anchor=0.0000, TSADJ=1.000000
+TUBING-ANCHOR	anchor_half_depth_in	6.166094352	6.166094352	+0.000000	MATCH	anchor=4150.0000, TSADJ=0.500000
+TUBING-ANCHOR	anchor_below_0.96L_in	0.494520767	0.494520767	+0.000000	MATCH	anchor=7967.1700, TSADJ=0.040100
+TUBING-ANCHOR	anchor_at_0.96L_in	0.493287548	0.493287548	+0.000000	MATCH	anchor=7968.0000 == 0.96L (TSADJ=0.04)
+TUBING-ANCHOR	anchor_in_0.96..1_clamp_in	0.493287548	0.493287548	+0.000000	MATCH	anchor=8051.0000 > 0.96L -> SROD clamps num4=0.96L (TSADJ=0.04)
+TUBING-ANCHOR	anchor_near_bottom_clamp_in	0.493287548	0.493287548	+0.000000	MATCH	anchor=8299.9917 > 0.96L -> SROD clamps num4=0.96L (TSADJ=0.04)
+TUBING-ANCHOR	anchor_at_pump_depth_in	0.000000000	0.000000000	+0.000000	MATCH	anchor=8300.0000 >= L -> SROD num4=L (TSADJ=0, stretch 0)
+TUBING-ANCHOR	anchor_above_pump_depth_in	0.000000000	0.000000000	+0.000000	MATCH	anchor=8399.6000 >= L -> SROD num4=L (TSADJ=0, stretch 0)

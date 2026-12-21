@@ -1,0 +1,2809 @@
+﻿| [IMAGE]
+| SROD v8.8.2 Beta 1 - PREDICTION OF ROD PUMPING SYSTEM PERFORMANCE
+| WELL NAME
+| BRNICE-31
+| DATE/TIME
+| 12/6/2026 4:11:15 PM
+ANALYST
+| GS
+| COMPANY
+| kpc
+DATA FILE
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE
+| Deviated
+COMMENTS
+| ** PRIME MOVER **
+| Mfgr and Type
+| BALDOR 100HP TEFC 50HZ 380V FR449T
+Max Speed (rpm)
+| 1017
+| Speed Variation (%)
+| 7.3
+Min Speed (rpm)
+| 943
+| Cyclic Load Factor
+| 1.943
+Power Required (hp)
+| 50.7
+| Peak Regenerative Power (hp)
+| -39.04
+Motor Load  (% of Rating)
+| 50.7
+| Prime Mover Output (hp)
+| 26.09
+Sheave Ratio (Unit/ Prime Mover)
+| 4.915
+| ** PUMPING UNIT **
+| Mfgr and Type
+| LUFKIN C912-365-168 WITH 94110B CRANKS (C'WISE)
+Actual Max Load  (lbs)
+| 26570
+| Actual Min Load (lbs)
+| 8223
+Average Pumping Speed (SPM)
+| 6.99
+| Max Load (% of Rating)
+| 72.8
+Polished Rod Power (hp)
+| 23.48
+| Unit and Drive Train Loss (hp)
+| 2.61
+Computed Surface Stroke (in)
+| 169.4
+| ** SUMMARY OF REDUCER LOADING **
+| IN BALANCE
+Max Torque (m in-lbs)
+| 913.2
+Min Torque (m in-lbs)
+| -303.9
+CounterBalance Moment (m in-lbs)
+| 1756.2
+Counterbalance Effect (X100 lbs)
+| 204.19
+Percent of Reducer Rating
+| 100.1
+| ** ROD LOADING **
+| Diameter (in)
+| Length (ft)
+| Modulus (MM psi)
+| Fr Coeff
+| Guides (Counts/rod)
+| Rod Loading (%)
+1)
+| 1
+| 2150
+| 30.5
+| 0.2
+| N (0)
+| 53
+2)
+| 0.875
+| 3600
+| 30.5
+| 0.2
+| N (0)
+| 52
+3)
+| 1.5
+| 250
+| 30.5
+| 0.2
+| N (0)
+| 17
+| Max Stress (surf.) (psi)
+| 33703
+| Min Stress (surf.) (psi)
+| 10597
+ROD LOADING AT SURFACE AS % OF RATING
+| Service Factor
+| Class C,K
+| Class D
+| NORRIS 97
+1
+| 129
+| 96
+| 53
+0.9
+| 154
+| 112
+| 61
+0.8
+| 190
+| 135
+| 71
+0.7
+| 248
+| 169
+| 85
+0.6
+| 357
+| 226
+| 106
+0.5
+| 636
+| 342
+| 141
+| ** DOWNHOLE PERFORMANCE **
+| Stroke (in)
+| BPD at 100% eff.
+| BPD at 80% eff.
+Gross:
+| 152.2
+| 628   (24h/d)
+| 502   (24h/d)
+Net:
+| 152
+| 627   (24h/d)
+| 502   (24h/d)
+Tubing Stretch (in)
+| 0.2
+| Lost Displacement (bpd)
+| 1
+Loss Along Rod String (hp)
+| 5.97
+| Pump Power (hp)
+| 17.51
+Tubing Size (in)
+| 3.5
+| Tubing Anchor Location (ft)
+| 5900
+Pump Spacing Guide  (in)
+| N/A
+| Pump Fillage (%)
+| 100
+| ** Non-Dimensional Variables **
+| Fo/S/Kr
+| 0.13
+| N/No'
+| 0.17
+| ** OTHER BASIC DATA **
+| Reducer Rating (in-lbs)
+| 912
+| Crank Rotation
+| (C'WISE)  - Well to right
+Overall Speed Ratio
+| 141
+| Rod Damping Factors (up/down)
+| 0.05 / 0.15
+Min/Max Tubing Head Press. (psi)
+| N/A
+| Buoyant Rod Weight (lbs)
+| 13698
+Total Load on Pump (lbs)
+| 6155
+| Pump Bore Size (in)
+| 2.25
+Pump Load Adjustment (lbs)
+| 0
+| Tubing Gradient (psi/ft)
+| 0.433
+Pump Depth (ft)
+| 6000
+| Pump Intake Pressure (psi)
+| 1100
+Pump Friction (lbs)
+| 200
+| SV Load (lbs)
+| 13398
+TV Load (lbs)
+| 20153
+| **ROD LOADING AT SPECIAL DEPTHS (Top of Lower Interval)**
+| WELL NAME
+| BRNICE-31
+| DATE/TIME
+| 12/6/2026 4:11:17 PM
+ANALYST
+| GS
+| COMPANY
+| kpc
+DATA FILE
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE
+| Deviated
+COMMENTS
+Interval
+| 1
+| Rod Diameter (in)
+| 1
+| 0
+| Depth  (ft)
+| Min Stress (psi)
+| 10597
+| 33703
+| Max Stress (psi)
+| Rod Weight (lbs/ft)
+| 2.89
+| 4951
+| Min Stress at Bottom (psi)
+| ROD LOADING AS % OF RATING
+| Service Factor
+| Class C,K
+| Class D
+| NORRIS 97
+1
+| 129
+| 96
+| 53
+0.9
+| 154
+| 112
+| 61
+0.8
+| 190
+| 135
+| 71
+0.7
+| 248
+| 169
+| 85
+0.6
+| 357
+| 226
+| 106
+0.5
+| 636
+| 342
+| 141
+Interval
+| 2
+| Rod Diameter (in)
+| 0.875
+| 2150
+| Depth  (ft)
+| Min Stress (psi)
+| 6766
+| 30442
+| Max Stress (psi)
+| Rod Weight (lbs/ft)
+| 2.19
+| -931
+| Min Stress at Bottom (psi)
+| ROD LOADING AS % OF RATING
+| Service Factor
+| Class C,K
+| Class D
+| NORRIS 97
+1
+| 121
+| 92
+| 52
+0.9
+| 140
+| 105
+| 58
+0.8
+| 166
+| 123
+| 67
+0.7
+| 203
+| 148
+| 79
+0.6
+| 263
+| 185
+| 96
+0.5
+| 371
+| 249
+| 121
+Interval
+| 3
+| Rod Diameter (in)
+| 1.5
+| 5750
+| Depth  (ft)
+| Min Stress (psi)
+| -1993
+| 2080
+| Max Stress (psi)
+| Rod Weight (lbs/ft)
+| 6
+| -2761
+| Min Stress at Bottom (psi)
+| ROD LOADING AS % OF RATING
+| Service Factor
+| Class C,K
+| Class D
+| User DefinedAPI K
+1
+| 17
+| 14
+| 17
+0.9
+| 19
+| 15
+| 19
+0.8
+| 21
+| 17
+| 21
+0.7
+| 24
+| 19
+| 24
+0.6
+| 27
+| 22
+| 27
+0.5
+| 32
+| 26
+| 32
+| ** Electric and Power Summary **
+| WELL NAME
+| BRNICE-31
+| DATE/TIME
+| 12/6/2026 4:11:17 PM
+ANALYST
+| GS
+| COMPANY
+| kpc
+DATA FILE
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE
+| Deviated
+COMMENTS
+| Prime Mover Description
+| BALDOR 100HP TEFC 50HZ 380V FR449T (140 Amps)
+Output of Motor (hp)
+| 26.09
+Input to Motor (true hp)
+| 30.91
+| Input to Motor (detent hp)
+| 36.66
+Peak Upstroke Amps
+| 143.6
+| Peak Downstroke Amps
+| 147.5
+Thermal Current (amps)
+| 81.8
+| Average Power Factor
+| 0.553
+Max Power Factor
+| 0.899
+| Min Power Factor
+| -0.564
+Demand (kw)(100% run in 15 min.)
+| 23.1
+| Motor Load (% of rated amps)
+| 58.4
+Electrical CLF
+| 1.0736
+| Rated Voltage (volts)
+| 380
+KVA (kilovolt amps)
+| 41.7
+| Run Time (h/d)
+| 24
+| Cost Basis ($/kwh)
+| Monthly Power Bills($)
+| Cost/Barrel/1000ft($)
+| Non-Detent
+| Detent
+| Non-Detent
+| Detent
+0.01
+| 168
+| 200
+| 0.0025
+| 0.0029
+0.02
+| 336
+| 399
+| 0.0049
+| 0.0059
+0.04
+| 673
+| 798
+| 0.0099
+| 0.0117
+0.06
+| 1009
+| 1197
+| 0.0148
+| 0.0176
+0.08
+| 1346
+| 1596
+| 0.0197
+| 0.0234
+0.1
+| 1682
+| 1995
+| 0.0247
+| 0.0293
+| Power costs do not include transformer and surface transmission line losses.  Also, power factor penalty and demand charges, if any, are not considered.  Lifting cost is based on net pump stroke and  BPD at 100% efficiency.
+Fixed Capacitors for Power Factor Correction
+| Max Power Factor Desired
+| KVAR Required
+| Resulting Average Power Factor
+| 0.899
+| 0
+| 0.553
+| 0.916
+| 4.3
+| 0.603
+| 0.933
+| 8.8
+| 0.664
+| 0.95
+| 13.8
+| 0.739
+| Losses in Surface Unit and Drive Train (hp)
+| 2.61
+Polished Rod Power (hp)
+| 23.48
+Losses Along Rod String (hp)
+| 5.97
+Useful Downhole Pump Output (hp)
+| 17.51
+Overall Surface Equipment Efficiency (%)
+| 76
+Motor Efficiency (%)
+| 84.4
+Rod Efficiency (%)
+| 74.6
+Overall System Efficiency (%)
+| 56.7
+Caution:     A good electrical power prediction requires a good prediction of polished rod power.
+Motor manufacturers may not always use the same rating criteria.  Thus, electrical
+comparisons between different manufacturers should be used with caution.
+| ** SUGGESTED ROD GUIDES **
+| WELL NAME
+| BRNICE-31
+| DATE/TIME
+| 12/6/2026 4:11:17 PM
+ANALYST
+| GS
+| COMPANY
+| kpc
+DATA FILE
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE
+| Deviated
+COMMENTS
+| Rod Number
+From Surface
+| Interval
+From (ft) - To (ft)
+| Max Side Load
+in Interval
+(lbs/rod)
+| Molded Guides
+(number/rod)
+| Wheeled Guides(number/rod)
+| Rod Taper
+Index
+| ** ROD GUIDE DESIGN **
+| WELL NAME
+| BRNICE-31
+| DATE/TIME
+| 12/6/2026 4:11:19 PM
+ANALYST
+| GS
+| COMPANY
+| kpc
+DATA FILE
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE
+| Deviated
+COMMENTS
+| Rod Number
+From Surface
+| Interval
+From (ft) - To (ft)
+| Max Side Load
+in Interval
+(lbs/rod)
+| Molded Guides
+(number/rod)
+| Wheeled Guides(number/rod)
+| Rod Taper
+Index
+| 1
+| 0
+| 25
+| 1.9
+| 0
+| 0
+| 1
+2
+| 25
+| 50
+| 17.8
+| 0
+| 0
+| 1
+3
+| 50
+| 75
+| 33.6
+| 0
+| 0
+| 1
+4
+| 75
+| 100
+| 49.3
+| 0
+| 0
+| 1
+5
+| 100
+| 125
+| 48.9
+| 0
+| 0
+| 1
+6
+| 125
+| 150
+| 37.7
+| 0
+| 0
+| 1
+7
+| 150
+| 175
+| 26.7
+| 0
+| 0
+| 1
+8
+| 175
+| 200
+| 15.7
+| 0
+| 0
+| 1
+9
+| 200
+| 225
+| 5.3
+| 0
+| 0
+| 1
+10
+| 225
+| 250
+| 5.1
+| 0
+| 0
+| 1
+11
+| 250
+| 275
+| 5
+| 0
+| 0
+| 1
+12
+| 275
+| 300
+| 4.9
+| 0
+| 0
+| 1
+13
+| 300
+| 325
+| 9
+| 0
+| 0
+| 1
+14
+| 325
+| 350
+| 13.2
+| 0
+| 0
+| 1
+15
+| 350
+| 375
+| 17.4
+| 0
+| 0
+| 1
+16
+| 375
+| 400
+| 21.5
+| 0
+| 0
+| 1
+17
+| 400
+| 425
+| 21.4
+| 0
+| 0
+| 1
+18
+| 425
+| 450
+| 18.1
+| 0
+| 0
+| 1
+19
+| 450
+| 475
+| 14.9
+| 0
+| 0
+| 1
+20
+| 475
+| 500
+| 11.7
+| 0
+| 0
+| 1
+21
+| 500
+| 525
+| 8.6
+| 0
+| 0
+| 1
+22
+| 525
+| 550
+| 7.1
+| 0
+| 0
+| 1
+23
+| 550
+| 575
+| 5.7
+| 0
+| 0
+| 1
+24
+| 575
+| 600
+| 4.2
+| 0
+| 0
+| 1
+25
+| 600
+| 625
+| 3.7
+| 0
+| 0
+| 1
+26
+| 625
+| 650
+| 4.5
+| 0
+| 0
+| 1
+27
+| 650
+| 675
+| 5.3
+| 0
+| 0
+| 1
+28
+| 675
+| 700
+| 6.2
+| 0
+| 0
+| 1
+29
+| 700
+| 725
+| 8.9
+| 0
+| 0
+| 1
+30
+| 725
+| 750
+| 11.7
+| 0
+| 0
+| 1
+31
+| 750
+| 775
+| 14.4
+| 0
+| 0
+| 1
+32
+| 775
+| 800
+| 17.1
+| 0
+| 0
+| 1
+33
+| 800
+| 825
+| 17
+| 0
+| 0
+| 1
+34
+| 825
+| 850
+| 14.8
+| 0
+| 0
+| 1
+35
+| 850
+| 875
+| 12.6
+| 0
+| 0
+| 1
+36
+| 875
+| 900
+| 10.5
+| 0
+| 0
+| 1
+37
+| 900
+| 925
+| 10.4
+| 0
+| 0
+| 1
+38
+| 925
+| 950
+| 12.3
+| 0
+| 0
+| 1
+39
+| 950
+| 975
+| 14.1
+| 0
+| 0
+| 1
+40
+| 975
+| 1000
+| 16
+| 0
+| 0
+| 1
+41
+| 1000
+| 1025
+| 16.6
+| 0
+| 0
+| 1
+42
+| 1025
+| 1050
+| 17.3
+| 0
+| 0
+| 1
+43
+| 1050
+| 1075
+| 17.9
+| 0
+| 0
+| 1
+44
+| 1075
+| 1100
+| 18.5
+| 0
+| 0
+| 1
+45
+| 1100
+| 1125
+| 18.5
+| 0
+| 0
+| 1
+46
+| 1125
+| 1150
+| 17.2
+| 0
+| 0
+| 1
+47
+| 1150
+| 1175
+| 15.9
+| 0
+| 0
+| 1
+48
+| 1175
+| 1200
+| 14.7
+| 0
+| 0
+| 1
+49
+| 1200
+| 1225
+| 14.2
+| 0
+| 0
+| 1
+50
+| 1225
+| 1250
+| 15
+| 0
+| 0
+| 1
+51
+| 1250
+| 1275
+| 15.7
+| 0
+| 0
+| 1
+52
+| 1275
+| 1300
+| 16.4
+| 0
+| 0
+| 1
+53
+| 1300
+| 1325
+| 22.1
+| 0
+| 0
+| 1
+54
+| 1325
+| 1350
+| 27.8
+| 0
+| 0
+| 1
+55
+| 1350
+| 1375
+| 33.4
+| 0
+| 0
+| 1
+56
+| 1375
+| 1400
+| 38.9
+| 0
+| 0
+| 1
+57
+| 1400
+| 1425
+| 38.7
+| 0
+| 0
+| 1
+58
+| 1425
+| 1450
+| 34.3
+| 0
+| 0
+| 1
+59
+| 1450
+| 1475
+| 29.8
+| 0
+| 0
+| 1
+60
+| 1475
+| 1500
+| 25.4
+| 0
+| 0
+| 1
+61
+| 1500
+| 1525
+| 21
+| 0
+| 0
+| 1
+62
+| 1525
+| 1550
+| 16.3
+| 0
+| 0
+| 1
+63
+| 1550
+| 1575
+| 11.7
+| 0
+| 0
+| 1
+64
+| 1575
+| 1600
+| 7.1
+| 0
+| 0
+| 1
+65
+| 1600
+| 1625
+| 6.2
+| 0
+| 0
+| 1
+66
+| 1625
+| 1650
+| 9.7
+| 0
+| 0
+| 1
+67
+| 1650
+| 1675
+| 13.1
+| 0
+| 0
+| 1
+68
+| 1675
+| 1700
+| 16.5
+| 0
+| 0
+| 1
+69
+| 1700
+| 1725
+| 16.4
+| 0
+| 0
+| 1
+70
+| 1725
+| 1750
+| 14.6
+| 0
+| 0
+| 1
+71
+| 1750
+| 1775
+| 12.7
+| 0
+| 0
+| 1
+72
+| 1775
+| 1800
+| 10.9
+| 0
+| 0
+| 1
+73
+| 1800
+| 1825
+| 9.1
+| 0
+| 0
+| 1
+74
+| 1825
+| 1850
+| 7.4
+| 0
+| 0
+| 1
+75
+| 1850
+| 1875
+| 5.8
+| 0
+| 0
+| 1
+76
+| 1875
+| 1900
+| 4.1
+| 0
+| 0
+| 1
+77
+| 1900
+| 1925
+| 2.5
+| 0
+| 0
+| 1
+78
+| 1925
+| 1950
+| 2.5
+| 0
+| 0
+| 1
+79
+| 1950
+| 1975
+| 2.4
+| 0
+| 0
+| 1
+80
+| 1975
+| 2000
+| 2.4
+| 0
+| 0
+| 1
+81
+| 2000
+| 2025
+| 5.2
+| 0
+| 0
+| 1
+82
+| 2025
+| 2050
+| 8
+| 0
+| 0
+| 1
+83
+| 2050
+| 2075
+| 10.8
+| 0
+| 0
+| 1
+84
+| 2075
+| 2100
+| 13.5
+| 0
+| 0
+| 1
+85
+| 2100
+| 2125
+| 13.4
+| 0
+| 0
+| 1
+86
+| 2125
+| 2150
+| 10.4
+| 0
+| 0
+| 1
+87
+| 2150
+| 2175
+| 7.6
+| 0
+| 0
+| 2
+88
+| 2175
+| 2200
+| 7.5
+| 0
+| 0
+| 2
+89
+| 2200
+| 2225
+| 7.5
+| 0
+| 0
+| 2
+90
+| 2225
+| 2250
+| 7
+| 0
+| 0
+| 2
+91
+| 2250
+| 2275
+| 6.5
+| 0
+| 0
+| 2
+92
+| 2275
+| 2300
+| 6.1
+| 0
+| 0
+| 2
+93
+| 2300
+| 2325
+| 5.6
+| 0
+| 0
+| 2
+94
+| 2325
+| 2350
+| 5.2
+| 0
+| 0
+| 2
+95
+| 2350
+| 2375
+| 4.8
+| 0
+| 0
+| 2
+96
+| 2375
+| 2400
+| 4.4
+| 0
+| 0
+| 2
+97
+| 2400
+| 2425
+| 6.5
+| 0
+| 0
+| 2
+98
+| 2425
+| 2450
+| 9
+| 0
+| 0
+| 2
+99
+| 2450
+| 2475
+| 11.4
+| 0
+| 0
+| 2
+100
+| 2475
+| 2500
+| 13.9
+| 0
+| 0
+| 2
+101
+| 2500
+| 2525
+| 16.3
+| 0
+| 0
+| 2
+102
+| 2525
+| 2550
+| 18.7
+| 0
+| 0
+| 2
+103
+| 2550
+| 2575
+| 21
+| 0
+| 0
+| 2
+104
+| 2575
+| 2600
+| 23.3
+| 0
+| 0
+| 2
+105
+| 2600
+| 2625
+| 23.9
+| 0
+| 0
+| 2
+106
+| 2625
+| 2650
+| 21.6
+| 0
+| 0
+| 2
+107
+| 2650
+| 2675
+| 18.7
+| 0
+| 0
+| 2
+108
+| 2675
+| 2700
+| 15.9
+| 0
+| 0
+| 2
+109
+| 2700
+| 2725
+| 13.1
+| 0
+| 0
+| 2
+110
+| 2725
+| 2750
+| 10.3
+| 0
+| 0
+| 2
+111
+| 2750
+| 2775
+| 7.5
+| 0
+| 0
+| 2
+112
+| 2775
+| 2800
+| 4.8
+| 0
+| 0
+| 2
+113
+| 2800
+| 2825
+| 3.1
+| 0
+| 0
+| 2
+114
+| 2825
+| 2850
+| 3.1
+| 0
+| 0
+| 2
+115
+| 2850
+| 2875
+| 3.1
+| 0
+| 0
+| 2
+116
+| 2875
+| 2900
+| 3.1
+| 0
+| 0
+| 2
+117
+| 2900
+| 2925
+| 3.1
+| 0
+| 0
+| 2
+118
+| 2925
+| 2950
+| 3.1
+| 0
+| 0
+| 2
+119
+| 2950
+| 2975
+| 3.1
+| 0
+| 0
+| 2
+120
+| 2975
+| 3000
+| 3.1
+| 0
+| 0
+| 2
+121
+| 3000
+| 3025
+| 2.9
+| 0
+| 0
+| 2
+122
+| 3025
+| 3050
+| 2.7
+| 0
+| 0
+| 2
+123
+| 3050
+| 3075
+| 2.5
+| 0
+| 0
+| 2
+124
+| 3075
+| 3100
+| 2.4
+| 0
+| 0
+| 2
+125
+| 3100
+| 3125
+| 2.2
+| 0
+| 0
+| 2
+126
+| 3125
+| 3150
+| 2
+| 0
+| 0
+| 2
+127
+| 3150
+| 3175
+| 1.8
+| 0
+| 0
+| 2
+128
+| 3175
+| 3200
+| 1.7
+| 0
+| 0
+| 2
+129
+| 3200
+| 3225
+| 1.6
+| 0
+| 0
+| 2
+130
+| 3225
+| 3250
+| 1.6
+| 0
+| 0
+| 2
+131
+| 3250
+| 3275
+| 1.5
+| 0
+| 0
+| 2
+132
+| 3275
+| 3300
+| 1.5
+| 0
+| 0
+| 2
+133
+| 3300
+| 3325
+| 1.4
+| 0
+| 0
+| 2
+134
+| 3325
+| 3350
+| 1.4
+| 0
+| 0
+| 2
+135
+| 3350
+| 3375
+| 1.4
+| 0
+| 0
+| 2
+136
+| 3375
+| 3400
+| 1.3
+| 0
+| 0
+| 2
+137
+| 3400
+| 3425
+| 1.3
+| 0
+| 0
+| 2
+138
+| 3425
+| 3450
+| 1.2
+| 0
+| 0
+| 2
+139
+| 3450
+| 3475
+| 1.2
+| 0
+| 0
+| 2
+140
+| 3475
+| 3500
+| 1.1
+| 0
+| 0
+| 2
+141
+| 3500
+| 3525
+| 1.1
+| 0
+| 0
+| 2
+142
+| 3525
+| 3550
+| 1.1
+| 0
+| 0
+| 2
+143
+| 3550
+| 3575
+| 1
+| 0
+| 0
+| 2
+144
+| 3575
+| 3600
+| 1
+| 0
+| 0
+| 2
+145
+| 3600
+| 3625
+| 0.9
+| 0
+| 0
+| 2
+146
+| 3625
+| 3650
+| 0.9
+| 0
+| 0
+| 2
+147
+| 3650
+| 3675
+| 0.9
+| 0
+| 0
+| 2
+148
+| 3675
+| 3700
+| 0.8
+| 0
+| 0
+| 2
+149
+| 3700
+| 3725
+| 0.8
+| 0
+| 0
+| 2
+150
+| 3725
+| 3750
+| 0.7
+| 0
+| 0
+| 2
+151
+| 3750
+| 3775
+| 0.7
+| 0
+| 0
+| 2
+152
+| 3775
+| 3800
+| 0.7
+| 0
+| 0
+| 2
+153
+| 3800
+| 3825
+| 0.6
+| 0
+| 0
+| 2
+154
+| 3825
+| 3850
+| 0.6
+| 0
+| 0
+| 2
+155
+| 3850
+| 3875
+| 0.6
+| 0
+| 0
+| 2
+156
+| 3875
+| 3900
+| 0.5
+| 0
+| 0
+| 2
+157
+| 3900
+| 3925
+| 0.5
+| 0
+| 0
+| 2
+158
+| 3925
+| 3950
+| 0.4
+| 0
+| 0
+| 2
+159
+| 3950
+| 3975
+| 0.4
+| 0
+| 0
+| 2
+160
+| 3975
+| 4000
+| 0.4
+| 0
+| 0
+| 2
+161
+| 4000
+| 4025
+| 0.3
+| 0
+| 0
+| 2
+162
+| 4025
+| 4050
+| 0.3
+| 0
+| 0
+| 2
+163
+| 4050
+| 4075
+| 0.3
+| 0
+| 0
+| 2
+164
+| 4075
+| 4100
+| 0.2
+| 0
+| 0
+| 2
+165
+| 4100
+| 4125
+| 0.3
+| 0
+| 0
+| 2
+166
+| 4125
+| 4150
+| 0.4
+| 0
+| 0
+| 2
+167
+| 4150
+| 4175
+| 0.4
+| 0
+| 0
+| 2
+168
+| 4175
+| 4200
+| 0.5
+| 0
+| 0
+| 2
+169
+| 4200
+| 4225
+| 0.6
+| 0
+| 0
+| 2
+170
+| 4225
+| 4250
+| 0.7
+| 0
+| 0
+| 2
+171
+| 4250
+| 4275
+| 0.7
+| 0
+| 0
+| 2
+172
+| 4275
+| 4300
+| 0.8
+| 0
+| 0
+| 2
+173
+| 4300
+| 4325
+| 0.8
+| 0
+| 0
+| 2
+174
+| 4325
+| 4350
+| 0.8
+| 0
+| 0
+| 2
+175
+| 4350
+| 4375
+| 0.8
+| 0
+| 0
+| 2
+176
+| 4375
+| 4400
+| 0.8
+| 0
+| 0
+| 2
+177
+| 4400
+| 4425
+| 0.8
+| 0
+| 0
+| 2
+178
+| 4425
+| 4450
+| 0.7
+| 0
+| 0
+| 2
+179
+| 4450
+| 4475
+| 0.7
+| 0
+| 0
+| 2
+180
+| 4475
+| 4500
+| 0.7
+| 0
+| 0
+| 2
+181
+| 4500
+| 4525
+| 0.8
+| 0
+| 0
+| 2
+182
+| 4525
+| 4550
+| 0.8
+| 0
+| 0
+| 2
+183
+| 4550
+| 4575
+| 0.8
+| 0
+| 0
+| 2
+184
+| 4575
+| 4600
+| 0.8
+| 0
+| 0
+| 2
+185
+| 4600
+| 4625
+| 0.8
+| 0
+| 0
+| 2
+186
+| 4625
+| 4650
+| 0.9
+| 0
+| 0
+| 2
+187
+| 4650
+| 4675
+| 0.9
+| 0
+| 0
+| 2
+188
+| 4675
+| 4700
+| 1.1
+| 0
+| 0
+| 2
+189
+| 4700
+| 4725
+| 1.2
+| 0
+| 0
+| 2
+190
+| 4725
+| 4750
+| 1.3
+| 0
+| 0
+| 2
+191
+| 4750
+| 4775
+| 1.4
+| 0
+| 0
+| 2
+192
+| 4775
+| 4800
+| 1.6
+| 0
+| 0
+| 2
+193
+| 4800
+| 4825
+| 1.7
+| 0
+| 0
+| 2
+194
+| 4825
+| 4850
+| 1.8
+| 0
+| 0
+| 2
+195
+| 4850
+| 4875
+| 1.8
+| 0
+| 0
+| 2
+196
+| 4875
+| 4900
+| 1.7
+| 0
+| 0
+| 2
+197
+| 4900
+| 4925
+| 1.6
+| 0
+| 0
+| 2
+198
+| 4925
+| 4950
+| 1.6
+| 0
+| 0
+| 2
+199
+| 4950
+| 4975
+| 1.5
+| 0
+| 0
+| 2
+200
+| 4975
+| 5000
+| 1.4
+| 0
+| 0
+| 2
+201
+| 5000
+| 5025
+| 1.3
+| 0
+| 0
+| 2
+202
+| 5025
+| 5050
+| 1.3
+| 0
+| 0
+| 2
+203
+| 5050
+| 5075
+| 1.3
+| 0
+| 0
+| 2
+204
+| 5075
+| 5100
+| 1.4
+| 0
+| 0
+| 2
+205
+| 5100
+| 5125
+| 1.5
+| 0
+| 0
+| 2
+206
+| 5125
+| 5150
+| 1.5
+| 0
+| 0
+| 2
+207
+| 5150
+| 5175
+| 1.6
+| 0
+| 0
+| 2
+208
+| 5175
+| 5200
+| 1.6
+| 0
+| 0
+| 2
+209
+| 5200
+| 5225
+| 1.7
+| 0
+| 0
+| 2
+210
+| 5225
+| 5250
+| 1.7
+| 0
+| 0
+| 2
+211
+| 5250
+| 5275
+| 1.5
+| 0
+| 0
+| 2
+212
+| 5275
+| 5300
+| 1.4
+| 0
+| 0
+| 2
+213
+| 5300
+| 5325
+| 1.3
+| 0
+| 0
+| 2
+214
+| 5325
+| 5350
+| 1.1
+| 0
+| 0
+| 2
+215
+| 5350
+| 5375
+| 1
+| 0
+| 0
+| 2
+216
+| 5375
+| 5400
+| 0.9
+| 0
+| 0
+| 2
+217
+| 5400
+| 5425
+| 0.8
+| 0
+| 0
+| 2
+218
+| 5425
+| 5450
+| 0.7
+| 0
+| 0
+| 2
+219
+| 5450
+| 5475
+| 0.6
+| 0
+| 0
+| 2
+220
+| 5475
+| 5500
+| 0.5
+| 0
+| 0
+| 2
+221
+| 5500
+| 5525
+| 0.4
+| 0
+| 0
+| 2
+222
+| 5525
+| 5550
+| 0.3
+| 0
+| 0
+| 2
+223
+| 5550
+| 5575
+| 0.2
+| 0
+| 0
+| 2
+224
+| 5575
+| 5600
+| 0.1
+| 0
+| 0
+| 2
+225
+| 5600
+| 5625
+| 0.1
+| 0
+| 0
+| 2
+226
+| 5625
+| 5650
+| 0.2
+| 0
+| 0
+| 2
+227
+| 5650
+| 5675
+| 0.3
+| 0
+| 0
+| 2
+228
+| 5675
+| 5700
+| 0.3
+| 0
+| 0
+| 2
+229
+| 5700
+| 5725
+| 0.4
+| 0
+| 0
+| 2
+230
+| 5725
+| 5750
+| 0.5
+| 0
+| 0
+| 2
+231
+| 5750
+| 5775
+| 0.2
+| 0
+| 0
+| 3
+232
+| 5775
+| 5800
+| 0.2
+| 0
+| 0
+| 3
+233
+| 5800
+| 5825
+| 0.2
+| 0
+| 0
+| 3
+234
+| 5825
+| 5850
+| 0.2
+| 0
+| 0
+| 3
+235
+| 5850
+| 5875
+| 0.3
+| 0
+| 0
+| 3
+236
+| 5875
+| 5900
+| 0.3
+| 0
+| 0
+| 3
+237
+| 5900
+| 5925
+| 0.3
+| 0
+| 0
+| 3
+238
+| 5925
+| 5950
+| 0.3
+| 0
+| 0
+| 3
+239
+| 5950
+| 5975
+| 0.3
+| 0
+| 0
+| 3
+240
+| 5975
+| 6000
+| 0.3
+| 0
+| 0
+| 3
+| ** INPUT DATA SUMMARY **
+| WELL NAME
+| BRNICE-31
+| DATE/TIME
+| 12/6/2026 4:11:17 PM
+ANALYST
+| GS
+| COMPANY
+| kpc
+DATA FILE
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE
+| Deviated
+COMMENTS
+| Well Name
+| BRNICE-31
+Analyst
+| GS
+Company
+| kpc
+Pumping Unit ID
+| LC912-365-168
+(Description)
+| LUFKIN C912-365-168 WITH 94110B CRANKS
+Motor ID
+| BA100HP
+(Description)
+| (BALDOR 100HP TEFC 50HZ 380V FR449T)
+C'BAL Option
+| SROD Defined
+CounterBalance Moment (in-lbs)
+| 0
+Crank Hole
+| 1 - 169.4 (in)
+Rotation of Unit
+| C'WISE
+Speed Variation
+| Varied
+Pump Depth (ft)
+| 6000
+Pump Diameter (in)
+| 2.25
+Pump Intake Pressure (psi)
+| 1100
+Pumping Speed (SPM)
+| 6.98
+Percent Complete Pump Fillage
+| 100
+TubingHead Pressure (psi)
+| 50
+Tubing Anchor Depth (ft)
+| 5900
+TUBING GRADIENT (psi/ft)
+| 0.433
+Tubing Size
+| 4 - 3 1/2 in.
+Rod/Taper Information:
+Rod String Design Option
+| SPECIFY ROD DESIGN
+| Diameter (in)
+| Length (ft)
+| Tensile (psi)
+| Modulus (MM psi)
+| Weight (lbs/ft)
+| Guide Type
+1 )
+| NORRIS 97
+1
+| 2150
+| 140000
+| 30.5
+| 2.89
+| N
+2 )
+| NORRIS 97
+0.875
+| 3600
+| 140000
+| 30.5
+| 2.19
+| N
+3 )
+| API K
+1.5
+| 250
+| 90000
+| 30.5
+| 6
+| N
+| Service Factor
+| 1
+Electric Cost (cents/kwh)
+| 10
+Upstroke Damping Factor
+| 0.05
+Downstroke Damping Factor
+| 0.15
+Pump Friction (lbs)
+| 200
+Stuffing Box Friction (lbs)
+| 100
+Pump Load Adjustment (lbs)
+| 0
+Buoyant Weight Adjustment (lbs)
+| 0
+Pump Load Coefficient (lbs/ft/sec)
+| 5
+Run time (h/d)
+| 24
+Max Side Load For Base Rod (lbs/rod)
+| 50
+Max Side Load For Molded Guide (lbs/rod)
+| 40
+Max Side Load For Wheeled Guide (lbs/rod)
+| 200
+Rod Friction Coefficient
+| 0.2
+Molded Guide Friction Ratio
+| 1.5
+Wheeled Guide Friction Ratio
+| 0.1
+Other Guide Friction Ratio
+| 2
+Well Deviation Survey
+| See Well Deviation Report
+User Input Rod Guide Weights
+** WARNINGS / NOTIFICATIONS **
+| ** DYNO GRAPH **
+| WELL NAME  :
+| BRNICE-31
+| DATE/TIME  :
+| 12/6/2026 4:11:18 PM
+ANALYST   :
+| GS
+| COMPANY   :
+| kpc
+DATA FILE :
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE :
+| Deviated
+COMMENTS :
+| [IMAGE]
+| ** Reducer Torque **
+| WELL NAME  :
+| BRNICE-31
+| DATE/TIME   :
+| 12/6/2026 4:11:19 PM
+ANALYST   :
+| GS
+| COMPANY   :
+| kpc
+DATA FILE :
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE :
+| Deviated
+COMMENTS :
+| [IMAGE]
+| ** MOTOR CURRENT **
+| WELL NAME :
+| BRNICE-31
+| DATE/TIME :
+| 12/6/2026 4:11:19 PM
+ANALYST   :
+| GS
+| COMPANY   :
+| kpc
+DATA FILE :
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE
+| Deviated
+COMMENTS :
+| [IMAGE]
+| ** MOTOR POWER FACTOR **
+| WELL NAME :
+| BRNICE-31
+| DATE/TIME :
+| 12/6/2026 4:11:19 PM
+ANALYST   :
+| GS
+| COMPANY   :
+| kpc
+DATA FILE :
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE :
+| Deviated
+COMMENTS :
+| [IMAGE]
+| ** MOTOR INPUT **
+| WELL NAME :
+| BRNICE-31
+| DATE/TIME :
+| 12/6/2026 4:11:17 PM
+ANALYST   :
+| GS
+| COMPANY   :
+| kpc
+DATA FILE :
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE :
+| Deviated
+COMMENTS :
+| [IMAGE]
+| ** Axial Load ~ Buckling Tendency **
+| WELL NAME :
+| BRNICE-31
+| DATE/TIME :
+| 12/6/2026 4:11:16 PM
+ANALYST   :
+| GS
+| COMPANY   :
+| kpc
+DATA FILE :
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE :
+| Deviated
+COMMENTS :
+| [IMAGE]
+| [IMAGE]
+| Rod Type
+| Rod Diam in (in)
+| Max Load (lbs)
+| Min Load (lbs)
+| Max Stress (psi)
+| Min Stress (psi)
+| % Rod Load @ 1
+1. NORRIS 97
+| 1
+| 26470
+| 8323
+| 33703
+| 10597
+| 53
+2. NORRIS 97
+| 0.875
+| 18305
+| 4068
+| 30442
+| 6766
+| 52
+3. API K
+| 1.5
+| 3676
+| -3521
+| 2080
+| -1993
+| 17
+| Max Buckling (lbs)
+| 199
+Location of Max Buckling (ft)
+| 6000
+Buckling Starts at (ft)
+| 5960
+| Buckling tendency does not include buoyancy forces because buoyancy forces do not cause buckling.
+* Neutral Point in Rod String (Buoyancy Considered) *
+| Measured Depth (ft)
+| 5260
+Rod Diameter (in)
+| 0.875
+Max/Min Load (lbs)
+| 8212/-8
+Buckling Tendency (lbs)
+| 0
+| ** SIDE/DRAG LOAD **
+| WELL NAME :
+| BRNICE-31
+| DATE/TIME :
+| 12/6/2026 4:11:19 PM
+ANALYST   :
+| GS
+| COMPANY   :
+| kpc
+DATA FILE :
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE :
+| Deviated
+COMMENTS :
+| [IMAGE]
+| [IMAGE]
+| Max Side Load (lbs/rod)
+| 49
+| Max Drag Load (lbs/rod)
+| 10
+| Rod Length for Steel/Fiberglass (ft/ft)
+| 25/37.5
+| ** Well Deviation **
+| WELL NAME
+| BRNICE-31
+| DATE/TIME :
+| 12/6/2026 4:11:19 PM
+ANALYST   :
+| GS
+| COMPANY   :
+| kpc
+DATA FILE :
+| BRENICE-31.inp6e (Base Case)
+| WELL TYPE :
+| Deviated
+COMMENTS :
+| [IMAGE]
+| [IMAGE]
+| [IMAGE]
+| [IMAGE]
+| MD
+(ft)
+| INC
+(deg)
+| Azimuth
+(deg)
+| TVD
+(ft)
+| N-S
+(ft)
+| E-W
+(ft)
+| Dogleg Severity
+(deg/100ft)
+0.00
+| 0.00
+| 189.31
+| 0.00
+| 0.00N
+| 0.00E
+| 0.00
+22.00
+| 0.00
+| 189.31
+| 22.00
+| 0.00N
+| 0.00E
+| 0.01
+100.00
+| 0.34
+| 189.31
+| 100.00
+| -0.23S
+| -0.04W
+| 0.44
+200.00
+| 0.36
+| 196.57
+| 200.00
+| -0.82S
+| -0.18W
+| 0.05
+300.00
+| 0.37
+| 203.26
+| 300.00
+| -1.42S
+| -0.39W
+| 0.04
+400.00
+| 0.33
+| 235.34
+| 399.99
+| -1.88S
+| -0.76W
+| 0.20
+500.00
+| 0.30
+| 248.65
+| 499.99
+| -2.14S
+| -1.24W
+| 0.08
+600.00
+| 0.29
+| 253.23
+| 599.99
+| -2.31S
+| -1.72W
+| 0.03
+700.00
+| 0.33
+| 261.89
+| 699.99
+| -2.42S
+| -2.25W
+| 0.06
+800.00
+| 0.36
+| 289.57
+| 799.99
+| -2.36S
+| -2.83W
+| 0.17
+900.00
+| 0.39
+| 277.35
+| 899.99
+| -2.21S
+| -3.47W
+| 0.09
+1000.00
+| 0.44
+| 255.78
+| 999.98
+| -2.26S
+| -4.18W
+| 0.16
+1100.00
+| 0.46
+| 231.43
+| 1099.98
+| -2.60S
+| -4.86W
+| 0.19
+1200.00
+| 0.51
+| 215.51
+| 1199.98
+| -3.22S
+| -5.43W
+| 0.14
+1300.00
+| 0.58
+| 198.26
+| 1299.97
+| -4.06S
+| -5.85W
+| 0.18
+1400.00
+| 0.59
+| 155.80
+| 1399.97
+| -5.01S
+| -5.80W
+| 0.42
+1500.00
+| 0.62
+| 133.47
+| 1499.96
+| -5.85S
+| -5.19W
+| 0.24
+1600.00
+| 0.65
+| 135.48
+| 1599.96
+| -6.63S
+| -4.40W
+| 0.04
+1700.00
+| 0.68
+| 151.87
+| 1699.95
+| -7.56S
+| -3.73W
+| 0.19
+1800.00
+| 0.72
+| 160.43
+| 1799.94
+| -8.67S
+| -3.24W
+| 0.11
+1900.00
+| 0.76
+| 159.69
+| 1899.93
+| -9.88S
+| -2.80W
+| 0.04
+2000.00
+| 0.78
+| 157.57
+| 1999.92
+| -11.14S
+| -2.31W
+| 0.03
+2100.00
+| 0.79
+| 145.11
+| 2099.92
+| -12.33S
+| -1.65W
+| 0.17
+2200.00
+| 0.75
+| 151.15
+| 2199.91
+| -13.47S
+| -0.94W
+| 0.09
+2300.00
+| 0.74
+| 156.54
+| 2299.90
+| -14.63S
+| -0.37W
+| 0.07
+2400.00
+| 0.70
+| 154.97
+| 2399.89
+| -15.78S
+| 0.15E
+| 0.04
+2606.00
+| 0.03
+| 159.38
+| 2605.88
+| -16.97S
+| 0.70E
+| 0.33
+2792.00
+| 0.06
+| 287.86
+| 2791.88
+| -16.99S
+| 0.62E
+| 0.04
+2981.00
+| 0.03
+| 70.43
+| 2980.88
+| -16.94S
+| 0.58E
+| 0.05
+3167.00
+| 0.06
+| 15.13
+| 3166.88
+| -16.83S
+| 0.65E
+| 0.03
+4102.00
+| 0.03
+| 38.44
+| 4101.88
+| -16.17S
+| 0.93E
+| 0.00
+4291.00
+| 0.00
+| 4.96
+| 4290.88
+| -16.13S
+| 0.96E
+| 0.02
+4478.00
+| 0.03
+| 284.36
+| 4477.88
+| -16.11S
+| 0.91E
+| 0.02
+4665.00
+| 0.06
+| 317.65
+| 4664.88
+| -16.03S
+| 0.80E
+| 0.02
+4848.00
+| 0.04
+| 61.78
+| 4847.88
+| -15.93S
+| 0.79E
+| 0.04
+5037.00
+| 0.03
+| 184.06
+| 5036.88
+| -15.95S
+| 0.84E
+| 0.03
+5223.00
+| 0.06
+| 18.58
+| 5222.88
+| -15.90S
+| 0.87E
+| 0.05
+5409.00
+| 0.03
+| 52.71
+| 5408.88
+| -15.78S
+| 0.94E
+| 0.02
+5594.00
+| 0.03
+| 52.90
+| 5593.88
+| -15.72S
+| 1.02E
+| 0.00
+5782.00
+| 0.04
+| 2.94
+| 5781.88
+| -15.63S
+| 1.06E
+| 0.02
+5974.00
+| 0.06
+| 255.34
+| 5973.88
+| -15.59S
+| 0.97E
+| 0.04
+6160.00
+| 0.03
+| 221.75
+| 6159.88
+| -15.65S
+| 0.84E
+| 0.02
+6346.00
+| 0.04
+| 312.28
+| 6345.88
+| -15.64S
+| 0.76E
+| 0.03
+6400.00
+| 0.04
+| 307.43
+| 6399.88
+| -15.62S
+| 0.73E
+| 0.01
+| LEGAL NOTICE: Because of the uncertainty of variable well conditions and the necessity of relying on facts, information and supporting services furnished by others, LUFKIN Industries is unable to guarantee the accuracy of any chart interpretation, research analysis, or recommendations contained herein. While best efforts should be used in gathering and interpreting such information, USERS OF THIS REPORT AGREE THAT LUFKIN Industries SHALL NOT BE RESPONSIBLE FOR ANY DAMAGES ARISING FROM THE USE OF THIS REPORT. Produced by Lufkin. Copyright Â© 2022 by LUFKIN Industries - Confidential & Proprietary. SROD is a trademark of Lufkin Industries.

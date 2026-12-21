@@ -1,0 +1,67 @@
+case	equation	calc	report	unit	status
+BRENICE-02	SheaveRatio = OSR / ReducerSpeedRatio	5.3939	5.394		OK
+BRENICE-02	OSR = RSR * SheaveRatio	151.3017	151.3		OK
+BRENICE-02	BPD@100% (gross) = A*Sg*N*1440/9702	414.4403	415	bpd	OK
+BRENICE-02	BPD@100% (net) = A*Sn*N*1440/9702	413.2801	414	bpd	OK
+BRENICE-02	BPD@80% (gross)	331.5523	332	bpd	OK
+BRENICE-02	BPD@80% (net)	330.6241	331	bpd	OK
+BRENICE-02	Fo = A*(gradient*depth + P_tubinghead - P_intake)	6730.7003	6731	lbs	OK
+BRENICE-02	Buoyant weight = W_air*(1 - rho_f/rho_steel)	16810.8603	16885	lbs	OK
+BRENICE-02	SV = W_buoyant - stuffing - pump friction	16585.0000	16585	lbs	OK
+BRENICE-02	TV = W_buoyant + Fo + stuffing + pump friction	23916.0000	23916	lbs	OK
+BRENICE-02	Smax = Fmax/A (d=1.0)	37148.0370	37148	psi	OK
+BRENICE-02	Smin = Fmin/A (d=1.0)	15674.8520	15675	psi	OK
+BRENICE-02	Rod loading % (d=1.0, NORRIS 97, SF=0.9)	62.0332	62	%	OK
+BRENICE-02	Smax = Fmax/A (d=1.0)	26805.5121	26806	psi	OK
+BRENICE-02	Smin = Fmin/A (d=1.0)	8925.4092	8926	psi	OK
+BRENICE-02	Rod loading % (d=1.0, NORRIS 97, SF=0.9)	45.7447	46	%	OK
+BRENICE-02	Smax = Fmax/A (d=0.875)	34098.2904	34098	psi	OK
+BRENICE-02	Smin = Fmin/A (d=0.875)	10985.8226	10987	psi	OK
+BRENICE-02	Rod loading % (d=0.875, NORRIS 97, SF=0.9)	61.2681	61	%	OK
+BRENICE-02	Smax = Fmax/A (d=0.75)	30664.1353	30665	psi	OK
+BRENICE-02	Smin = Fmin/A (d=0.75)	5029.5791	5031	psi	OK
+BRENICE-02	Rod loading % (d=0.75, NORRIS 97, SF=0.9)	61.5212	62	%	OK
+BRENICE-02	Smax = Fmax/A (d=1.0)	8817.1838	8818	psi	OK
+BRENICE-02	Smin = Fmin/A (d=1.0)	-1748.1579	-1748	psi	OK
+BRENICE-02	Rod loading % (d=1.0, API D, SF=0.9)	39.5167	40	%	OK
+BRENICE-02	Motor eff = PrimeMoverOut / MotorInput	86.1520	86.2	%	OK
+BRENICE-02	Rod eff = PumpPower / PolishedRodPower	80.3952	80.4	%	OK
+BRENICE-02	Overall system eff = PumpPower / MotorInput	62.3310	62.3	%	OK
+BRENICE-02	Surface equip eff = PolishedRodPower / MotorInput	77.5308	77.5	%	OK
+BRENICE-02	PPR power - rod loss = pump power	20.7400	20.75	hp	OK
+BRENICE-02	PMO - unit loss = PPR power	25.8100	25.81	hp	OK
+BRENICE-02	Motor load (amps) % = thermal / rated(140A)	58.2857	58.3	%	OK
+BRENICE-02	Speed variation % = (max-min)/max	6.8898	6.9	%	OK
+BRENICE-02	Reducer % = peak|torque| / reducer rating	73.2812	73.3	%	OK
+BRENICE-02	Structure % = PPRL / structure rating	68.5621	68.6	%	OK
+BRENICE-02	Fo/(S*Kr), Kr = 1/sum(L/AE)	0.1910	0.19		OK
+BRNICE-31	SheaveRatio = OSR / ReducerSpeedRatio	4.9146	4.915		OK
+BRNICE-31	OSR = RSR * SheaveRatio	141.0114	141.0		OK
+BRNICE-31	BPD@100% (gross) = A*Sg*N*1440/9702	627.8385	628	bpd	OK
+BRNICE-31	BPD@100% (net) = A*Sn*N*1440/9702	627.0135	627	bpd	OK
+BRNICE-31	BPD@80% (gross)	502.2708	502	bpd	OK
+BRNICE-31	BPD@80% (net)	501.6108	502	bpd	OK
+BRNICE-31	Fo = A*(gradient*depth + P_tubinghead - P_intake)	6154.9691	6155	lbs	OK
+BRNICE-31	Buoyant weight = W_air*(1 - rho_f/rho_steel)	13611.2061	13698	lbs	OK
+BRNICE-31	SV = W_buoyant - stuffing - pump friction	13398.0000	13398	lbs	OK
+BRNICE-31	TV = W_buoyant + Fo + stuffing + pump friction	20153.0000	20153	lbs	OK
+BRNICE-31	Smax = Fmax/A (d=1.0)	33702.6507	33703	psi	OK
+BRNICE-31	Smin = Fmin/A (d=1.0)	10597.1727	10597	psi	OK
+BRNICE-31	Rod loading % (d=1.0, NORRIS 97, SF=1.0)	53.2680	53	%	OK
+BRNICE-31	Smax = Fmax/A (d=0.875)	30441.3386	30442	psi	OK
+BRNICE-31	Smin = Fmin/A (d=0.875)	6765.1115	6766	psi	OK
+BRNICE-31	Rod loading % (d=0.875, NORRIS 97, SF=1.0)	51.7268	52	%	OK
+BRNICE-31	Smax = Fmax/A (d=1.5)	2080.1905	2080	psi	OK
+BRNICE-31	Smin = Fmin/A (d=1.5)	-1992.4784	-1993	psi	OK
+BRNICE-31	Rod loading % (d=1.5, API K, SF=1.0)	17.4269	17	%	OK
+BRNICE-31	Motor eff = PrimeMoverOut / MotorInput	84.4063	84.4	%	OK
+BRNICE-31	Rod eff = PumpPower / PolishedRodPower	74.5741	74.6	%	OK
+BRNICE-31	Overall system eff = PumpPower / MotorInput	56.6483	56.7	%	OK
+BRNICE-31	Surface equip eff = PolishedRodPower / MotorInput	75.9625	76.0	%	OK
+BRNICE-31	PPR power - rod loss = pump power	17.5100	17.51	hp	OK
+BRNICE-31	PMO - unit loss = PPR power	23.4800	23.48	hp	OK
+BRNICE-31	Motor load (amps) % = thermal / rated(140A)	58.4286	58.4	%	OK
+BRNICE-31	Speed variation % = (max-min)/max	7.2763	7.3	%	OK
+BRNICE-31	Reducer % = peak|torque| / reducer rating	100.1316	100.1	%	OK
+BRNICE-31	Structure % = PPRL / structure rating	72.7945	72.8	%	OK
+BRNICE-31	Fo/(S*Kr), Kr = 1/sum(L/AE)	0.1267	0.13		OK
