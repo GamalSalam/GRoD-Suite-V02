@@ -9,6 +9,7 @@ Phone: copy the folder to the device and open `index.html` from a file manager, 
 | `index.html` | Home: GRoD + GSDyno tiles and **Equipment Scope Manager** (Hardware Profiles) |
 | `js/suite-brand.js`, `icons/` | logos |
 | `js/hardware-profiles.js`, `js/hardware-profiles-ui.js` | Scoped Hardware Profiles (UI-only dropdown filter + Profile Manager; see `handout.md`) |
+| `css/suite-design.css`, `js/suite-motion.js` | Shared design layer for GRoD + GSDyno: soft-slate/teal-steel tokens for both themes, tabular numerals, calm motion (`prefers-reduced-motion` respected) and phone rules (44px targets, 16px fields, safe-area insets). Loaded after each app's own stylesheet; presentation only, no logic. First visit follows the OS colour scheme; the in-app toggle stores the user's choice |
 | `grod/index.html`, `grod/css/` | GRoD page and styles |
 | `grod/js/engine/` | GRoD equations + shared-DB catalog adapter (`catalog.js`) |
 | `grod/js/ui/` | GRoD screens: app, wizard, charts, report, dynamometer parsers |

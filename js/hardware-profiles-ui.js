@@ -160,9 +160,14 @@
         cursor: not-allowed;
       }
       .hwp-btn-primary {
-        background: #0284c7;
-        border-color: #0284c7;
+        background: var(--hwp-ac-strong);
+        border-color: var(--hwp-ac-strong);
         color: #fff;
+      }
+      .hwp-btn:focus-visible, .hwp-tab:focus-visible, .hwp-pitem:focus-visible,
+      .hwp-bar-select:focus-visible, .hwp-input:focus-visible {
+        outline: 2px solid var(--hwp-ac);
+        outline-offset: 2px;
       }
       .hwp-btn-primary:hover:not(:disabled) {
         filter: brightness(1.08);
@@ -210,10 +215,11 @@
         --hwp-bd: var(--border, #26384b);
         --hwp-tx: var(--text, var(--text-primary, #e6edf3));
         --hwp-mut: var(--text-muted, var(--text-secondary, #8fa3b8));
-        --hwp-ac: var(--accent, var(--accent-surface, #38bdf8));
-        --hwp-amber: var(--amber, var(--accent-cursor, #f59e0b));
-        --hwp-ok: var(--green, var(--accent-pump, #22c55e));
-        --hwp-bad: var(--red, #f87171);
+        --hwp-ac: var(--accent, var(--accent-surface, #4fb3c9));
+        --hwp-ac-strong: var(--accent-strong, #155e75);
+        --hwp-amber: var(--amber, var(--accent-cursor, #e8a33d));
+        --hwp-ok: var(--green, var(--accent-pump, #35c26e));
+        --hwp-bad: var(--red, #f26d6d);
         position: fixed;
         inset: 0;
         z-index: 2000;
@@ -238,6 +244,8 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        font-variant-numeric: tabular-nums;
+        animation: hwpRise 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
       .hwp-modal-hdr {
         display: flex;
