@@ -1551,3 +1551,41 @@ table.data-table td input, table.data-table td select {
   .brand-tag { font-size: 10px; }
   .btn { font-size: 12px; padding: 6px 9px; }
 }
+
+/* ==========================================================================
+   Input row layout (PC): three columns —
+   [small Upload + Hardware Profile + GB Loading] | [Surface Unit & Crank] | [Existing Counterbalance]
+   The Rod String card still spans the full width below. Stacks to one
+   column at <=1100px (existing breakpoint). Layout only: no IDs changed.
+   ========================================================================== */
+.input-grid {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr) minmax(0, 1.15fr);
+}
+.input-col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.input-col-stack .panel {
+  flex: none;
+}
+.input-col-stack .panel-gb-current {
+  margin-top: auto;
+}
+/* Small upload card: compact dropzone instead of the tall flex-filling one */
+.panel-upload .dropzone {
+  flex: none;
+  min-height: 0;
+  padding: 16px 12px;
+}
+.input-grid .panel-upload .panel-body {
+  flex: none;
+}
+.panel-cbal .panel-body {
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .input-grid { grid-template-columns: 1fr; }
+  .input-col-stack .panel-gb-current { margin-top: 0; }
+}
