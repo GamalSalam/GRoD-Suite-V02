@@ -423,10 +423,20 @@ function runWaveEquation({
     }
   }
 
-  // CFL time step: must satisfy dt <= 0.88 * min(dx / v_i) across ALL tapers!
+  // CFL time step: must satisfy dt <= 0.88 * min(dx / v_i) across ALL tapers (and peak slowed dt when motor slip is coupled)
+  let maxDtRatio = 1.0;
+  if (customStepDtRatio && customStepDtRatio.length >= 4) {
+    let sumR = 0;
+    for (let k = 0; k < customStepDtRatio.length; k++) sumR += customStepDtRatio[k];
+    const meanR = sumR > 0 ? sumR / customStepDtRatio.length : 1;
+    for (let k = 0; k < customStepDtRatio.length; k++) {
+      const r = customStepDtRatio[k] / meanR;
+      if (r > maxDtRatio) maxDtRatio = r;
+    }
+  }
   let vMax = phys.vAvg;
   for (let i = 0; i < Nnodes; i++) if (nodeV[i] > vMax) vMax = nodeV[i];
-  const dtCFL = (0.85 * dx) / Math.max(1000, vMax);
+  const dtCFL = (0.85 * dx) / (Math.max(1000, vMax) * Math.max(1.0, maxDtRatio));
   const periodSec = cycle.periodSec;
   const substepsPerCycle = Math.max(240, Math.ceil(periodSec / dtCFL));
   const dt = periodSec / substepsPerCycle;
@@ -487,17 +497,38 @@ function runWaveEquation({
     FAp = new Float64Array(nFlH);
   }
 
-  // Helper to sample surface position u0(t) from cycle.points or custom variable timing
+  // Helper to sample surface position u0(t): prefer the full 720-point linkage table
+  // to avoid 5-deg piecewise-linear velocity kinks; fall back to periodic Catmull-Rom
+  // cubic interpolation over cycle.points when finePosFt is not provided.
   const surfPts = cycle.points;
   const nSurf = surfPts.length;
+  const finePosFt = cycle.finePosFt && cycle.finePosFt.length >= nSurf ? cycle.finePosFt : null;
+  const nFine = finePosFt ? finePosFt.length : 0;
   const strokeFt = cycle.strokeFt;
   const sampleSurfPosFt = (phaseFrac) => {
     const f = ((phaseFrac % 1) + 1) % 1;
+    if (finePosFt) {
+      const x = f * nFine;
+      const i0 = Math.floor(x) % nFine;
+      const i1 = (i0 + 1) % nFine;
+      const rem = x - Math.floor(x);
+      return finePosFt[i0] * (1 - rem) + finePosFt[i1] * rem;
+    }
     const x = f * nSurf;
     const i0 = Math.floor(x) % nSurf;
+    const im = (i0 - 1 + nSurf) % nSurf;
     const i1 = (i0 + 1) % nSurf;
+    const i2 = (i0 + 2) % nSurf;
     const rem = x - Math.floor(x);
-    return surfPts[i0].posFt * (1 - rem) + surfPts[i1].posFt * rem;
+    const y0 = surfPts[im].posFt;
+    const y1 = surfPts[i0].posFt;
+    const y2 = surfPts[i1].posFt;
+    const y3 = surfPts[i2].posFt;
+    const a0 = -0.5 * y0 + 1.5 * y1 - 1.5 * y2 + 0.5 * y3;
+    const a1 = y0 - 2.5 * y1 + 2.0 * y2 - 0.5 * y3;
+    const a2 = -0.5 * y0 + 0.5 * y2;
+    const pos = ((a0 * rem + a1) * rem + a2) * rem + y1;
+    return Math.max(0, Math.min(strokeFt, pos));
   };
 
   // Preallocate wave displacement arrays: uPrev, uCur, uNext
@@ -541,7 +572,9 @@ function runWaveEquation({
   let uTdcSeat = 0;
 
   // Recording arrays for the final converged cycle
-  const recordStepInterval = Math.max(1, Math.floor(substepsPerCycle / nSurf));
+  const recordStepInterval = nSurf > 180
+    ? Math.max(1, Math.ceil(substepsPerCycle / nSurf))
+    : Math.max(1, Math.floor(substepsPerCycle / nSurf));
   const surfCardOut = [];
   const pumpCardOut = [];
   // nodeMinLoad / nodeMaxLoad track true axial force (F_true);
@@ -559,8 +592,28 @@ function runWaveEquation({
     nodePHydroA[i] = (pSurf + grad * tvdNode) * secNode.area;
   }
 
-  // Optional custom dt schedule from Motor Slip solver
-  const useCustomTimes = customStepDtRatio && customStepDtRatio.length === substepsPerCycle;
+  // Optional custom dt schedule from Motor Slip solver (accepts any length >= 4 and resamples to substepsPerCycle)
+  let stepDtRatio = null;
+  if (customStepDtRatio && customStepDtRatio.length >= 4) {
+    const nIn = customStepDtRatio.length;
+    stepDtRatio = new Float64Array(substepsPerCycle);
+    if (nIn === substepsPerCycle) {
+      stepDtRatio.set(customStepDtRatio);
+    } else {
+      for (let s = 0; s < substepsPerCycle; s++) {
+        const x = (s / substepsPerCycle) * nIn;
+        const i0 = Math.floor(x) % nIn;
+        const i1 = (i0 + 1) % nIn;
+        const rem = x - Math.floor(x);
+        stepDtRatio[s] = customStepDtRatio[i0] * (1 - rem) + customStepDtRatio[i1] * rem;
+      }
+    }
+    let sumR = 0;
+    for (let s = 0; s < substepsPerCycle; s++) sumR += stepDtRatio[s];
+    const meanR = sumR > 0 ? sumR / substepsPerCycle : 1;
+    for (let s = 0; s < substepsPerCycle; s++) stepDtRatio[s] /= meanR;
+  }
+  const useCustomTimes = stepDtRatio !== null;
   const runCycles = Math.max(4, nCycles);
 
   for (let cyc = 0; cyc < runCycles; cyc++) {
@@ -570,7 +623,7 @@ function runWaveEquation({
 
     for (let step = 0; step < substepsPerCycle; step++) {
       const frac = step / substepsPerCycle;
-      const dtLocal = useCustomTimes ? customStepDtRatio[step] * dt : dt;
+      const dtLocal = useCustomTimes ? stepDtRatio[step] * dt : dt;
 
       // Top kinematic boundary (downward positive u = strokeFt - posFt)
       const posFt = sampleSurfPosFt(frac);
@@ -836,7 +889,8 @@ function runWaveEquation({
         if (pumpLoad < nodeEffMin[nLast]) nodeEffMin[nLast] = pumpLoad;
         if (pumpLoad > nodeEffMax[nLast]) nodeEffMax[nLast] = pumpLoad;
 
-        if (step % recordStepInterval === 0 && surfCardOut.length < 180) {
+        const maxCardPts = Math.max(180, nSurf);
+        if (step % recordStepInterval === 0 && surfCardOut.length < maxCardPts) {
           surfCardOut.push({
             frac,
             deg: frac * 360,
@@ -1082,7 +1136,13 @@ function runMotorAndElectricalAnalysis({
 }) {
   const { motor } = caseData;
   const spmNominal = caseData.pump.spm || 8;
-  const estMotorHP = Math.max(10, Math.ceil((waveResult.summary.prhp || 20) * 1.45));
+  const estMotorHP = Math.max(
+    10,
+    Math.ceil((waveResult.summary.prhp || 20) * 1.45),
+    Number.isFinite(torqueResult?.motorPowerHp) && torqueResult.motorPowerHp > 0
+      ? Math.ceil(torqueResult.motorPowerHp)
+      : 0
+  );
   const stdSizes = [10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200];
   const recHP = stdSizes.find((s) => s >= estMotorHP) || estMotorHP;
   const effMotorInput = motor.recommendNemaD
@@ -1095,9 +1155,11 @@ function runMotorAndElectricalAnalysis({
   const avgRPM = motorData.avgRPM || 1175;
   const defaultUnitSheave = unit.reducerRating >= 912 ? 44 : 36;
   const dUnitSheave = motor.reducerSheaveDiam > 0 ? motor.reducerSheaveDiam : defaultUnitSheave;
+  const drumRevsPerCycle = unit.unitType === 4 ? (cycle.drumRevsPerCycle || 1) : 1;
+  const drumRpmNominal = spmNominal * drumRevsPerCycle;
   const dMotorSheave = motor.motorSheaveDiam > 0
     ? motor.motorSheaveDiam
-    : Math.max(5, Math.min(24, (spmNominal * gearRatio * dUnitSheave) / (avgRPM * sBelt)));
+    : Math.max(5, Math.min(24, (drumRpmNominal * gearRatio * dUnitSheave) / (avgRPM * sBelt)));
   const osr = gearRatio * (dUnitSheave / Math.max(2, dMotorSheave));
 
   const jUnitSheave = motor.reducerSheaveInertia > 0 ? motor.reducerSheaveInertia : estimateSheaveInertia(dUnitSheave, unit.reducerRating);
@@ -1147,7 +1209,10 @@ function runMotorAndElectricalAnalysis({
     const effStep = netT_inLbf >= 0 ? driveEff : (1 / driveEff);
     const reqMotorT = netT_inLbf / (osr * effStep);
 
+    // Electrical operating point on the motor torque-speed curve (determines kW/amps/PF)
+    const rpmElec = motorData.synchSpeed - (reqMotorT / Math.max(10, motorData.fullLoadTorque)) * (motorData.synchSpeed - motorData.ratedRPM);
     let rpmSol = motorData.avgRPM;
+    let mPt;
     if (motor.considerMotorSlip) {
       let a = motorData.synchSpeed - 250;
       let b = motorData.synchSpeed + 250;
@@ -1158,12 +1223,14 @@ function runMotorAndElectricalAnalysis({
         else b = mid;
       }
       rpmSol = 0.5 * (a + b);
+      mPt = interpMotor(rpmSol);
     } else {
-      rpmSol = motorData.synchSpeed - (reqMotorT / Math.max(10, motorData.fullLoadTorque)) * (motorData.synchSpeed - motorData.ratedRPM);
+      // Constant-speed simulation: keep mechanical speed fixed (0% speed variation)
+      // while still evaluating electrical draw at the required shaft torque.
+      rpmSol = motorData.avgRPM;
+      mPt = interpMotor(rpmElec);
     }
-
-    const mPt = interpMotor(rpmSol);
-    const spmInst = (rpmSol * sBelt) / osr;
+    const spmInst = (rpmSol * sBelt) / (osr * drumRevsPerCycle);
     if (spmInst > maxRPM) maxRPM = spmInst;
     if (spmInst < minRPM) minRPM = spmInst;
     if (rpmSol > maxMotorRPM) maxMotorRPM = rpmSol;

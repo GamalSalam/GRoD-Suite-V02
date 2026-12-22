@@ -714,6 +714,56 @@ function _defaultCatalogUnit() {
   return PUMPING_UNITS.find((u) => u.id === 'LC640-305-144' || u.id === 'LC-640D-305-144') || PUMPING_UNITS[0];
 }
 
+function _findSuiteDBSpecialUnit(norm) {
+  const DB = typeof window !== 'undefined' ? window.SuiteDB : null;
+  if (!DB || !Array.isArray(DB.units) || !norm) return null;
+  const cleanNorm = (s) => String(s || '').replace(/\*.*$/, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const match = DB.units.find((u) => {
+    if (Number(u.unitType) !== 4) return false;
+    return cleanNorm(u.unitId) === norm || cleanNorm(u.desc) === norm;
+  });
+  if (!match) return null;
+  const sprocketRadiusFt = Number(match.dimR4) > 0 ? Number(match.dimR4) : 1.5;
+  const strokeIn = Number(match.maxStroke) > 0 ? Number(match.maxStroke) : 288;
+  const distSprocketCentersFt = Number(match.phaseAngle) > 0
+    ? Number(match.phaseAngle)
+    : Math.max(4, strokeIn / 12 - 2 * sprocketRadiusFt);
+  return {
+    id: match.desc || match.unitId,
+    unitKey: match.unitId,
+    name: match.desc || match.unitId,
+    mfr: match.mfr || '',
+    unitType: 4,
+    reducerRating: Number(match.reducerRating) || 320,
+    structureRating: Number(match.structureRating) || 36000,
+    stroke: strokeIn,
+    strokes: [strokeIn],
+    crankHoles: [{ hole: 1, stroke: strokeIn, R: sprocketRadiusFt * 12 }],
+    A: Number(match.A) || 100,
+    C: Number(match.C) || 100,
+    I: Number(match.I) || 100,
+    P: Number(match.P) || 100,
+    K: Number(match.K) || 100,
+    R: sprocketRadiusFt * 12,
+    phaseAngleDeg: 0,
+    SU: Number(match.structureUnbalance) || 0,
+    beamWeight: 0,
+    artInertia: Number(match.articulatingInertia) || 0,
+    crankInertia: Number(match.crankInertia) || 0,
+    slowSpeedInertia: Number(match.slowGearInertia) || 0,
+    gearRatio: Number(match.reducerSpeedRatio) || 30.0,
+    sprocketRadiusFt,
+    distSprocketCentersFt,
+    weightBoxWeight: 18500,
+    beltWeightPerFt: 25.0,
+    chainWeightPerFt: 32.0,
+    drumInertia: 12000,
+    counterweightInertia: 480000,
+    dbRecordId: match.id,
+    dbSource: 'suite-db-special',
+  };
+}
+
 function findUnitById(id) {
   if (!id) return _defaultCatalogUnit();
   const norm = id.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -729,6 +779,9 @@ function findUnitById(id) {
     (u) => u.id.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(\d)D(?=\d)/g, '$1') === normNoD
   );
   if (dMatch) return dMatch;
+  // Resolve non-conventional SuiteDB units (e.g. Rotaflex UnitType=4) without altering PUMPING_UNITS counts
+  const specialDbUnit = _findSuiteDBSpecialUnit(norm);
+  if (specialDbUnit) return specialDbUnit;
   if (norm.startsWith('M') || norm.startsWith('LM')) return PUMPING_UNITS.find((u) => u.unitType === 2) || _defaultCatalogUnit();
   if (norm.startsWith('A') || norm.startsWith('AC')) return PUMPING_UNITS.find((u) => u.unitType === 3) || _defaultCatalogUnit();
   if (norm.startsWith('R') || norm.startsWith('RM')) return PUMPING_UNITS.find((u) => u.unitType === 4) || _defaultCatalogUnit();
