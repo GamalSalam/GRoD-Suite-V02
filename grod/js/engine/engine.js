@@ -157,17 +157,17 @@ function runFullGRoDAnalysis(caseData) {
     isPolyLined: !!effectiveCase.well.polyLinedTubing,
   });
 
-  // 2. Forward Wave Equation
-  const waveResult = runWaveEquation({
+  // 2. Forward Wave Equation (initial constant-speed pass)
+  let waveResult = runWaveEquation({
     caseData: effectiveCase,
     unit,
     cycle,
     devAnalysis,
-    nCycles: 3,
+    nCycles: 4,
   });
 
   // 3. Gearbox Reducer Torque & Counterbalance
-  const torqueResult = evaluateReducerTorque({
+  let torqueResult = evaluateReducerTorque({
     unit,
     cycle,
     surfLoads: waveResult.surfLoadsAtCycle,
@@ -180,13 +180,57 @@ function runFullGRoDAnalysis(caseData) {
   });
 
   // 4. Motor Slip & 3-Phase Electrical Power
-  const electricalResult = runMotorAndElectricalAnalysis({
+  let electricalResult = runMotorAndElectricalAnalysis({
     caseData: effectiveCase,
     unit,
     cycle,
     waveResult,
     torqueResult,
   });
+
+  // Coupled Motor-Slip 2nd Wave Pass: feed instantaneous crank speed back into the
+  // wave equation via customStepDtRatio (dt_i proportional to 1 / spm_i) so surface
+  // excitation reflects motor slowdown on peak torque strokes.
+  if (effectiveCase.motor.considerMotorSlip && electricalResult.series && electricalResult.series.length >= 4) {
+    const spms = electricalResult.series.map((s) => s.spmInst);
+    let minSpm = Infinity;
+    let maxSpm = -Infinity;
+    for (let i = 0; i < spms.length; i++) {
+      if (Number.isFinite(spms[i]) && spms[i] > 0) {
+        if (spms[i] < minSpm) minSpm = spms[i];
+        if (spms[i] > maxSpm) maxSpm = spms[i];
+      }
+    }
+    if (maxSpm > minSpm + 1e-3 && minSpm > 0) {
+      const dtRatios = spms.map((s) => 1 / Math.max(0.2 * maxSpm, s));
+      waveResult = runWaveEquation({
+        caseData: effectiveCase,
+        unit,
+        cycle,
+        devAnalysis,
+        customStepDtRatio: dtRatios,
+        nCycles: 4,
+      });
+      torqueResult = evaluateReducerTorque({
+        unit,
+        cycle,
+        surfLoads: waveResult.surfLoadsAtCycle,
+        cbalOption: effectiveCase.unit.cbalOption || 0,
+        actualCBal: effectiveCase.unit.actualCBal || 0,
+        existingUnbalance: effectiveCase.unit.existingUnbalance || null,
+        airPmax: effectiveCase.unit.maxAirPressure || null,
+        airPmin: effectiveCase.unit.minAirPressure || null,
+        spm: effectiveCase.pump.spm,
+      });
+      electricalResult = runMotorAndElectricalAnalysis({
+        caseData: effectiveCase,
+        unit,
+        cycle,
+        waveResult,
+        torqueResult,
+      });
+    }
+  }
 
   // Update Gearbox Torque with rotary inertia term if motor slip is enabled
   const finalTorqueResult = effectiveCase.motor.considerMotorSlip

@@ -111,9 +111,7 @@ function computeUnitCycle({
     const strokeFt = strokeIn / 12;
     const upFrac = Math.max(0.2, Math.min(0.8, (upstrokeTimePct || 50) / 100));
     const dnFrac = 1 - upFrac;
-    const points = [];
-    for (let i = 0; i < nSteps; i++) {
-      const f = i / nSteps;
+    const evalHyd = (f) => {
       let posNorm = 0;
       let velNorm = 0;
       let accNorm = 0;
@@ -155,6 +153,16 @@ function computeUnitCycle({
         }
       }
       posNorm = Math.max(0, Math.min(1, posNorm));
+      return { posNorm, velNorm, accNorm };
+    };
+    const fineCount = 720;
+    const finePosFt = new Float64Array(fineCount);
+    for (let k = 0; k < fineCount; k++) {
+      finePosFt[k] = evalHyd(k / fineCount).posNorm * strokeFt;
+    }
+    const points = [];
+    for (let i = 0; i < nSteps; i++) {
+      const { posNorm, velNorm, accNorm } = evalHyd(i / nSteps);
       const posFt = posNorm * strokeFt;
       const velFtS = (velNorm * strokeFt) / periodSec;
       const accFtS2 = (accNorm * strokeFt) / (periodSec * periodSec);
@@ -181,6 +189,7 @@ function computeUnitCycle({
       periodSec,
       dt,
       points,
+      finePosFt,
     };
   }
 
@@ -192,15 +201,12 @@ function computeUnitCycle({
     const strokeIn = strokeFt * 12;
     const circ = TWO_PI * Rs;
     const totalPath = 2 * Hvar + circ; // chain loop path length for 1 cycle
-
-    const points = [];
-    for (let i = 0; i < nSteps; i++) {
-      const sLoop = (i / nSteps) * totalPath;
+    const vChain = totalPath / periodSec;
+    const evalRota = (f) => {
+      const sLoop = f * totalPath;
       let posFt = 0;
       let velRatio = 0; // dx/ds
       let accTerm = 0;  // v_chain^2 * d2x/ds2
-      const vChain = totalPath / periodSec;
-
       if (sLoop < 0.5 * Math.PI * Rs) {
         // Bottom arc coming into upstroke (theta from -pi/2 to 0 relative to horizontal)
         const ang = sLoop / Rs;
@@ -231,6 +237,17 @@ function computeUnitCycle({
         accTerm = (vChain * vChain / Rs) * Math.sin(ang);
       }
       posFt = Math.max(0, Math.min(strokeFt, posFt));
+      return { posFt, velRatio, accTerm };
+    };
+    const fineCount = 720;
+    const finePosFt = new Float64Array(fineCount);
+    for (let k = 0; k < fineCount; k++) {
+      finePosFt[k] = evalRota(k / fineCount).posFt;
+    }
+
+    const points = [];
+    for (let i = 0; i < nSteps; i++) {
+      const { posFt, velRatio, accTerm } = evalRota(i / nSteps);
       // Effective torque factor at drum: dPos(in)/dTheta_drum
       const drumRsIn = Rs * 12;
       const tfIn = velRatio * drumRsIn;
@@ -248,7 +265,8 @@ function computeUnitCycle({
         beamAccRadS2: 0,
       });
     }
-    return { unitType: uType, strokeIn, strokeFt, omega, periodSec, dt, points };
+    const drumRevsPerCycle = totalPath / Math.max(1e-6, circ);
+    return { unitType: uType, strokeIn, strokeFt, omega, periodSec, dt, points, finePosFt, drumRevsPerCycle };
   }
 
   // Beam Units (1=Conventional, 2=Mark II, 3=Air Balanced) & Strap Jack (5)
@@ -312,6 +330,13 @@ function computeUnitCycle({
     });
   }
 
+  // Preserve the full 720-point linkage position table (BDC at index 0) for smooth wave excitation
+  const finePosFt = new Float64Array(sampleCount);
+  for (let i = 0; i < sampleCount; i++) {
+    const kRaw = (bdcIdx + i * dirStep + sampleCount) % sampleCount;
+    finePosFt[i] = ((raw[kRaw].posIn - minPos) * scale) / 12;
+  }
+
   return {
     unitType: uType,
     rotationKey: rotSign,
@@ -322,6 +347,7 @@ function computeUnitCycle({
     periodSec,
     dt,
     points,
+    finePosFt,
   };
 }
 
@@ -429,7 +455,7 @@ function evaluateReducerTorque({
       return fAir * p.torqueFactorIn;
     }
     if (uType === 4) {
-      const wBox = (cbalOption >= 1 && cbalVal > 0) ? cbalVal : (unit.weightBoxWeight || 18000);
+      const wBox = cbalVal > 0 ? cbalVal : (unit.weightBoxWeight || 18000);
       return p.torqueFactorIn * wBox * (1 - p.accFtS2 / 32.174);
     }
     if (uType === 6) {
@@ -592,7 +618,8 @@ function evaluateReducerTorque({
   const peakTorque = Math.max(Math.abs(peakPos), Math.abs(peakNeg));
   const rmsTorque = Math.sqrt(sumSq / N);
   const clf = Math.abs(sumR) < 1e-10 ? 0 : Math.abs((rmsTorque / sumR) * N);
-  const dThetaCycle = TWO_PI / Math.max(1, N);
+  const drumRevsPerCycle = uType === 4 ? (cycle.drumRevsPerCycle || 1) : 1;
+  const dThetaCycle = (TWO_PI * drumRevsPerCycle) / Math.max(1, N);
   let totalWork = 0;
   for (let i = 0; i < N; i++) {
     totalWork += 0.5 * (netTorqueArr[i] + netTorqueArr[(i + 1) % N]) * dThetaCycle;

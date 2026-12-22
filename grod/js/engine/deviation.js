@@ -428,6 +428,18 @@ function analyzeDeviationAndGuides({
       }
     }
     boundaryIdx[k] = idx;
+    // Insert a paired lower-side station at d + 0.1 ft (matching SROD GoSub7000) so
+    // hydrostatic shoulder jumps BF[k] stay crisp across 0.1 ft instead of smearing
+    // over the full adjacent survey interval.
+    const dLower = d + 0.1;
+    const nextPt = trajPump[idx + 1];
+    if (nextPt && dLower < pumpDepth - 1e-3 && nextPt.md > d + 0.2) {
+      const lowerStn = interpStation(trajPump[idx], nextPt, dLower);
+      trajPump.splice(idx + 1, 0, lowerStn);
+      for (let m = 0; m < boundaryIdx.length; m++) {
+        if (boundaryIdx[m] >= idx + 1) boundaryIdx[m]++;
+      }
+    }
   }
 
   const tvdAt = (md) => {
