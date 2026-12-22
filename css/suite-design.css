@@ -79,6 +79,18 @@
   /* Shared motion */
   --suite-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --suite-focus-ring: 0 0 0 3px rgba(79, 179, 201, 0.28);
+
+  /* Layered ambient background tokens (dark) */
+  --suite-bg-base: #091018;
+  --suite-bg-deep: #070c12;
+  --suite-glow-a: rgba(56, 168, 198, 0.16);
+  --suite-glow-b: rgba(45, 92, 158, 0.12);
+  --suite-glow-c: rgba(53, 194, 110, 0.08);
+  --suite-grid-minor: rgba(148, 179, 209, 0.055);
+  --suite-grid-major: rgba(148, 179, 209, 0.11);
+  --suite-grid-tick: rgba(99, 199, 220, 0.22);
+  --suite-card-glass: rgba(19, 29, 41, 0.88);
+  --suite-card-border-hi: rgba(191, 208, 226, 0.08);
 }
 
 html[data-theme="light"] {
@@ -132,14 +144,116 @@ html[data-theme="light"] {
   --sev-crit-bd: rgba(185, 28, 28, 0.4);
   --shadow-card: var(--card-shadow);
   --suite-focus-ring: 0 0 0 3px rgba(14, 116, 144, 0.22);
+
+  /* Layered ambient background tokens (light) */
+  --suite-bg-base: #eef3f8;
+  --suite-bg-deep: #e3ebf3;
+  --suite-glow-a: rgba(14, 116, 144, 0.09);
+  --suite-glow-b: rgba(59, 108, 168, 0.065);
+  --suite-glow-c: rgba(21, 128, 61, 0.055);
+  --suite-grid-minor: rgba(30, 58, 88, 0.045);
+  --suite-grid-major: rgba(30, 58, 88, 0.095);
+  --suite-grid-tick: rgba(14, 116, 144, 0.20);
+  --suite-card-glass: rgba(255, 255, 255, 0.90);
+  --suite-card-border-hi: rgba(255, 255, 255, 0.85);
 }
 
 /* ------------------------------------------------------------------ */
 /* Base polish                                                         */
 /* ------------------------------------------------------------------ */
+html {
+  background-color: var(--suite-bg-base);
+}
+
 body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+@media screen {
+  body.suite-app-grod,
+  body.suite-app-gsdyno {
+    background-color: transparent;
+    position: relative;
+    min-height: 100vh;
+    isolation: isolate;
+  }
+
+  /* Layer 1: Atmospheric radial lighting + domain-specific technical SVG contours */
+  body.suite-app-grod::before,
+  body.suite-app-gsdyno::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    background-position: 0 0, 100% 100%, 50% 0, center center, center center;
+    background-size: 100% 100%, 100% 100%, 100% 100%, cover, 100% 100%;
+  }
+
+  /* GRoD 2.0: Cool steel-blue horizon + subtle subsurface strata contours */
+  body.suite-app-grod::before {
+    background-image:
+      radial-gradient(ellipse 80% 52% at 18% -6%, var(--suite-glow-a), transparent 64%),
+      radial-gradient(ellipse 68% 58% at 88% 104%, var(--suite-glow-b), transparent 62%),
+      radial-gradient(ellipse 50% 28% at 52% -8%, rgba(79, 179, 201, 0.09), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' fill='none' preserveAspectRatio='xMidYMid slice'%3E%3Cg stroke='%234fb3c9' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M-60 210 C 260 120, 560 310, 920 190 S 1320 90, 1520 175'/%3E%3Cpath d='M-60 295 C 240 205, 580 390, 940 270 S 1320 175, 1520 255'/%3E%3Cpath d='M-60 385 C 220 295, 600 470, 960 355 S 1340 265, 1520 340'/%3E%3Cpath d='M-60 660 C 290 565, 640 740, 1020 620 S 1350 530, 1520 610'/%3E%3Cpath d='M-60 745 C 270 655, 660 820, 1040 705 S 1360 620, 1520 695'/%3E%3C/g%3E%3Cg stroke='%236389b4' stroke-opacity='0.08' stroke-width='1' stroke-dasharray='4 8'%3E%3Cpath d='M160 -20 C 160 260, 200 480, 340 920'/%3E%3Cpath d='M1290 -20 C 1290 320, 1240 560, 1140 920'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg, var(--suite-bg-base) 0%, var(--bg) 52%, var(--suite-bg-deep) 100%);
+  }
+
+  /* GSDyno: Teal-emerald diagnostic wash + subtle harmonic wave-loop contours */
+  body.suite-app-gsdyno::before {
+    background-image:
+      radial-gradient(ellipse 78% 50% at 82% -6%, var(--suite-glow-a), transparent 64%),
+      radial-gradient(ellipse 64% 56% at 14% 102%, var(--suite-glow-c), transparent 62%),
+      radial-gradient(ellipse 56% 42% at 50% 0%, var(--suite-glow-b), transparent 72%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' fill='none' preserveAspectRatio='xMidYMid slice'%3E%3Cg stroke='%2335c26e' stroke-opacity='0.075' stroke-width='1.1'%3E%3Cpath d='M-40 520 C 180 350, 390 360, 580 510 S 980 680, 1210 490 S 1410 380, 1500 440'/%3E%3Cpath d='M-40 580 C 190 420, 400 430, 595 570 S 995 730, 1225 550 S 1420 445, 1500 500'/%3E%3C/g%3E%3Cg stroke='%234fb3c9' stroke-opacity='0.085' stroke-width='1'%3E%3Cpath d='M-40 245 C 220 155, 480 345, 760 225 S 1210 115, 1500 215'/%3E%3Cpath d='M-40 310 C 230 225, 490 400, 770 285 S 1220 185, 1500 275'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg, var(--suite-bg-base) 0%, var(--bg) 52%, var(--suite-bg-deep) 100%);
+  }
+
+  /* Light-mode softened contours (dark slate strokes instead of bright cyan/green) */
+  html[data-theme="light"] body.suite-app-grod::before {
+    background-image:
+      radial-gradient(ellipse 80% 52% at 18% -6%, var(--suite-glow-a), transparent 64%),
+      radial-gradient(ellipse 68% 58% at 88% 104%, var(--suite-glow-b), transparent 62%),
+      radial-gradient(ellipse 50% 28% at 52% -8%, rgba(14, 116, 144, 0.05), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' fill='none' preserveAspectRatio='xMidYMid slice'%3E%3Cg stroke='%230e7490' stroke-opacity='0.065' stroke-width='1'%3E%3Cpath d='M-60 210 C 260 120, 560 310, 920 190 S 1320 90, 1520 175'/%3E%3Cpath d='M-60 295 C 240 205, 580 390, 940 270 S 1320 175, 1520 255'/%3E%3Cpath d='M-60 385 C 220 295, 600 470, 960 355 S 1340 265, 1520 340'/%3E%3Cpath d='M-60 660 C 290 565, 640 740, 1020 620 S 1350 530, 1520 610'/%3E%3Cpath d='M-60 745 C 270 655, 660 820, 1040 705 S 1360 620, 1520 695'/%3E%3C/g%3E%3Cg stroke='%23334155' stroke-opacity='0.055' stroke-width='1' stroke-dasharray='4 8'%3E%3Cpath d='M160 -20 C 160 260, 200 480, 340 920'/%3E%3Cpath d='M1290 -20 C 1290 320, 1240 560, 1140 920'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg, #f4f7fb 0%, var(--suite-bg-base) 54%, var(--suite-bg-deep) 100%);
+  }
+
+  html[data-theme="light"] body.suite-app-gsdyno::before {
+    background-image:
+      radial-gradient(ellipse 78% 50% at 82% -6%, var(--suite-glow-a), transparent 64%),
+      radial-gradient(ellipse 64% 56% at 14% 102%, var(--suite-glow-c), transparent 62%),
+      radial-gradient(ellipse 56% 42% at 50% 0%, var(--suite-glow-b), transparent 72%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' fill='none' preserveAspectRatio='xMidYMid slice'%3E%3Cg stroke='%2315803d' stroke-opacity='0.055' stroke-width='1.1'%3E%3Cpath d='M-40 520 C 180 350, 390 360, 580 510 S 980 680, 1210 490 S 1410 380, 1500 440'/%3E%3Cpath d='M-40 580 C 190 420, 400 430, 595 570 S 995 730, 1225 550 S 1420 445, 1500 500'/%3E%3C/g%3E%3Cg stroke='%230e7490' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M-40 245 C 220 155, 480 345, 760 225 S 1210 115, 1500 215'/%3E%3Cpath d='M-40 310 C 230 225, 490 400, 770 285 S 1220 185, 1500 275'/%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(180deg, #f4f7fb 0%, var(--suite-bg-base) 54%, var(--suite-bg-deep) 100%);
+  }
+
+  /* Layer 2: Calibrated drafting coordinate grid with major crosshair ticks + subtle grain */
+  body.suite-app-grod::after,
+  body.suite-app-gsdyno::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cpath d='M0 48H240M0 96H240M0 144H240M0 192H240M48 0V240M96 0V240M144 0V240M192 0V240' stroke='%2394b3d1' stroke-opacity='0.05' stroke-width='1'/%3E%3Cpath d='M0 0H240M0 0V240' stroke='%2394b3d1' stroke-opacity='0.105' stroke-width='1'/%3E%3Cpath d='M0 0H6M0 0V6M234 0H240M0 234V240' stroke='%234fb3c9' stroke-opacity='0.28' stroke-width='1.2'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+    background-size: 240px 240px, 140px 140px;
+    background-position: center top, 0 0;
+    -webkit-mask-image: radial-gradient(ellipse 92% 86% at 50% 42%, #000 38%, rgba(0, 0, 0, 0.35) 100%);
+    mask-image: radial-gradient(ellipse 92% 86% at 50% 42%, #000 38%, rgba(0, 0, 0, 0.35) 100%);
+  }
+
+  html[data-theme="light"] body.suite-app-grod::after,
+  html[data-theme="light"] body.suite-app-gsdyno::after {
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cpath d='M0 48H240M0 96H240M0 144H240M0 192H240M48 0V240M96 0V240M144 0V240M192 0V240' stroke='%231e3a58' stroke-opacity='0.042' stroke-width='1'/%3E%3Cpath d='M0 0H240M0 0V240' stroke='%231e3a58' stroke-opacity='0.09' stroke-width='1'/%3E%3Cpath d='M0 0H6M0 0V6M234 0H240M0 234V240' stroke='%230e7490' stroke-opacity='0.24' stroke-width='1.2'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
+  }
 }
 
 ::selection {
@@ -201,7 +315,10 @@ input[type="number"] {
   .kpi-card,
   .kpi-pill {
     border-radius: var(--radius);
-    box-shadow: var(--card-shadow);
+    background-color: var(--suite-card-glass);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: inset 0 1px 0 var(--suite-card-border-hi), var(--card-shadow);
   }
 
   .card-title {
@@ -392,6 +509,20 @@ input[type="number"] {
 }
 
 @media print {
+  html,
+  body,
+  body.suite-app-grod,
+  body.suite-app-gsdyno {
+    background: #ffffff !important;
+  }
+
+  body.suite-app-grod::before,
+  body.suite-app-grod::after,
+  body.suite-app-gsdyno::before,
+  body.suite-app-gsdyno::after {
+    display: none !important;
+  }
+
   .suite-enter,
   .suite-updated {
     animation: none !important;
