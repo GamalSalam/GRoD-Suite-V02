@@ -1,5 +1,5 @@
 /* GRoD Suite Service Worker — Offline Shell & Static Asset Cache */
-const CACHE_VERSION = 'grod-suite-v1';
+const CACHE_VERSION = 'grod-suite-v2';
 
 const PRECACHE_URLS = [
   '/',
@@ -66,7 +66,14 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_VERSION).then(async (cache) => {
       await Promise.allSettled(
         PRECACHE_URLS.map((url) =>
-          cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+          fetch(url, { cache: 'reload', credentials: 'same-origin' })
+            .then((res) => {
+              if (!res || !res.ok || res.redirected) return;
+              const ct = res.headers.get('content-type') || '';
+              if (!url.endsWith('/') && !url.endsWith('.html') && ct.includes('text/html')) return;
+              return cache.put(url, res);
+            })
+            .catch(() => {})
         )
       );
     }).then(() => self.skipWaiting())
@@ -123,7 +130,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)
         .then((response) => {
-          if (response && response.ok && response.type === 'basic') {
+          if (response && response.ok && !response.redirected && response.type === 'basic') {
             const copy = response.clone();
             caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy)).catch(() => {});
           }

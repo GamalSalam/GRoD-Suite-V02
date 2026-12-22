@@ -9,6 +9,7 @@
   "orientation": "any",
   "background_color": "#091018",
   "theme_color": "#0d141c",
+  "prefer_related_applications": false,
   "categories": ["utilities", "productivity", "business"],
   "icons": [
     {
