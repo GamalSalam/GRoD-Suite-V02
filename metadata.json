@@ -1,0 +1,5 @@
+{
+  "name": "GRoD Suite",
+  "description": "Offline engineering suite for sucker-rod pumping design, diagnostics and counterbalance optimization.",
+  "requestFramePermissions": []
+}

@@ -17,6 +17,10 @@
 
 
 const TWO_PI = 2 * Math.PI;
+// SROD 24.74 wave-speed constant: 1000 * sqrt(24.74 * E_Mpsi * d^2 / w) === sqrt(WAVE_G * EA / w)
+// where A = 0.7853982 * d^2 and EA = E_Mpsi * 1e6 * A.
+const WAVE_SPEED_CONST = 24.74;
+const WAVE_G = WAVE_SPEED_CONST / 0.7853982;
 
 /**
  * Exact Unanchored Tubing Stretch from GRoDCalculationSolver::CalculateTubingStrech
@@ -87,7 +91,7 @@ function buildRodPhysics(tapers, tubingGradient = 0.433, buoyantAdj = 0, addGuid
     const w = wBase + gPerFt;
     // SROD ConfigulateRodStringForSimulation: SPSD += RPCTL * sqrt(24.74*E*d^2/WPFL)
     let v = grade.waveSpeedOverride
-      || (1000 * Math.sqrt((24.74 * E * t.diameter * t.diameter) / Math.max(0.05, w)));
+      || (1000 * Math.sqrt((WAVE_SPEED_CONST * E * t.diameter * t.diameter) / Math.max(0.05, w)));
     const EA = Epsi * area;
     const dispBuoyPerFt = buoyMult * ((fluidDensLbFt3 * area) / 144);
     totalLen += t.length;
@@ -358,7 +362,7 @@ function runWaveEquation({
     else if (i === Nnodes - 1) nodeW[i] = cellW[Ncells - 1];
     else nodeW[i] = 0.5 * (cellW[i - 1] + cellW[i]);
     const localMaxEA = i === 0 ? cellEA[0] : (i === Nnodes - 1 ? cellEA[Ncells - 1] : Math.max(cellEA[i - 1], cellEA[i]));
-    nodeV[i] = Math.sqrt((32.174 * localMaxEA) / Math.max(0.05, nodeW[i]));
+    nodeV[i] = Math.sqrt((WAVE_G * localMaxEA) / Math.max(0.05, nodeW[i]));
   }
 
   // Populate static buoyant tension at each node (SROD Axial[]):
@@ -639,7 +643,7 @@ function runWaveEquation({
 
       // Update interior nodes i = 1 .. Ncells - 1 (exact force-conserving finite-volume balance)
       for (let i = 1; i < Ncells; i++) {
-        const FFCTR = (32.174 * dtLocal * dtLocal) / Math.max(0.05, nodeW[i]);
+        const FFCTR = (WAVE_G * dtLocal * dtLocal) / Math.max(0.05, nodeW[i]);
         const fNet = cellK[i] * (uCur[i + 1] - uCur[i]) - cellK[i - 1] * (uCur[i] - uCur[i - 1]);
         const trial = invDamp * ((2 + cDt) * uCur[i] - uPrev[i] + (FFCTR * fNet) / dx);
 
