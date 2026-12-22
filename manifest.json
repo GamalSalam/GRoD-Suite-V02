@@ -1,0 +1,49 @@
+{
+  "id": "/",
+  "name": "GRoD Suite",
+  "short_name": "GRoD Suite",
+  "description": "Offline engineering suite for sucker-rod pumping design, diagnostics and counterbalance optimization.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#091018",
+  "theme_color": "#0d141c",
+  "categories": ["utilities", "productivity", "business"],
+  "icons": [
+    {
+      "src": "/newIcon/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/newIcon/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/newIcon/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "GRoD 2.0",
+      "short_name": "GRoD",
+      "description": "Sucker-rod pumping simulation & design studio",
+      "url": "/grod/",
+      "icons": [{ "src": "/newIcon/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "GSDyno",
+      "short_name": "GSDyno",
+      "description": "Gearbox balance & downhole rod diagnostics",
+      "url": "/gsdyno/",
+      "icons": [{ "src": "/newIcon/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

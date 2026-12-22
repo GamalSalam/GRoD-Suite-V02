@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GRoD Suite</title>
-<link rel="icon" href="newIcon/GRod_Suite.ico"><link rel="apple-touch-icon" href="newIcon/GRoD_Suite.jpeg">
+<link rel="icon" href="/newIcon/GRod_Suite.ico"><link rel="icon" type="image/png" sizes="192x192" href="/newIcon/pwa-192x192.png"><link rel="apple-touch-icon" sizes="180x180" href="/newIcon/apple-touch-icon.png"><link rel="manifest" href="/manifest.json">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GRoD Suite"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0d141c">
 <style>
 /* GRoD Suite home — same soft-slate / deep teal-steel palette as
@@ -157,7 +157,7 @@ button.tile{cursor:pointer}
   .tile .go{display:none}
 }
 </style></head><body>
-<header><div class="wrap"><div class="hdr"><img class="hico" src="newIcon/GRoD_Suite.jpeg" alt="GRoD Suite"><div><h1>GRoD <span class="h1-ac">Suite</span></h1><p>Offline engineering suite for sucker-rod pumping design, diagnostics and counterbalance optimization.</p><div class="pills"><span class="pill"><b>Offline</b> &middot; no license</span><span class="pill"><b>No server</b> &middot; runs on this device</span><span class="pill"><b>2</b> engineering apps</span></div></div></div></div></header>
+<header><div class="wrap"><div class="hdr"><img class="hico" src="newIcon/GRoD_Suite.jpeg" alt="GRoD Suite"><div><h1>GRoD <span class="h1-ac">Suite</span></h1><p>Offline engineering suite for sucker-rod pumping design, diagnostics and counterbalance optimization.</p><div class="pills"><span class="pill"><b>Offline</b> &middot; no license</span><span class="pill"><b>No server</b> &middot; runs on this device</span><span class="pill"><b>2</b> engineering apps</span><button type="button" id="suiteInstallBtn" class="suite-install-fab" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Install App</span></button></div></div></div></div></header>
 <main><div class="wrap">
   <div class="tiles">
     <a class="tile" href="grod/"><img class="tico" src="newIcon/GRoD.png" alt=""><div><h2>GRoD <span class="ver">2.0</span></h2><p>Sucker-rod design and simulation: wave equation, API RP 11L, rod loading, gearbox torque, counterbalance, reports.</p></div><span class="go" aria-hidden="true">&rarr;</span></a>
@@ -200,4 +200,5 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 </script>
+<script defer src="/js/suite-pwa.js"></script>
 </body></html>
