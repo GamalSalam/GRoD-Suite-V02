@@ -609,25 +609,33 @@ function parseINP6(xmlText) {
       upstrokeTimePct: num('PercentageUpstrokeTime', 50),
       downstrokeTimePct: num('PercentageDownstrokeTime', 50),
     },
-    motor: {
-      motorID: tags.MotorID || 'RM50E',
-      isGasEngine: intVal('GasEngine', 0) === 1,
-      gasEngineHP: num('GasEngineHP', 0),
-      gasEngineSpeed: intVal('GasEngineSpeed', 0),
-      considerMotorSlip: intVal('SpeedVariationKey', 1) === 1,
-      pumpingSpeedOption: intVal('PumpingSpeedOption', 1),
-      recommendNemaD: intVal('SRODRecommendNemaDMotor', 0) === 1,
-      lineFrequencyHz: (num('PowerLineFrequency', 60) === 50 || /^BA/i.test(tags.MotorID || '')) ? 50 : 60,
-      ratedVolts: (num('PowerLineFrequency', 60) === 50 || /^BA/i.test(tags.MotorID || '')) ? 380 : 460,
-      ratedAmps: num('MotorRatedAmps', 0),
-      electricCostCentsPerKwh: num('ElectricCost', 10),
-      runtimeHours: num('Runtime', 24) || 24,
-      motorSheaveDiam: num('MotorSheaveDiameter', 0),
-      motorSheaveInertia: num('MotorSheaveInertia', 0),
-      reducerSheaveDiam: num('ReducerSheaveDiameter', 0),
-      reducerSheaveInertia: num('ReducerSheaveInertia', 0),
-      nominalBeltSlipPct: num('NominalBeltSlip', 1),
-    },
+    motor: (() => {
+      const motorIdRaw = tags.MotorID || 'RM50E';
+      const motorIdHpMatch = /(\d+(?:\.\d+)?)\s*HP/i.exec(motorIdRaw) || /^RM(\d+(?:\.\d+)?)E$/i.exec(motorIdRaw);
+      const motorPreset = (typeof GRoD !== 'undefined' && Array.isArray(GRoD.MOTOR_CATALOG))
+        ? GRoD.MOTOR_CATALOG.find((m) => m.id !== 'CUSTOM' && motorIdRaw.toUpperCase().startsWith(String(m.id).toUpperCase()))
+        : null;
+      return {
+        motorID: motorIdRaw,
+        powerRatingHP: motorIdHpMatch ? parseFloat(motorIdHpMatch[1]) : (motorPreset?.hp || 50),
+        isGasEngine: intVal('GasEngine', 0) === 1,
+        gasEngineHP: num('GasEngineHP', 0),
+        gasEngineSpeed: intVal('GasEngineSpeed', 0),
+        considerMotorSlip: intVal('SpeedVariationKey', 1) === 1,
+        pumpingSpeedOption: intVal('PumpingSpeedOption', 1),
+        recommendNemaD: intVal('SRODRecommendNemaDMotor', 0) === 1,
+        lineFrequencyHz: (num('PowerLineFrequency', 60) === 50 || /^BA/i.test(motorIdRaw)) ? 50 : 60,
+        ratedVolts: (num('PowerLineFrequency', 60) === 50 || /^BA/i.test(motorIdRaw)) ? 380 : 460,
+        ratedAmps: num('MotorRatedAmps', 0),
+        electricCostCentsPerKwh: num('ElectricCost', 10),
+        runtimeHours: num('Runtime', 24) || 24,
+        motorSheaveDiam: num('MotorSheaveDiameter', 0),
+        motorSheaveInertia: num('MotorSheaveInertia', 0),
+        reducerSheaveDiam: num('ReducerSheaveDiameter', 0),
+        reducerSheaveInertia: num('ReducerSheaveInertia', 0),
+        nominalBeltSlipPct: num('NominalBeltSlip', 1),
+      };
+    })(),
     rods: {
       serviceFactor: num('ServiceFactor', 0.8),
       rodLengthSteel: num('RodLengthForSteel', 25) || 25,

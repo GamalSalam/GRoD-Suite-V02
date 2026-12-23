@@ -565,7 +565,7 @@ function runWaveEquation({
   // unloaded/floating downstroke applies -PFRIC.
   const upPumpFric = 0;
   const dnPumpFric = pumpFriction;
-  const sbFriction = pump.stuffingBoxFriction || 100;
+  const sbFriction = pump.stuffingBoxFriction ?? 100;
   const fA_dn = useHammer ? 0.70 : 0.87;
 
   // Stiffness of unanchored tubing (lbf/ft): W_dynTarget / tspuFt (huge when anchored -> plunger stays seated)
@@ -575,10 +575,13 @@ function runWaveEquation({
   let uBdcSeat = u0Init;
   let uTdcSeat = 0;
 
-  // Recording arrays for the final converged cycle
-  const recordStepInterval = nSurf > 180
-    ? Math.max(1, Math.ceil(substepsPerCycle / nSurf))
-    : Math.max(1, Math.floor(substepsPerCycle / nSurf));
+  // Record every final-cycle wave substep so peak loads, work integration, and
+  // phase-synchronized torque resampling never clip narrow load spikes.
+  const allFrac = new Float64Array(substepsPerCycle);
+  const allSurfPosIn = new Float64Array(substepsPerCycle);
+  const allSurfLoad = new Float64Array(substepsPerCycle);
+  const allPumpRawU = new Float64Array(substepsPerCycle);
+  const allPumpLoad = new Float64Array(substepsPerCycle);
   const surfCardOut = [];
   const pumpCardOut = [];
   // nodeMinLoad / nodeMaxLoad track true axial force (F_true);
@@ -628,6 +631,10 @@ function runWaveEquation({
     for (let step = 0; step < substepsPerCycle; step++) {
       const frac = step / substepsPerCycle;
       const dtLocal = useCustomTimes ? stepDtRatio[step] * dt : dt;
+      const prevIdx = (step - 1 + substepsPerCycle) % substepsPerCycle;
+      const dtPrev = useCustomTimes ? stepDtRatio[prevIdx] * dt : dt;
+      const dtAvg = 0.5 * (dtLocal + dtPrev);
+      const dtRatioNP = dtLocal / Math.max(1e-9, dtPrev);
 
       // Top kinematic boundary (downward positive u = strokeFt - posFt)
       const posFt = sampleSurfPosFt(frac);
@@ -636,16 +643,16 @@ function runWaveEquation({
 
       const isSurfUp = uSurfNext <= uCur[0];
       const cVal = isSurfUp ? cUp : cDn;
-      // SROD YHWH:9775 backward-Euler viscous damping:
-      // (1 + C*dt)*uNext = 2*uCur - uPrev + C*dt*uCur + FFCTR*fNet/dx
+      // Exact 3-point non-uniform second time derivative with backward-Euler viscous damping;
+      // reduces identically to ((2 + c*dt)*uCur - uPrev + FFCTR*fNet/dx) / (1 + c*dt) when dtLocal === dtPrev.
       const cDt = cVal * dtLocal;
       const invDamp = 1 / (1 + cDt);
 
       // Update interior nodes i = 1 .. Ncells - 1 (exact force-conserving finite-volume balance)
       for (let i = 1; i < Ncells; i++) {
-        const FFCTR = (WAVE_G * dtLocal * dtLocal) / Math.max(0.05, nodeW[i]);
+        const FFCTR = (WAVE_G * dtLocal * dtAvg) / Math.max(0.05, nodeW[i]);
         const fNet = cellK[i] * (uCur[i + 1] - uCur[i]) - cellK[i - 1] * (uCur[i] - uCur[i - 1]);
-        const trial = invDamp * ((2 + cDt) * uCur[i] - uPrev[i] + (FFCTR * fNet) / dx);
+        const trial = invDamp * ((1 + dtRatioNP + cDt) * uCur[i] - dtRatioNP * uPrev[i] + (FFCTR * fNet) / dx);
 
         // Deviated-well Coulomb stick-slip clamping (NewWaveEquationSolverForDeviatedWell)
         if (isDeviated) {
@@ -893,22 +900,11 @@ function runWaveEquation({
         if (pumpLoad < nodeEffMin[nLast]) nodeEffMin[nLast] = pumpLoad;
         if (pumpLoad > nodeEffMax[nLast]) nodeEffMax[nLast] = pumpLoad;
 
-        const maxCardPts = Math.max(180, nSurf);
-        if (step % recordStepInterval === 0 && surfCardOut.length < maxCardPts) {
-          surfCardOut.push({
-            frac,
-            deg: frac * 360,
-            posIn: posFt * 12,
-            load: W1,
-          });
-          pumpCardOut.push({
-            frac,
-            deg: frac * 360,
-            posIn: (bdcU - nextUBot) * 12, // temporary before normalizing bottom to 0
-            rawU: nextUBot,
-            load: pumpLoad,
-          });
-        }
+        allFrac[step] = frac;
+        allSurfPosIn[step] = posFt * 12;
+        allSurfLoad[step] = W1;
+        allPumpRawU[step] = nextUBot;
+        allPumpLoad[step] = pumpLoad;
       }
 
       // Shift time layers
@@ -921,33 +917,61 @@ function runWaveEquation({
     }
   }
 
-  // Normalize pump card position so min(posIn) == 0
-  let minPumpPos = Infinity, maxPumpPos = -Infinity;
+  // Compute exact extrema across all final-cycle wave substeps (normalizing pump min(posIn) == 0)
+  let maxPumpU = -Infinity, minPumpU = Infinity;
   let minPumpLoad = Infinity, maxPumpLoad = -Infinity;
   let pprl = -Infinity, mprl = Infinity;
-  for (const p of pumpCardOut) {
-    if (p.posIn < minPumpPos) minPumpPos = p.posIn;
-    if (p.posIn > maxPumpPos) maxPumpPos = p.posIn;
-    if (p.load < minPumpLoad) minPumpLoad = p.load;
-    if (p.load > maxPumpLoad) maxPumpLoad = p.load;
+  let pprlIdx = 0, mprlIdx = 0;
+  let minPumpPosIdx = 0, maxPumpPosIdx = 0;
+  let minPumpLoadIdx = 0, maxPumpLoadIdx = 0;
+  for (let s = 0; s < substepsPerCycle; s++) {
+    const sl = allSurfLoad[s];
+    if (sl > pprl) { pprl = sl; pprlIdx = s; }
+    if (sl < mprl) { mprl = sl; mprlIdx = s; }
+    const pu = allPumpRawU[s];
+    if (pu > maxPumpU) { maxPumpU = pu; minPumpPosIdx = s; }
+    if (pu < minPumpU) { minPumpU = pu; maxPumpPosIdx = s; }
+    const pl = allPumpLoad[s];
+    if (pl < minPumpLoad) { minPumpLoad = pl; minPumpLoadIdx = s; }
+    if (pl > maxPumpLoad) { maxPumpLoad = pl; maxPumpLoadIdx = s; }
   }
-  for (const p of pumpCardOut) p.posIn -= minPumpPos;
-  for (const s of surfCardOut) {
-    if (s.load > pprl) pprl = s.load;
-    if (s.load < mprl) mprl = s.load;
+  const minPumpPos = 0;
+  const maxPumpPos = Math.max(0, (maxPumpU - minPumpU) * 12);
+
+  // Downsample recorded dyno cards for plotting while always retaining exact global extrema
+  const targetCardPts = Math.min(substepsPerCycle, Math.max(180, nSurf));
+  const keepIdxSet = new Set([pprlIdx, mprlIdx, minPumpPosIdx, maxPumpPosIdx, minPumpLoadIdx, maxPumpLoadIdx]);
+  for (let k = 0; k < targetCardPts; k++) {
+    keepIdxSet.add(Math.min(substepsPerCycle - 1, Math.round((k * substepsPerCycle) / targetCardPts)));
+  }
+  const keepIndices = Array.from(keepIdxSet).sort((a, b) => a - b);
+  for (const s of keepIndices) {
+    surfCardOut.push({
+      frac: allFrac[s],
+      deg: allFrac[s] * 360,
+      posIn: allSurfPosIn[s],
+      load: allSurfLoad[s],
+    });
+    pumpCardOut.push({
+      frac: allFrac[s],
+      deg: allFrac[s] * 360,
+      posIn: (maxPumpU - allPumpRawU[s]) * 12,
+      rawU: allPumpRawU[s],
+      load: allPumpLoad[s],
+    });
   }
 
-  // Compute Polished Rod HP and Pump HP by exact closed-loop work integration: oint F dX
+  // Compute Polished Rod HP and Pump HP by exact closed-loop work integration across all substeps: oint F dX
   let surfWorkFtLbf = 0;
   let pumpWorkFtLbf = 0;
-  for (let i = 0; i < surfCardOut.length; i++) {
-    const j = (i + 1) % surfCardOut.length;
-    const avgSurfLoad = 0.5 * (surfCardOut[i].load + surfCardOut[j].load);
-    const dXsurf = (surfCardOut[j].posIn - surfCardOut[i].posIn) / 12;
+  for (let i = 0; i < substepsPerCycle; i++) {
+    const j = (i + 1) % substepsPerCycle;
+    const avgSurfLoad = 0.5 * (allSurfLoad[i] + allSurfLoad[j]);
+    const dXsurf = (allSurfPosIn[j] - allSurfPosIn[i]) / 12;
     surfWorkFtLbf += avgSurfLoad * dXsurf;
 
-    const avgPumpLoad = 0.5 * (pumpCardOut[i].load + pumpCardOut[j].load);
-    const dXpump = (pumpCardOut[j].posIn - pumpCardOut[i].posIn) / 12;
+    const avgPumpLoad = 0.5 * (allPumpLoad[i] + allPumpLoad[j]);
+    const dXpump = allPumpRawU[i] - allPumpRawU[j];
     pumpWorkFtLbf += avgPumpLoad * dXpump;
   }
   const prhp = Math.abs(surfWorkFtLbf) / (550 * periodSec);
@@ -966,14 +990,22 @@ function runWaveEquation({
   const bwpd = totalLiquidBPD * wcFrac;
   const bopd = totalLiquidBPD * (1 - wcFrac);
 
-  // Resample surface card onto exact cycle.points grid (72 angles) for Torque & Motor Slip solver
+  // Resample surface card onto exact cycle.points grid by exact phase fraction (periodic wrap)
+  let ptr = 0;
+  const lastStep = substepsPerCycle - 1;
   const surfLoadsAtCycle = cycle.points.map((pt) => {
     const targetFrac = pt.idx / cycle.points.length;
-    const idxFloat = targetFrac * surfCardOut.length;
-    const i0 = Math.floor(idxFloat) % surfCardOut.length;
-    const i1 = (i0 + 1) % surfCardOut.length;
-    const r = idxFloat - Math.floor(idxFloat);
-    return surfCardOut[i0].load * (1 - r) + surfCardOut[i1].load * r;
+    while (ptr < lastStep && allFrac[ptr + 1] <= targetFrac) ptr++;
+    if (ptr < lastStep) {
+      const f0 = allFrac[ptr];
+      const f1 = allFrac[ptr + 1];
+      const r = f1 > f0 ? (targetFrac - f0) / (f1 - f0) : 0;
+      return allSurfLoad[ptr] * (1 - r) + allSurfLoad[ptr + 1] * r;
+    }
+    const f0 = allFrac[lastStep];
+    const span = Math.max(1e-9, 1 - f0);
+    const r = Math.max(0, Math.min(1, (targetFrac - f0) / span));
+    return allSurfLoad[lastStep] * (1 - r) + allSurfLoad[0] * r;
   });
 
   // Extract taper-top axial loads, interval bottom stresses, and Effective Load + Neutral Point + Buckling

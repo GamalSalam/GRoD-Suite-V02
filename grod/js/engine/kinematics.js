@@ -86,7 +86,7 @@ function evaluateStrapJackAtTheta(thetaRad, geom) {
 }
 
 /**
- * Computes full closed-loop surface kinematics over Nsteps (default 72 = every 5 deg crank angle)
+ * Computes full closed-loop surface kinematics over Nsteps (default 180 = every 2 deg crank angle)
  * Synchronized so index 0 is Bottom Dead Center (posFt = 0, moving into Upstroke).
  */
 function computeUnitCycle({
@@ -96,7 +96,7 @@ function computeUnitCycle({
   spm = 8,
   upstrokeTimePct = 50,
   downstrokeTimePct = 50,
-  nSteps = 72,
+  nSteps = 180,
 }) {
   const uType = unit?.unitType || 1;
   const rotSign = rotationKey === -1 ? -1 : 1;
