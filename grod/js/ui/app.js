@@ -7,7 +7,7 @@
     ROD_GRADES, ROD_DIAMETERS, ROD_DESIGN_OPTIONS, API_ROD_CODES, PUMPING_UNITS, DEMO_CASES,
     findUnitById, findRodGrade, findRodGuide, defaultWeightPerFt, parseSurveyText, generateBuildAndHoldSurvey,
     lookupGSRoDRecommendedUnitSize,
-    runFullGRoDAnalysis, runDiagnosticGRoDAnalysis, computeFourBarStrokeIn, performGibbsDownholeDiagnostic,
+    runFullGRoDAnalysis, runDiagnosticGRoDAnalysis, computeFourBarStrokeIn, performGibbsDownholeDiagnostic, detectPumpValveEvents,
     designEmpiricalTaperLengths, buildRodStringByOption, runApiUnitSearch, computeRequiredSinkerBar,
     designGSRoDSinkerBarIterative, computeAutoDampingGSRoD,
     calculateFluidProperties, calculatePumpCapacityAndEfficiency, calculateWellboreFluidPressures, calculateIPR,
@@ -1091,6 +1091,7 @@ function renderAllResults(res) {
     ],
   });
 
+  const simValveEvents = detectPumpValveEvents(waveResult.pumpCard);
   renderDynoCard($('chartPumpCard'), $('tipPumpCard'), {
     title: `Downhole Pump Card (${ws.fillagePct.toFixed(0)}% Fillage)`,
     xLabel: `Plunger Stroke (${uLbl('smallLen')})`,
@@ -1102,6 +1103,7 @@ function renderAllResults(res) {
       { y: fromEnglish(ws.fluidLoadW, 'load', currentUnitSys), label: `Fo = ${fmt(ws.fluidLoadW, 'load', 0)} ${uLbl('load')}`, color: '#22c55e' },
       { y: 0, label: 'Zero', color: '#475569' },
     ],
+    markers: buildValveEventMarkers(simValveEvents, convP),
   });
   if ($('pumpCardSubtitle')) {
     $('pumpCardSubtitle').textContent = `Sp Gross: ${fmt(ws.grossPumpStrokeIn, 'smallLen', 1)} ${uLbl('smallLen')} · Net: ${fmt(ws.netPumpStrokeIn, 'smallLen', 1)} ${uLbl('smallLen')}`;
@@ -1685,6 +1687,23 @@ function parseDynoFileText(input, filename = '') {
     : { format: 'csv', pts: parseDynoCsv(String(input || '')), spm: null };
 }
 
+function buildValveEventMarkers(events, convFn) {
+  if (!events) return [];
+  const tvc = convFn(events.tvc);
+  const svo = convFn(events.svo);
+  const svc = convFn(events.svc);
+  const tvo = convFn(events.tvo);
+  const strokeSpan = Math.max(1e-3, Math.abs(svc.x - tvc.x));
+  const tvoNearSvc = Math.abs(svc.x - tvo.x) < 0.14 * strokeSpan;
+  const ptTip = (name, raw) => `${name} — Pos: ${fmt(raw.posIn, 'smallLen', 1)} ${uLbl('smallLen')}, Load: ${fmt(raw.load, 'load', 0)} ${uLbl('load')}`;
+  return [
+    { x: tvc.x, y: tvc.y, label: 'TVC', color: '#38bdf8', dx: 18, dy: 18, tooltip: ptTip('TVC (Traveling Valve Close)', events.tvc) },
+    { x: svo.x, y: svo.y, label: 'SVO', color: '#22c55e', dx: 16, dy: -16, tooltip: ptTip('SVO (Standing Valve Open)', events.svo) },
+    { x: svc.x, y: svc.y, label: 'SVC', color: '#a78bfa', dx: -16, dy: -16, tooltip: ptTip('SVC (Standing Valve Close)', events.svc) },
+    { x: tvo.x, y: tvo.y, label: 'TVO', color: '#f43f5e', dx: tvoNearSvc ? -20 : -14, dy: tvoNearSvc ? 20 : -18, tooltip: ptTip('TVO (Traveling Valve Open)', events.tvo) },
+  ];
+}
+
 async function runGibbsDiagUI() {
   readFormToState();
   const rawText = $('diag_csvInput')?.value || '';
@@ -1751,22 +1770,27 @@ async function runGibbsDiagUI() {
   if (res.pumpCardUnstretched && res.pumpCardUnstretched.length > 8) {
     diagSeries.push({ name: 'De-Stretched Pump Card', color: '#c084fc', pts: res.pumpCardUnstretched.map(conv), width: 1.5, dashed: true });
   }
+  const diagValveEvents = res.valveEvents || detectPumpValveEvents(res.pumpCard, res.lines?.H3, res.lines?.H4);
   renderDynoCard($('chartGibbsDiag'), $('tipGibbsDiag'), {
     title: 'Inverse Gibbs Fourier Diagnostic Card (GSRoD V1/V2/H3/H4)',
     xLabel: `Position (${uLbl('smallLen')})`,
     yLabel: `Load (${uLbl('load')})`,
     seriesList: diagSeries,
     guides: boxGuides,
+    markers: buildValveEventMarkers(diagValveEvents, conv),
   });
 
   const cardMetaStr = lastLoadedSurfCardMeta
     ? [lastLoadedSurfCardMeta.format?.toUpperCase(), lastLoadedSurfCardMeta.collector, lastLoadedSurfCardMeta.wellName, lastLoadedSurfCardMeta.dynoDate, `${pts.length} pts`, lastLoadedSurfCardMeta.spm ? `${lastLoadedSurfCardMeta.spm.toFixed(2)} SPM` : null].filter(Boolean).join(' · ')
     : `Manual / Predicted (${pts.length} pts @ ${spmForGibbs.toFixed(2)} SPM)`;
 
+  const fmtValvePt = (pt) => pt ? `${fmt(pt.posIn, 'smallLen', 1)} ${uLbl('smallLen')}, ${fmt(pt.load, 'load', 0)} ${uLbl('load')}` : '—';
   renderKV('gibbsKv', [
     ['Loaded Card Source', cardMetaStr],
     ['Automated Diagnosis', `<strong>${res.summary.diagnosis}</strong>`],
     ['Active Diagnosis Flags', (res.summary.diagnosisFlags && res.summary.diagnosisFlags.length > 0) ? res.summary.diagnosisFlags.join(', ') : 'Normal Operation'],
+    ['Valve Events (TVC / SVO)', diagValveEvents ? `<span style="color:#38bdf8;font-weight:700;">TVC</span> ${fmtValvePt(diagValveEvents.tvc)} &nbsp;|&nbsp; <span style="color:#22c55e;font-weight:700;">SVO</span> ${fmtValvePt(diagValveEvents.svo)}` : '—'],
+    ['Valve Events (SVC / TVO)', diagValveEvents ? `<span style="color:#a78bfa;font-weight:700;">SVC</span> ${fmtValvePt(diagValveEvents.svc)} &nbsp;|&nbsp; <span style="color:#f43f5e;font-weight:700;">TVO</span> ${fmtValvePt(diagValveEvents.tvo)}` : '—'],
     ['Surface Roughness Index', res.summary.cardRoughness != null ? res.summary.cardRoughness.toFixed(3) : '—'],
     ['Surface Stroke / Gross Pump Stroke', `${fmt(res.summary.surfaceStrokeIn, 'smallLen', 1)} / ${fmt(res.summary.grossPumpStrokeIn, 'smallLen', 1)} ${uLbl('smallLen')}`],
     ['Net Pump Stroke (V2 - V1) / Fillage', `${fmt(res.summary.netPumpStrokeIn, 'smallLen', 1)} ${uLbl('smallLen')} (${res.summary.apparentFillagePct.toFixed(1)}%)`],

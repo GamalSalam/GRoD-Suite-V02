@@ -1976,6 +1976,8 @@ function performGibbsDownholeDiagnostic({
     ? 'Full Pumpage / Normal Operation'
     : diagnosisFlags.join(' · ');
 
+  const valveEvents = partedRodOrPumpedOff ? null : detectPumpValveEvents(pumpCard, H3, H4);
+
   return {
     pumpCard,
     pumpCardUnstretched,
@@ -1988,6 +1990,7 @@ function performGibbsDownholeDiagnostic({
       foMinTheory,
       foMaxTheory,
     },
+    valveEvents,
     summary: {
       surfaceStrokeIn: maxSurfPos - minSurfPos,
       grossPumpStrokeIn,
@@ -2017,5 +2020,91 @@ function performGibbsDownholeDiagnostic({
   };
 }
 
-  Object.assign(GRoD, { calculateTubingStretchIn, calculateStaticRodStretchIn, buildRodPhysics, computeAutoDampingGSRoD, runWaveEquation, runMotorAndElectricalAnalysis, performGibbsDownholeDiagnostic });
+/**
+ * Detect the four sucker-rod downhole valve event points on a closed pump card:
+ * TVC (Traveling Valve Close), SVO (Standing Valve Open),
+ * SVC (Standing Valve Close), and TVO (Traveling Valve Open).
+ */
+function detectPumpValveEvents(pumpCard, H3, H4) {
+  if (!pumpCard || pumpCard.length < 8) return null;
+  const M = pumpCard.length;
+  let iBot = 0, iTop = 0;
+  let minP = Infinity, maxP = -Infinity;
+  let minL = Infinity, maxL = -Infinity;
+  for (let i = 0; i < M; i++) {
+    const p = pumpCard[i];
+    if (!p || !Number.isFinite(p.posIn) || !Number.isFinite(p.load)) continue;
+    if (p.posIn < minP) { minP = p.posIn; iBot = i; }
+    if (p.posIn > maxP) { maxP = p.posIn; iTop = i; }
+    if (p.load < minL) minL = p.load;
+    if (p.load > maxL) maxL = p.load;
+  }
+  const rawSpan = maxL - minL;
+  if (!Number.isFinite(rawSpan) || rawSpan < 200 || (maxP - minP) < 1) return null;
+
+  const hiLine = Number.isFinite(H3) ? H3 : (minL + 0.85 * rawSpan);
+  const loLine = Number.isFinite(H4) ? H4 : (minL + 0.15 * rawSpan);
+  const span = Math.max(100, hiLine - loLine);
+  const thrLow = loLine + 0.12 * span;
+  const thrHigh = loLine + 0.85 * span;
+
+  const extractHalf = (startIdx, endIdx, step) => {
+    const pts = [];
+    for (let k = 0; k <= M; k++) {
+      const idx = (startIdx + k * step + M) % M;
+      pts.push(pumpCard[idx]);
+      if (idx === endIdx && k > 0) break;
+    }
+    return pts;
+  };
+  const meanOf = (arr) => arr.reduce((s, p) => s + p.load, 0) / Math.max(1, arr.length);
+  const hFwd = extractHalf(iBot, iTop, 1);
+  const hBwd = extractHalf(iBot, iTop, -1);
+  const upPts = meanOf(hFwd) >= meanOf(hBwd) ? hFwd : hBwd;
+  const dnPts = meanOf(hFwd) >= meanOf(hBwd) ? extractHalf(iTop, iBot, 1) : extractHalf(iTop, iBot, -1);
+
+  // TVC: Traveling Valve Close — start of upstroke at BDC (bottom-left corner)
+  let tvcIdx = 0;
+  for (let i = 0; i < upPts.length; i++) {
+    if (upPts[i].load >= thrLow) { tvcIdx = Math.max(0, i - 1); break; }
+  }
+  const tvc = { posIn: upPts[tvcIdx].posIn, load: upPts[tvcIdx].load };
+
+  // SVO: Standing Valve Open — upstroke finishes loading onto upper plateau H3 (top-left shoulder)
+  let svoIdx = Math.min(upPts.length - 1, tvcIdx + 1);
+  let foundSvo = false;
+  for (let i = tvcIdx; i < upPts.length; i++) {
+    if (upPts[i].load >= thrHigh) { svoIdx = i; foundSvo = true; break; }
+  }
+  if (!foundSvo) {
+    let best = tvcIdx;
+    for (let i = tvcIdx; i < upPts.length; i++) {
+      if (upPts[i].load > upPts[best].load) best = i;
+    }
+    svoIdx = best;
+  }
+  const svo = { posIn: upPts[svoIdx].posIn, load: upPts[svoIdx].load };
+
+  // SVC: Standing Valve Close — plunger reverses at TDC (top-right corner)
+  const svc = { posIn: dnPts[0].posIn, load: dnPts[0].load };
+
+  // TVO: Traveling Valve Open — downstroke drops off upper plateau H3 (top of drop corner, near V2)
+  let tvoIdx = 0;
+  let foundTvo = false;
+  for (let i = 0; i < dnPts.length; i++) {
+    if (dnPts[i].load <= thrHigh) { tvoIdx = i; foundTvo = true; break; }
+  }
+  if (!foundTvo) {
+    let best = 0;
+    for (let i = 0; i < dnPts.length; i++) {
+      if (dnPts[i].load < dnPts[best].load) best = i;
+    }
+    tvoIdx = best;
+  }
+  const tvo = { posIn: dnPts[tvoIdx].posIn, load: dnPts[tvoIdx].load };
+
+  return { tvc, svo, svc, tvo };
+}
+
+  Object.assign(GRoD, { calculateTubingStretchIn, calculateStaticRodStretchIn, buildRodPhysics, computeAutoDampingGSRoD, runWaveEquation, runMotorAndElectricalAnalysis, performGibbsDownholeDiagnostic, detectPumpValveEvents });
 })(window.GRoD = window.GRoD || {});

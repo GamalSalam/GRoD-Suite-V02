@@ -142,6 +142,7 @@ let chartClipSeq = 1;
 function renderDynoCard(container, tooltipEl, {
   seriesList, // [{ name, color, pts:[{x,y}], dashed }]
   guides = [], // [{ y, label, color }]
+  markers = [], // [{ x, y, label, tooltip, color, dx, dy }]
   xLabel = 'Position (in)',
   yLabel = 'Load (lbf)',
   title = 'Dynamometer Card',
@@ -216,6 +217,69 @@ function renderDynoCard(container, tooltipEl, {
     addEl(svg, 'rect', { x: legX, y: pad.t + 6, width: 12, height: 3, fill: s.color });
     addEl(svg, 'text', { x: legX + 16, y: pad.t + 11, fill: ax.th.legend, 'font-size': 10 }, s.name);
     legX += 16 + s.name.length * 6.2 + 14;
+  }
+
+  // Point markers (e.g., TVC, SVO, SVC, TVO valve event points)
+  if (markers && markers.length > 0) {
+    const markerLayer = addEl(svg, 'g', { class: 'dyno-markers' });
+    for (const m of markers) {
+      if (!m || !Number.isFinite(m.x) || !Number.isFinite(m.y)) continue;
+      const mx = ax.xMap(m.x);
+      const my = ax.yMap(m.y);
+      const g = addEl(markerLayer, 'g', {});
+      if (m.tooltip) addEl(g, 'title', {}, m.tooltip);
+      addEl(g, 'circle', {
+        cx: mx.toFixed(1),
+        cy: my.toFixed(1),
+        r: 6.5,
+        fill: ax.th.bg,
+        'fill-opacity': 0.85,
+      });
+      addEl(g, 'circle', {
+        cx: mx.toFixed(1),
+        cy: my.toFixed(1),
+        r: 4.5,
+        fill: m.color || '#ffffff',
+        stroke: ax.th.bg,
+        'stroke-width': 1.4,
+      });
+      if (m.label) {
+        const textW = Math.max(26, m.label.length * 6.4 + 10);
+        const pillH = 15;
+        let lx = mx + (m.dx || 0) - textW / 2;
+        let ly = my + (m.dy != null ? m.dy : -16) - pillH / 2;
+        lx = Math.max(pad.l + 3, Math.min(pad.l + ax.pw - textW - 3, lx));
+        ly = Math.max(pad.t + 17, Math.min(pad.t + ax.ph - pillH - 3, ly));
+        addEl(g, 'line', {
+          x1: mx.toFixed(1),
+          y1: my.toFixed(1),
+          x2: (lx + textW / 2).toFixed(1),
+          y2: (ly + pillH / 2).toFixed(1),
+          stroke: m.color || '#cbd5e1',
+          'stroke-width': 1,
+          'stroke-opacity': 0.75,
+        });
+        addEl(g, 'rect', {
+          x: lx.toFixed(1),
+          y: ly.toFixed(1),
+          width: textW.toFixed(1),
+          height: pillH,
+          rx: 4,
+          fill: ax.th.bg,
+          'fill-opacity': 0.92,
+          stroke: m.color || '#cbd5e1',
+          'stroke-width': 1.1,
+        });
+        addEl(g, 'text', {
+          x: (lx + textW / 2).toFixed(1),
+          y: (ly + 11).toFixed(1),
+          fill: m.color || '#f8fafc',
+          'font-size': 9.5,
+          'font-weight': 700,
+          'text-anchor': 'middle',
+        }, m.label);
+      }
+    }
   }
 
   attachHover(svg, { pad, pw: ax.pw, ph: ax.ph, xMin, xMax, yMin, yMax, tooltipEl, xName: xLabel, yName: yLabel });
