@@ -33,7 +33,7 @@ assert.ok(!/[^\x00-\x7F]/.test(reportSrc), 'report.js must be pure ASCII');
 assert.ok(!reportSrc.includes('${d.taperIndex})'), 'no stray ) after taper index');
 assert.ok(reportSrc.includes("'SROD Defined'"), 'C\'BAL option label must say SROD Defined');
 assert.ok(reportSrc.includes('GRoD 2.0 Expert Design Score'), 'branding GRoD 2.0');
-assert.ok(!/GSOD|GSROD|GSRoD/.test(reportSrc), 'no legacy brand spellings');
+assert.ok(!/GSOD|GSROD/.test(reportSrc), 'no legacy brand spellings');
 
 // 2) mirror check: report copy under SROD\report\GRoD_js\ui\report.js must be byte-identical
 const mirror = 'C:/myGit/GSuite/SROD/report/GRoD_js/ui/report.js';

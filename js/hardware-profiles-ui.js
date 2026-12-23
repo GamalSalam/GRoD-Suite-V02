@@ -690,7 +690,7 @@
     const hp = HP();
     if (!bar || !bar.el) return;
     if (!hp) {
-      bar.el.innerHTML = '<div class="hwp-bar-status">Hardware Profiles unavailable (js/hardware-profiles.js not loaded).</div>';
+      bar.el.innerHTML = '<div class="hwp-bar-status">Asset Profiles unavailable (js/hardware-profiles.js not loaded).</div>';
       return;
     }
     const profiles = hp.list();
@@ -725,13 +725,13 @@
     bar.el.className = 'hwp-bar' + (compact ? ' hwp-compact' : '');
     bar.el.innerHTML = `
       <div class="hwp-bar-row">
-        <span class="hwp-bar-label">Hardware Profile${badgeHtml}</span>
-        <select class="hwp-bar-select" id="${esc(selId)}" data-hwp-role="select" aria-label="Active Hardware Profile (UI Filter)">${opts}</select>
+        <span class="hwp-bar-label">Asset Profile${badgeHtml}</span>
+        <select class="hwp-bar-select" id="${esc(selId)}" data-hwp-role="select" aria-label="Active Asset Profile (UI Filter)">${opts}</select>
         <label class="hwp-toggle${showAll ? ' active' : ''}${!active ? ' disabled' : ''}" title="Temporarily browse the full global catalog without editing the active profile">
           <input type="checkbox" id="${esc(chkId)}" data-hwp-role="showAll"${showAll ? ' checked' : ''}${!active ? ' disabled' : ''} />
           <span>Show All</span>
         </label>
-        <button type="button" class="hwp-btn" data-hwp-role="manage" title="Create, edit, clone, delete, export or import Hardware Profiles">Manage Profiles</button>
+        <button type="button" class="hwp-btn" data-hwp-role="manage" title="Create, edit, clone, delete, export or import Asset Profiles">Manage Assets</button>
       </div>
       ${compact ? '' : `<div class="hwp-bar-status${filtering && showAll ? ' warn' : ''}">${statusHtml}</div>`}
     `;
@@ -945,7 +945,7 @@
     const selOnlyChk = modalEl.querySelector('[data-hwp-modal="selectedOnly"]');
     if (selOnlyChk) selOnlyChk.checked = modalState.selectedOnly;
     const heading = modalEl.querySelector('[data-hwp-modal="editorTitle"]');
-    if (heading) heading.textContent = modalState.isNew ? 'New Hardware Profile' : `Edit Profile`;
+    if (heading) heading.textContent = modalState.isNew ? 'New Asset Profile' : `Edit Profile`;
     renderTabCounts();
     renderChecklist();
     setModalStatus(modalState.status, modalState.statusKind);
@@ -960,12 +960,12 @@
     el.hidden = true;
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', 'Hardware Profiles Manager');
+    el.setAttribute('aria-label', 'Asset Profiles Manager');
     el.innerHTML = `
       <div class="hwp-modal">
         <div class="hwp-modal-hdr">
           <div>
-            <h3>Hardware Profiles Manager</h3>
+            <h3>Asset Profiles Manager</h3>
             <p>UI filter lists only — full master catalogs remain loaded for calculations, hydration, and file imports.</p>
           </div>
           <button type="button" class="hwp-btn" data-hwp-modal="close" aria-label="Close">&times; Close</button>
@@ -1076,7 +1076,7 @@
         if (!modalState.selectedId) return;
         const target = hp.get(modalState.selectedId);
         if (!target) return;
-        if (typeof root.confirm === 'function' && !root.confirm(`Delete Hardware Profile "${target.name}"?`)) return;
+        if (typeof root.confirm === 'function' && !root.confirm(`Delete Asset Profile "${target.name}"?`)) return;
         hp.remove(target.id);
         const next = hp.getActive() || hp.list()[0] || null;
         loadDraftFromProfile(next);
@@ -1099,8 +1099,8 @@
         renderTabCounts();
         renderChecklist();
       } else if (act === 'export') {
-        downloadJSON('suite-hardware-profiles.json', hp.exportJSON());
-        setModalStatus('Exported hardware profiles JSON.', 'ok');
+        downloadJSON('suite-asset-profiles.json', hp.exportJSON());
+        setModalStatus('Exported asset profiles JSON.', 'ok');
       } else if (act === 'save') {
         const name = String(modalState.name || '').trim();
         if (!name) {
@@ -1203,7 +1203,7 @@
       : (hp.getActive() || hp.list()[0] || null);
     loadDraftFromProfile(target);
     modalState.tab = 'units';
-    setModalStatus(target ? `Editing "${target.name}".` : 'Create a new Hardware Profile to filter dropdowns.', '');
+    setModalStatus(target ? `Editing "${target.name}".` : 'Create a new Asset Profile to filter dropdowns.', '');
     modalEl.hidden = false;
     renderModal();
   }

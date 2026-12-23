@@ -161,7 +161,7 @@ the target is above the outermost achievable moment the free moves come back neg
   If a `SHORES…`/`LEGACY…` placeholder row appears before a `LUFKIN…` row for the same
   ID, the LUFKIN row wins (e.g. `C1280D-427-192` keeps `LUFKIN LLS SLS SERIES`).
 - Master weights (305 rows, 231 IDs), aux weights (184 rows, 112 IDs), and crank labels
-  (279 rows, 258 IDs) contain shared IDs; the Hardware Profiles Manager groups catalog
+  (279 rows, 258 IDs) contain shared IDs; the Asset Profiles Manager groups catalog
   rows by ID so each appears once while profiles keep all underlying `MID`/`AID`/`CID`s.
 - 21 `CrankID` labels are shared by two rows with different CIDs. CBal data is keyed
   by **CID**; dropdowns should use `crankOptions()` so each entry stays distinct.

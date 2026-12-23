@@ -1752,7 +1752,7 @@ async function runGibbsDiagUI() {
     diagSeries.push({ name: 'De-Stretched Pump Card', color: '#c084fc', pts: res.pumpCardUnstretched.map(conv), width: 1.5, dashed: true });
   }
   renderDynoCard($('chartGibbsDiag'), $('tipGibbsDiag'), {
-    title: 'Inverse Gibbs Fourier Diagnostic Card (XDIAG V1/V2/H3/H4)',
+    title: 'Inverse Gibbs Fourier Diagnostic Card (GSRoD V1/V2/H3/H4)',
     xLabel: `Position (${uLbl('smallLen')})`,
     yLabel: `Load (${uLbl('load')})`,
     seriesList: diagSeries,
@@ -1780,7 +1780,7 @@ async function runGibbsDiagUI() {
     const msgs = res.summary.expertMessages || [];
     $('gibbsExpertBox').innerHTML = msgs.length === 0 ? '' : `
       <div style="display:flex;flex-direction:column;gap:5px;">
-        <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">XDIAG Expert System Advisories (Mask: 0x${((res.summary.diagnosisMask || 0) >>> 0).toString(16)})</div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">GSRoD Expert System Advisories (Mask: 0x${((res.summary.diagnosisMask || 0) >>> 0).toString(16)})</div>
         ${msgs.map((m) => {
           const col = m.level === 'bad' ? '#ef4444' : (m.level === 'warn' ? '#f59e0b' : (m.level === 'ok' ? '#22c55e' : '#38bdf8'));
           return `<div style="font-size:12px;padding:6px 10px;border-left:3px solid ${col};background:var(--bg-elev);border-radius:4px;"><b>[${m.code}]</b> ${m.msg}</div>`;

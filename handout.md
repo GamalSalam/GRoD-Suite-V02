@@ -1,8 +1,8 @@
-# Hardware Profiles — Handout
+# Asset Profiles (Equipment Scope Manager) — Handout
 
 ## What this feature does
 
-Hardware Profiles let you narrow the **equipment dropdowns** in GRoD and GSDyno to the units, cranks, master weights, and auxiliary weights you actually use in a field or area.
+**Asset Profiles** let you narrow the **equipment dropdowns** in GRoD and GSDyno to the pumping units, cranks, master weights, and auxiliary weights available in your field, asset, or yard.
 
 Profiles are a **UI filter only**:
 
@@ -19,7 +19,7 @@ The default state is **All Equipment (No Filter)**.
 
 ### Home page
 
-- **Equipment Scope Manager** tile — opens the Hardware Profiles (Equipment Scopes) Manager directly from `index.html` without entering GRoD or GSDyno.
+- **Equipment Scope Manager** tile — opens the **Asset Profiles Manager** directly from `index.html` without entering GRoD or GSDyno.
 
 ### GRoD
 
@@ -33,19 +33,19 @@ The default state is **All Equipment (No Filter)**.
 
 Each bar contains:
 
-- **Profile selector** — switch the active profile.
+- **Asset Profile selector** — switch the active profile.
 - **Show All** — temporarily browse the full global catalog without editing the profile.
-- **Manage Profiles** — open the Profile Manager.
+- **Manage Assets** — open the Asset Profiles Manager.
 
 ---
 
-## Using the Profile Manager
+## Using the Asset Profiles Manager
 
-Open **Equipment Scope Manager** on the home page or **Manage Profiles** from any profile bar.
+Open **Equipment Scope Manager** on the home page or **Manage Assets** from any profile bar.
 
 You can:
 
-- **Create** a new profile.
+- **Create** a new profile (e.g., *North Field*, *Main Yard*, *Asset A*).
 - **Edit** the active profile's allowed equipment.
 - **Clone** an existing profile.
 - **Delete** a profile.
@@ -53,14 +53,14 @@ You can:
 - **Search** the catalog and tick individual items.
 - Use **Selected only** to review current selections.
 - Use **Select Filtered** / **Clear Tab** for bulk changes.
-- **Export / Import** profiles as JSON.
+- **Export / Import** profiles as JSON (`suite-asset-profiles.json`).
 
 Catalog rows are de-duplicated in the Manager:
 
 - **Units** show `UnitID (type) — description — manufacture` so similar units can be told apart when picking allowed units.
 - **Cranks, master weights, and auxiliary weights** that share the same ID/label are shown as one row (with a count and details of the underlying entries) instead of repeated rows. Ticking that row allows every underlying database record, and the saved profile JSON keeps each underlying ID (`MID`/`AID`/`CID`).
-- **Crank rows list the units that use each crank**, derived from the pumping-unit data (`PumpingUnits.CrankID`) and filtered to the current catalog. For example, `GRC120` lists its 14 units, including `C912D-365-168` (`C912D-365-168 with Crank GRC120`, `LUFKIN LLS SLS SERIES`). Hovering the unit list shows the full unit labels/descriptions.
-- Where the source CSV has duplicate `UnitID` rows with a `SHORES`/`LEGACY` placeholder and a `LUFKIN` row, both apps keep the LUFKIN record (e.g. `C1280D-427-192` → `LUFKIN LLS SLS SERIES`, description `C1280D-427-192 with Crank GRC120D`).
+- **Crank rows list the units that use each crank**, derived from the pumping-unit data (`PumpingUnits.CrankID`) and filtered to the current catalog. Hovering the unit list shows the full unit labels/descriptions.
+- Where source CSV data has duplicate `UnitID` rows with a `SHORES`/`LEGACY` placeholder and a `LUFKIN` row, both apps keep the LUFKIN record (e.g. `C1280D-427-192` → `LUFKIN LLS SLS SERIES`).
 
 A profile stores:
 
@@ -102,81 +102,65 @@ Importing a well or dyno file that references an out-of-profile unit/crank/weigh
 
 ### Storage
 
-Profiles are stored in `localStorage` under:
+Profiles are stored in `localStorage` under the existing key (kept unchanged for backwards compatibility with saved profiles):
 
 ```text
 suite-hardware-profiles-v1
 ```
 
-Profiles are shared across the suite pages on the same origin. Export JSON if you want a portable backup or want to move profiles to another machine/browser.
+Profiles are shared across the suite pages on the same origin. Export JSON (`suite-asset-profiles.json`) for portable backups or moving profiles to another device/browser.
 
 ---
 
 ## Files
 
-### New shared modules
+### Shared modules
 
 - `js/hardware-profiles.js`
   - Profile CRUD, active profile, Show All state, JSON export/import.
   - `HardwareProfiles.filterItems()` — non-mutating catalog filter with out-of-profile injection.
-
 - `js/hardware-profiles-ui.js`
-  - Inline profile bars.
-  - Profile Manager modal.
+  - Inline **Asset Profile** bars.
+  - **Asset Profiles Manager** modal.
   - Shared styles and catalog-provider hooks.
+
+*(Internal filenames, JS globals, and the `localStorage` key intentionally retain their original identifiers so existing saved profiles continue to load without migration.)*
 
 ### App wiring
 
-- `grod/js/ui/app.js`
-  - Unit dropdown filtering (`populateUnitDropdown`).
-  - Crank filtering (`populateCbalCrankOptions`, `syncCrankCatalogUI`).
-  - Master/aux weight filtering (`renderCbalSlots`).
-  - Import/state hydration preservation (`writeStateToForm`).
-  - Bar mounting and live refresh (`initGrodHardwareProfiles`).
-
-- `gsdyno/js/ui.js`
-  - Unit filtering (`populateUnitSelect`).
-  - Crank filtering (`populateCbCrankSelect`, `setCbCrank`).
-  - Master/aux filtering (`cbMasterOptionsHtml`, `cbAuxOptionsHtml`, `renderCbSlots`).
-  - Bar mounting and live refresh (`initHardwareProfileUi`).
-
-### HTML
-
-- `grod/index.html`
-- `gsdyno/index.html`
-
-Both include the shared modules and the profile-bar mount points.
+- `grod/js/ui/app.js` — unit, crank, master/aux weight filtering, import preservation, bar mounting.
+- `gsdyno/js/ui.js` — unit, crank, master/aux weight filtering, bar mounting.
+- `index.html`, `grod/index.html`, `gsdyno/index.html` — script includes and mount points.
 
 ### Tests
 
-- `tests/hardware_profiles.test.mjs`
-
-Covers CRUD, cloning, Show All, JSON export/import, non-destructive filtering, out-of-profile injection, and an end-to-end GRoD `.inp6` import with an out-of-profile unit.
+- `tests/hardware_profiles.test.mjs` — CRUD, cloning, Show All, JSON export/import, non-destructive filtering, out-of-profile injection, home page entry, and end-to-end GRoD import preservation.
 
 ---
 
 ## Running the checks
 
-```powershell
+```bash
 node tests/hardware_profiles.test.mjs
 node tests/suite_db.test.mjs
 node tests/apps_db.test.mjs
+node tests/report_regression.test.mjs
 node tests/offline_parity.mjs
 ```
 
-All of the above pass.
+All 5 scripts above pass.
 
-> `node tests/gsdyno_offline.mjs` currently fails with `QuickAccess module must be loaded`. `gsdyno/js/quick_access.js` exists but is not referenced by a `<script>` tag in `gsdyno/index.html`. This is a pre-existing issue unrelated to Hardware Profiles.
+> **Known issue:** `node tests/gsdyno_offline.mjs` currently fails trying to read the root-relative `/js/suite-pwa.js` script tag from `gsdyno/index.html` via `fs.readFileSync`. This is unrelated to Asset Profiles.
 
 ---
 
 ## Quick verification checklist
 
-1. Open GRoD or GSDyno.
-2. Create a profile that allows only one unit and one crank.
+1. Open GRoD, GSDyno, or the **Equipment Scope Manager** on the home page.
+2. Create an Asset Profile that allows only one unit and one crank.
 3. Activate it.
 4. Confirm the unit/crank dropdowns show only the allowed items plus any current selection tagged `(Not in profile)`.
 5. Toggle **Show All** and confirm the full catalog returns temporarily.
 6. Import a file that uses a unit outside the profile.
 7. Confirm the unit stays selected, is tagged `(Not in profile)`, and the calculation runs normally.
-8. Export the profile JSON, clear profiles, then re-import and confirm everything is restored.
+8. Export the profile JSON (`suite-asset-profiles.json`), clear profiles, then re-import and confirm everything is restored.

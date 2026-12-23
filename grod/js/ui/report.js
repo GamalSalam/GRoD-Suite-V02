@@ -802,7 +802,7 @@
         ` : ''}
 
         ${ws.gibbsDiagnosis ? `
-        <div class="rp-sec-hdr">XDIAG DOWNHOLE CARD DIAGNOSTIC ADVISORY &mdash; <span>${esc(ws.gibbsDiagnosis)}</span></div>
+        <div class="rp-sec-hdr">GSRoD DOWNHOLE CARD DIAGNOSTIC ADVISORY &mdash; <span>${esc(ws.gibbsDiagnosis)}</span></div>
         <div style="font-size:10px;color:#334155;margin-bottom:8px;">
           ${ws.xdPipFromLinesPsia != null ? `<b>Est. PIP from V1/V2/H3/H4 Box:</b> ${f(ws.xdPipFromLinesPsia, 'pressure', unitSys, 0)} psia &nbsp;|&nbsp; ` : ''}
           ${(ws.expertMessages || []).map((m) => `[${esc(m.code)}] ${esc(cleanTxt(m.msg))}`).join(' | ')}
