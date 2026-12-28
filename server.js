@@ -25,6 +25,12 @@ for (const dir of staticDirs) {
   );
 }
 
+app.get('/GRoD-2.0-Technical-Handbook.pdf', (_req, res) => {
+  res.type('application/pdf');
+  res.setHeader('Content-Disposition', 'inline; filename="GRoD-2.0-Technical-Handbook.pdf"');
+  res.sendFile(path.join(__dirname, 'GRoD-2.0-Technical-Handbook.pdf'));
+});
+
 app.get('/manifest.json', (_req, res) => {
   res.type('application/manifest+json');
   res.setHeader('Cache-Control', 'no-cache');

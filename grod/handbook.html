@@ -1,0 +1,1740 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GRoD 2.0 Technical Engineering Handbook</title>
+  <meta name="description" content="Complete technical handbook explaining how GRoD 2.0 works, every engineering equation used, key technical points, and all output parameters." />
+  <link rel="icon" href="/newIcon/GRod_Suite.ico" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafd;
+      --surface-code: #eef3f8;
+      --line: #d6e0ec;
+      --line-soft: #e6edf5;
+      --ink: #122232;
+      --ink-soft: #3a5068;
+      --muted: #5d7289;
+      --accent: #0e7490;
+      --accent-soft: #e6f4f8;
+      --accent-border: #9ad1df;
+      --green: #15803d;
+      --green-soft: #eaf8ef;
+      --amber: #b45309;
+      --amber-soft: #fef5e7;
+      --bad: #be3a32;
+      --bad-soft: #fdeeee;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.05);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --serif: Georgia, "Times New Roman", Cambria, serif;
+      --sidebar-w: 286px;
+      --topbar-h: 60px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b121b;
+      --surface: #121c28;
+      --surface-alt: #172333;
+      --surface-code: #0e1621;
+      --line: #25364b;
+      --line-soft: #1d2b3c;
+      --ink: #e9eff6;
+      --ink-soft: #c1cfde;
+      --muted: #8ca0b5;
+      --accent: #4fb3c9;
+      --accent-soft: #102a36;
+      --accent-border: #1e596c;
+      --green: #35c26e;
+      --green-soft: #0f2a1d;
+      --amber: #e8a33d;
+      --amber-soft: #2c2110;
+      --bad: #f26d6d;
+      --bad-soft: #2f1718;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      z-index: 50;
+      gap: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-logo { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; flex: none; }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 34px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--surface-alt);
+      color: var(--ink); font: 600 12.5px/1 var(--sans);
+      text-decoration: none; cursor: pointer; white-space: nowrap;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); color: #fff; }
+    .menu-btn { display: none; }
+
+    /* Layout */
+    .shell { display: flex; padding-top: var(--topbar-h); min-height: 100vh; }
+    .sidebar {
+      position: fixed;
+      top: var(--topbar-h);
+      bottom: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      overflow: hidden;
+    }
+    .toc-search-wrap { padding: 12px 14px 10px; border-bottom: 1px solid var(--line-soft); }
+    .toc-search {
+      width: 100%; height: 34px; padding: 0 10px;
+      border-radius: 8px; border: 1px solid var(--line);
+      background: var(--surface-alt); color: var(--ink);
+      font: 13px/1 var(--sans); outline: none;
+    }
+    .toc-search:focus { border-color: var(--accent); }
+    .toc-meta { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; }
+    .toc-scroll { flex: 1; overflow-y: auto; padding: 10px 10px 24px; }
+    .toc-group-label {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted);
+      padding: 10px 10px 4px;
+    }
+    .toc-link {
+      display: flex; align-items: baseline; gap: 8px;
+      padding: 6px 10px; border-radius: 7px;
+      text-decoration: none; color: var(--ink-soft);
+      font-size: 12.8px; line-height: 1.35;
+      transition: background .12s, color .12s;
+    }
+    .toc-link .toc-n {
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+      min-width: 20px; flex: none;
+    }
+    .toc-link:hover { background: var(--surface-alt); color: var(--ink); }
+    .toc-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .toc-link.active .toc-n { color: var(--accent); }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      padding: 28px 34px 80px;
+      max-width: calc(var(--sidebar-w) + 1040px);
+    }
+
+    /* Cover Banner */
+    .cover {
+      background: linear-gradient(135deg, #0b2636 0%, #0e5166 58%, #0f685a 100%);
+      color: #f4f9fc;
+      border-radius: 16px;
+      padding: 36px 38px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::after {
+      content: "";
+      position: absolute; right: -40px; top: -40px; width: 260px; height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 65%);
+      pointer-events: none;
+    }
+    .cover-kicker {
+      font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #9de2ef; margin-bottom: 8px;
+    }
+    .cover h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.18; font-weight: 800; letter-spacing: -0.02em; }
+    .cover p { margin: 0 0 18px; max-width: 720px; color: #d8ecf3; font-size: 15px; line-height: 1.6; }
+    .cover-meta {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.18);
+    }
+    .cover-stat-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #a7d9e5; }
+    .cover-stat-val { font-size: 13.5px; font-weight: 700; color: #ffffff; margin-top: 2px; }
+
+    /* Sections */
+    .chapter {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 26px 30px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: calc(var(--topbar-h) + 18px);
+    }
+    .chapter-hdr {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 12px; padding-bottom: 12px; margin-bottom: 16px;
+      border-bottom: 2px solid var(--line-soft);
+      flex-wrap: wrap;
+    }
+    .chapter-num {
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .chapter h2 { margin: 2px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -0.015em; }
+    .chapter-src {
+      font-family: var(--mono); font-size: 11px; color: var(--muted);
+      background: var(--surface-code); padding: 4px 9px; border-radius: 6px;
+      border: 1px solid var(--line-soft);
+    }
+    .chapter h3 {
+      margin: 22px 0 8px; font-size: 15.5px; font-weight: 700; color: var(--ink);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .chapter h3::before {
+      content: ""; width: 4px; height: 15px; border-radius: 2px;
+      background: var(--accent); flex: none;
+    }
+    .chapter p { margin: 0 0 11px; color: var(--ink-soft); }
+    .chapter ul, .chapter ol { margin: 0 0 12px 20px; padding: 0; color: var(--ink-soft); }
+    .chapter li { margin-bottom: 5px; }
+    code {
+      font-family: var(--mono); font-size: 12.5px;
+      background: var(--surface-code); color: var(--ink);
+      padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line-soft);
+    }
+
+    /* Equation Cards */
+    .eq-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 13px 16px;
+      margin: 12px 0 14px;
+      overflow-x: auto;
+    }
+    .eq-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px;
+      display: flex; justify-content: space-between; gap: 10px;
+    }
+    .eq-title span.eq-ref { font-family: var(--mono); color: var(--muted); font-weight: 500; text-transform: none; }
+    .eq {
+      font-family: var(--serif);
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+    .eq .mono { font-family: var(--mono); font-size: 13.5px; }
+    .eq .frac {
+      display: inline-flex; flex-direction: column; align-items: center;
+      vertical-align: middle; margin: 0 3px; font-size: 0.88em; line-height: 1.15;
+    }
+    .eq .frac > span:first-child { border-bottom: 1.2px solid currentColor; padding: 0 4px 1px; }
+    .eq .frac > span:last-child { padding: 1px 4px 0; }
+    .eq sub, .eq sup { font-size: 0.72em; line-height: 0; }
+    .eq-note { font-size: 12.5px; color: var(--muted); margin-top: 6px; font-family: var(--sans); }
+
+    /* Callouts */
+    .callout {
+      border-radius: 9px; padding: 12px 15px; margin: 12px 0 14px;
+      font-size: 13.5px; line-height: 1.55; border: 1px solid var(--line);
+    }
+    .callout b { display: inline-block; margin-right: 4px; }
+    .callout-info { background: var(--accent-soft); border-color: var(--accent-border); color: var(--ink); }
+    .callout-warn { background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 40%, transparent); color: var(--ink); }
+    .callout-ok { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 40%, transparent); color: var(--ink); }
+    .callout-bad { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 40%, transparent); color: var(--ink); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 10px 0 14px; border: 1px solid var(--line); border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    th {
+      background: var(--surface-alt); color: var(--ink);
+      font-weight: 700; text-align: left; padding: 8px 10px;
+      border-bottom: 1.5px solid var(--line); white-space: nowrap;
+    }
+    td { padding: 7px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; color: var(--ink-soft); }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+    td.mono, th.mono { font-family: var(--mono); font-size: 12px; color: var(--ink); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Diagram frames */
+    .diagram-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 14px 0 16px;
+      overflow-x: auto;
+    }
+    .diagram-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+    .diagram-cap { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 10px 0 14px; }
+    .mini-card {
+      background: var(--surface-alt); border: 1px solid var(--line);
+      border-radius: 10px; padding: 13px 15px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .mini-card p { margin: 0; font-size: 12.8px; color: var(--ink-soft); }
+
+    /* Filter Pills for Glossary */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; align-items: center; }
+    .filter-btn {
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--line);
+      background: var(--surface-alt); color: var(--ink-soft);
+      font: 600 12px/1 var(--sans); cursor: pointer;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .param-search {
+      height: 32px; padding: 0 10px; border-radius: 7px;
+      border: 1px solid var(--line); background: var(--surface);
+      color: var(--ink); font: 12.5px/1 var(--sans); min-width: 220px; margin-left: auto;
+    }
+
+    /* Search highlight */
+    .search-hit-hidden { display: none !important; }
+
+    /* Footer */
+    .hb-footer {
+      text-align: center; font-size: 12px; color: var(--muted);
+      padding: 18px 0 0; border-top: 1px solid var(--line);
+    }
+
+    /* Mobile */
+    .backdrop { display: none; position: fixed; inset: var(--topbar-h) 0 0 0; background: rgba(0,0,0,0.45); z-index: 35; }
+    @media (max-width: 960px) {
+      .menu-btn { display: inline-flex; }
+      .sidebar { transform: translateX(-100%); transition: transform .2s ease; }
+      .sidebar.open { transform: translateX(0); }
+      .backdrop.open { display: block; }
+      .main { margin-left: 0; padding: 18px 14px 60px; }
+      .chapter { padding: 18px 16px; }
+      .cover { padding: 24px 20px; }
+      .cover h1 { font-size: 24px; }
+      .brand-sub { display: none; }
+      .param-search { margin-left: 0; width: 100%; }
+    }
+
+    /* Print / PDF */
+    @media print {
+      @page { size: A4; margin: 13mm 11mm; }
+      .topbar, .sidebar, .backdrop, .filter-bar, .no-print { display: none !important; }
+      .shell { display: block !important; padding-top: 0 !important; min-height: 0 !important; }
+      .main { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+      body {
+        background: #fff !important;
+        color: #122232 !important;
+        font-size: 9.8pt;
+        line-height: 1.5;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .cover {
+        background: linear-gradient(135deg, #0b2636 0%, #0e5166 58%, #0f685a 100%) !important;
+        color: #f4f9fc !important;
+        box-shadow: none !important;
+        padding: 24px 26px 20px !important;
+        margin-bottom: 16px !important;
+        break-inside: avoid;
+      }
+      .cover h1 { font-size: 24pt !important; }
+      .chapter {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 16px 18px !important;
+        margin-bottom: 14px !important;
+        page-break-inside: auto;
+        break-inside: auto;
+      }
+      .chapter-hdr, .chapter h3 { page-break-after: avoid; break-after: avoid; }
+      .eq-box, .diagram-box, .callout, .mini-card, tr { page-break-inside: avoid; break-inside: avoid; }
+      .table-wrap { overflow: visible !important; }
+      thead { display: table-header-group; }
+      table { font-size: 8.6pt !important; }
+      .eq { font-size: 10.8pt !important; line-height: 1.6 !important; }
+      .diagram-box svg { max-width: 100% !important; height: auto !important; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="btn menu-btn" id="btnMenu" aria-label="Toggle table of contents">Menu</button>
+      <img class="brand-logo" src="/newIcon/GRoD.png" alt="GRoD 2.0" />
+      <div style="min-width:0">
+        <div class="brand-title">GRoD 2.0 &mdash; Technical Engineering Handbook</div>
+        <div class="brand-sub">Architecture &middot; Governing Equations &middot; Technical Notes &middot; Output Parameter Dictionary</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="./">&larr; Open GRoD 2.0</a>
+      <a class="btn" href="../">Suite Home</a>
+      <button type="button" class="btn" id="btnTheme">Dark</button>
+      <button type="button" class="btn btn-primary" onclick="window.print()">Print / PDF</button>
+    </div>
+  </header>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Handbook Contents">
+      <div class="toc-search-wrap">
+        <input type="search" id="tocSearch" class="toc-search" placeholder="Search chapters, equations, outputs..." />
+        <div class="toc-meta">
+          <span id="tocCount">14 chapters</span>
+          <span>Offline Reference</span>
+        </div>
+      </div>
+      <nav class="toc-scroll" id="tocNav">
+        <div class="toc-group-label">Orientation</div>
+        <a class="toc-link" href="#ch1"><span class="toc-n">01</span><span>How GRoD 2.0 Works</span></a>
+        <a class="toc-link" href="#ch2"><span class="toc-n">02</span><span>Calculation Pipeline</span></a>
+
+        <div class="toc-group-label">Core Physics &amp; Equations</div>
+        <a class="toc-link" href="#ch3"><span class="toc-n">03</span><span>Surface Unit Kinematics</span></a>
+        <a class="toc-link" href="#ch4"><span class="toc-n">04</span><span>3D Deviation, Drag &amp; Guides</span></a>
+        <a class="toc-link" href="#ch5"><span class="toc-n">05</span><span>1D Wave Equation Solver</span></a>
+        <a class="toc-link" href="#ch6"><span class="toc-n">06</span><span>Reducer Torque &amp; CBal</span></a>
+        <a class="toc-link" href="#ch7"><span class="toc-n">07</span><span>Rod Fatigue &amp; Taper Design</span></a>
+        <a class="toc-link" href="#ch8"><span class="toc-n">08</span><span>API RP 11L Engine</span></a>
+        <a class="toc-link" href="#ch9"><span class="toc-n">09</span><span>Motor Slip &amp; Electrical</span></a>
+        <a class="toc-link" href="#ch10"><span class="toc-n">10</span><span>PVT, Capacity &amp; IPR</span></a>
+
+        <div class="toc-group-label">Diagnostics &amp; Scoring</div>
+        <a class="toc-link" href="#ch11"><span class="toc-n">11</span><span>Inverse Gibbs &amp; XDIAG</span></a>
+        <a class="toc-link" href="#ch12"><span class="toc-n">12</span><span>Expert Score &amp; Guardrails</span></a>
+
+        <div class="toc-group-label">Reference</div>
+        <a class="toc-link" href="#ch13"><span class="toc-n">13</span><span>Technical Points &amp; Caveats</span></a>
+        <a class="toc-link" href="#ch14"><span class="toc-n">14</span><span>Output Parameter Dictionary</span></a>
+      </nav>
+    </aside>
+
+    <main class="main" id="mainContent">
+      <!-- COVER -->
+      <section class="cover">
+        <div class="cover-kicker">GRoD Suite &middot; Engineering Reference Manual &middot; Version 2.0</div>
+        <h1>GRoD 2.0 Technical Handbook</h1>
+        <p>
+          A complete, source-verified engineering guide to the <strong>GRoD 2.0 Sucker-Rod Pumping Design &amp; Simulation Studio</strong>.
+          This handbook documents how the application operates, every governing equation implemented in its offline solver engine,
+          critical numerical and physical subtleties, and the exact meaning and target ranges of all output parameters.
+        </p>
+        <div class="cover-meta">
+          <div>
+            <div class="cover-stat-lbl">Primary Solvers</div>
+            <div class="cover-stat-val">1D Wave Eq. + API RP 11L + Gibbs</div>
+          </div>
+          <div>
+            <div class="cover-stat-lbl">Internal Units</div>
+            <div class="cover-stat-val">US Oilfield (ft, in, lbf, psi, BPD)</div>
+          </div>
+          <div>
+            <div class="cover-stat-lbl">Equipment Catalog</div>
+            <div class="cover-stat-val">2,484 Units &middot; 279 Cranks &middot; 174+ Rods</div>
+          </div>
+          <div>
+            <div class="cover-stat-lbl">Runtime Mode</div>
+            <div class="cover-stat-val">100% Client-Side Offline PWA</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 1 -->
+      <section class="chapter" id="ch1" data-keywords="overview workflow wizard input results stages import export formats pwa offline">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 01</div>
+            <h2>How GRoD 2.0 Works &mdash; Application Overview</h2>
+          </div>
+          <span class="chapter-src">grod/index.html &middot; wizard.js &middot; app.js</span>
+        </div>
+
+        <p>
+          <strong>GRoD 2.0</strong> is an offline-first browser engineering studio for designing, simulating, diagnosing, and optimizing
+          sucker-rod pumping (beam-pump, Rotaflex, strap-jack, and hydraulic) artificial lift systems. All physics calculations run
+          locally in JavaScript inside your browser with zero server calls, zero license requirement, and full offline caching via
+          the GRoD Suite Service Worker (<code>sw.js</code>).
+        </p>
+
+        <h3>Two-Stage Engineering Workspace</h3>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Stage 1: Guided Input Studio (Steps 0&ndash;5)</h4>
+            <p>
+              Structured step-by-step data entry with a live wellbore schematic and pre-check diagnostic rail, progressive disclosure,
+              and mutual-exclusion locks (e.g., hydraulic mode disables beam-unit cranks and gearbox inputs).
+            </p>
+          </div>
+          <div class="mini-card">
+            <h4>Stage 2: Results Command Center</h4>
+            <p>
+              Displays the Executive KPI Scorecard, a <strong>Quick What-If Tweaker</strong> (SPM, crank hole/stroke, CBal moment),
+              an <strong>8-Page Printable Engineering Report</strong>, and an <strong>Interactive Diagnostics Studio</strong> with 8 tabs.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Step</th><th>Screen</th><th>Key Inputs &amp; Built-In Engineering Tools</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">0</td><td><strong>Start / Case Setup</strong></td><td>Create a blank case, load one of 3 built-in presets (<em>Vertical Mark II 5,000 ft</em>, <em>Deviated Air-Bal 6,120 ft</em>, <em>Shallow + Flowline Hammer 1,285 ft</em>), or import existing well files.</td></tr>
+              <tr><td class="mono">1</td><td><strong>Well &amp; Survey</strong></td><td>Well metadata, run time (hr/day), Vertical vs. 3D Deviated mode, Shallow Big-Bore fluid-inertia toggle, friction coefficients &amp; side-load limits, poly-lined tubing (&mu;/2), synthetic build-and-hold generator, or pasted MD/Inc/Az survey.</td></tr>
+              <tr><td class="mono">2</td><td><strong>Pump &amp; Fluid</strong></td><td>Pump depth (MD), plunger diameter, tubing size (API EUE 1.9&Prime;&ndash;5.5&Prime;), anchor depth, fillage option (Complete / Incomplete / Gas Interference), gradients, pressures, plus <strong>Auto-Calculate PIP</strong> and <strong>Auto-Calculate Tubing Gradient</strong> slide-over drawers.</td></tr>
+              <tr><td class="mono">3</td><td><strong>Rod String</strong></td><td>Service factor, steel/FG rod joint lengths, guide settings, 6 rod string design options (Specify, API Steel, Fiberflex, MMFG, Petro-Rod, GRoD Auto Balanced Steel), optional sinker bar calculator, multi-taper editor (up to 10 tapers).</td></tr>
+              <tr><td class="mono">4</td><td><strong>Surface Unit &amp; CBal</strong></td><td>Asset Profile filter bar, pumping unit catalog search (2,484 DB units), crank hole &amp; stroke selector, CW/CCW rotation, 4-bar geometry override (A, C, I, P, K, R), Air-Balanced P<sub>max</sub>/P<sub>min</sub>, Auto Peak-Torque / Min-Energy / Actual CBal, and <strong>4-Slot CBal Counterweight Drawer</strong>.</td></tr>
+              <tr><td class="mono">5</td><td><strong>Drive &amp; Speed</strong></td><td>Prime mover (NEMA D, NEMA B, Gas Engine, VFD, custom rated amps), 3 speed modes (<em>1: Input SPM</em>, <em>2: Desired BPD</em>, <em>3: By Sheaves/VFD</em>), motor slip coupling toggle, electricity cost (&cent;/kWh), plus <strong>Pump Capacity</strong> and <strong>Reservoir IPR</strong> drawers.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Two Operating Modes</h3>
+        <ul>
+          <li><strong>Forward Simulation (Design / Predictive Mode)</strong> &mdash; Executes <code>runFullGRoDAnalysis(caseData)</code>: solves the 1D damped wave equation from surface kinematics down to the pump to <em>predict</em> surface &amp; downhole dyno cards, loads, torque, power, rod fatigue, and production.</li>
+          <li><strong>Diagnostic Simulation (Measured-Card Mode)</strong> &mdash; Executes <code>runDiagnosticGRoDAnalysis(caseData, surfaceCardPts, measuredSpm)</code>: ingests a real field surface dynamometer card, runs the <strong>Inverse Gibbs Fourier solver</strong> to reconstruct the downhole pump card, and maps the measured surface card directly onto the gearbox torque, rod loading, and motor electrical models.</li>
+        </ul>
+
+        <h3>Supported Import &amp; Export Formats</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Category</th><th>Formats</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Well Cases (Import)</strong></td><td class="mono">.inp6, .inp6e, .rsdx, .rsvx, .xddx, .rstx, .xdg, .rdg, .imp, .xml</td><td>Native GRoD/SROD XML and Theta GSRoD/XDIAG XML/binary/INI files.</td></tr>
+              <tr><td><strong>Dynamometer Cards (Import)</strong></td><td class="mono">.dyn, .dat, .tfr, .dns, .dynx, .xddx, .rstx, .xdg, .rdg, .csv, .txt</td><td>Nabla/Lufkin, Delta-X, Dynostar binary, Theta ASCII/XML/binary, or 2-column CSV (<code>pos_in, load_lbf</code>).</td></tr>
+              <tr><td><strong>Counterbalance (Import)</strong></td><td class="mono">.cbl, .cblx, .xblx, .xml</td><td>4-slot counterweight setup files inside the CBal drawer.</td></tr>
+              <tr><td><strong>Exports</strong></td><td class="mono">.inp6 XML, Cards CSV, XDIAG CSV, Print/PDF Report, Catalog JSON</td><td>Full round-trip <code>.inp6</code> case export, raw dyno curves, <code>xdiag-output1.csv</code>, and multi-page report.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Shared Suite Database &amp; Asset Profiles</h3>
+        <p>
+          Both GRoD 2.0 and GSDyno load the unified columnar catalog <code>db/suite-db.js</code> (<code>window.SuiteDB</code>) generated
+          from Lufkin/CBal CSV exports, plus <code>db/cbal-model.js</code> (<code>window.SuiteCBal</code>).
+          <strong>Equipment Scope Manager (Asset Profiles)</strong> filters dropdowns to a specific yard or field non-destructively:
+          solvers and imports always retain access to the full catalog, and out-of-profile selections stay active with a <code>(Not in profile)</code> label.
+          Custom equipment edits persist in browser <code>localStorage</code> under <code>grod_v02_custom_catalog</code>.
+        </p>
+      </section>
+
+      <!-- CHAPTER 2 -->
+      <section class="chapter" id="ch2" data-keywords="pipeline architecture modules engine.js flow diagram coupling motor slip">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 02</div>
+            <h2>End-to-End Calculation Pipeline &amp; Architecture</h2>
+          </div>
+          <span class="chapter-src">engine.js &middot; local-engine.js</span>
+        </div>
+
+        <p>
+          Every simulation converts UI inputs from the active display unit system (English, SI Metric, or Canadian) into
+          <strong>internal US Oilfield units</strong> (ft, in, lbf, psi, in-lbf, HP, BPD, &deg;F). The orchestrator
+          <code>runFullGRoDAnalysis()</code> then executes 8 sequential physics stages &mdash; with an automatic <strong>second wave pass</strong>
+          whenever motor-slip speed variation is enabled.
+        </p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 920 330" width="900" height="323" role="img" aria-label="GRoD 2.0 calculation pipeline diagram">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0e7490" />
+              </marker>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d" />
+              </marker>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+              </marker>
+            </defs>
+
+            <!-- Background lane labels -->
+            <rect x="8" y="8" width="904" height="205" rx="10" fill="none" stroke="#9ad1df" stroke-dasharray="5 5" />
+            <text x="20" y="26" font-size="11" font-weight="700" fill="#0e7490" font-family="ui-monospace, monospace">FORWARD DESIGN / PREDICTION PIPELINE (engine.js: runFullGRoDAnalysis)</text>
+
+            <rect x="8" y="228" width="904" height="92" rx="10" fill="none" stroke="#86efac" stroke-dasharray="5 5" />
+            <text x="20" y="246" font-size="11" font-weight="700" fill="#15803d" font-family="ui-monospace, monospace">DIAGNOSTIC MODE (engine.js: runDiagnosticGRoDAnalysis &mdash; Measured Field Card)</text>
+
+            <!-- Row 1 Boxes -->
+            <g font-family="system-ui, sans-serif" text-anchor="middle">
+              <rect x="22" y="42" width="124" height="58" rx="8" fill="#e6f4f8" stroke="#0e7490" stroke-width="1.5"/>
+              <text x="84" y="64" font-size="11.5" font-weight="700" fill="#122232">0. Normalize Case</text>
+              <text x="84" y="80" font-size="9.5" fill="#3a5068">Unit, Cranks, Tapers</text>
+              <text x="84" y="92" font-size="9.5" fill="#3a5068">Speed Mode (1/2/3)</text>
+
+              <rect x="172" y="42" width="124" height="58" rx="8" fill="#ffffff" stroke="#0e7490" stroke-width="1.5"/>
+              <text x="234" y="64" font-size="11.5" font-weight="700" fill="#122232">1. Kinematics</text>
+              <text x="234" y="80" font-size="9.5" fill="#3a5068">4-Bar / Strap / Rota</text>
+              <text x="234" y="92" font-size="9.5" fill="#3a5068">180+720 pts, TF, WBF</text>
+
+              <rect x="322" y="42" width="124" height="58" rx="8" fill="#ffffff" stroke="#0e7490" stroke-width="1.5"/>
+              <text x="384" y="64" font-size="11.5" font-weight="700" fill="#122232">2. 3D Deviation</text>
+              <text x="384" y="80" font-size="9.5" fill="#3a5068">Min Curvature + DLS</text>
+              <text x="384" y="92" font-size="9.5" fill="#3a5068">GoSub5190 Side/Drag</text>
+
+              <rect x="472" y="42" width="134" height="58" rx="8" fill="#0e7490" stroke="#0b5569" stroke-width="1.5"/>
+              <text x="539" y="64" font-size="11.5" font-weight="700" fill="#ffffff">3. 1D Wave Solver</text>
+              <text x="539" y="80" font-size="9.5" fill="#d8ecf3">4+ Cycles, CFL &le; 0.85</text>
+              <text x="539" y="92" font-size="9.5" fill="#d8ecf3">Stick-Slip + Gas/Hammer</text>
+
+              <rect x="632" y="42" width="124" height="58" rx="8" fill="#ffffff" stroke="#0e7490" stroke-width="1.5"/>
+              <text x="694" y="64" font-size="11.5" font-weight="700" fill="#122232">4. Torque &amp; CBal</text>
+              <text x="694" y="80" font-size="9.5" fill="#3a5068">Golden-Section Opt.</text>
+              <text x="694" y="92" font-size="9.5" fill="#3a5068">Perm. Load, CLF</text>
+
+              <rect x="782" y="42" width="116" height="58" rx="8" fill="#ffffff" stroke="#0e7490" stroke-width="1.5"/>
+              <text x="840" y="64" font-size="11.5" font-weight="700" fill="#122232">5. Motor &amp; Elec.</text>
+              <text x="840" y="80" font-size="9.5" fill="#3a5068">NEMA-D Slip, kW</text>
+              <text x="840" y="92" font-size="9.5" fill="#3a5068">Amps, PF, Cost</text>
+
+              <!-- Row 2 Boxes -->
+              <rect x="172" y="136" width="150" height="56" rx="8" fill="#ffffff" stroke="#0e7490" stroke-width="1.3"/>
+              <text x="247" y="158" font-size="11.5" font-weight="700" fill="#122232">6. Rod Fatigue</text>
+              <text x="247" y="173" font-size="9.5" fill="#3a5068">26 StressMethod Rules</text>
+              <text x="247" y="185" font-size="9.5" fill="#3a5068">SF Matrix (1.0&ndash;0.5)</text>
+
+              <rect x="352" y="136" width="150" height="56" rx="8" fill="#ffffff" stroke="#0e7490" stroke-width="1.3"/>
+              <text x="427" y="158" font-size="11.5" font-weight="700" fill="#122232">7. API RP 11L</text>
+              <text x="427" y="173" font-size="9.5" fill="#3a5068">Fc, F2&ndash;F7, FG/CF Poly</text>
+              <text x="427" y="185" font-size="9.5" fill="#3a5068">SPM Sweep (2&ndash;14)</text>
+
+              <rect x="532" y="136" width="150" height="56" rx="8" fill="#ffffff" stroke="#0e7490" stroke-width="1.3"/>
+              <text x="607" y="158" font-size="11.5" font-weight="700" fill="#122232">8. PVT, Cap. &amp; IPR</text>
+              <text x="607" y="173" font-size="9.5" fill="#3a5068">RK Z, Vazquez-Beggs</text>
+              <text x="607" y="185" font-size="9.5" fill="#3a5068">Vogel / Comp. / Fetk.</text>
+
+              <rect x="712" y="136" width="186" height="56" rx="8" fill="#fef5e7" stroke="#b45309" stroke-width="1.5"/>
+              <text x="805" y="158" font-size="11.5" font-weight="700" fill="#7c2d12">9. Expert Score &amp; Report</text>
+              <text x="805" y="173" font-size="9.5" fill="#7c2d12">6 Sub-Scores (A+ to F)</text>
+              <text x="805" y="185" font-size="9.5" fill="#7c2d12">8-Page Report + Charts</text>
+
+              <!-- Diagnostic Row -->
+              <rect x="22" y="258" width="160" height="48" rx="8" fill="#eaf8ef" stroke="#15803d" stroke-width="1.5"/>
+              <text x="102" y="279" font-size="11" font-weight="700" fill="#122232">Measured Dyno Card</text>
+              <text x="102" y="294" font-size="9.5" fill="#3a5068">.dyn/.dat/.dns/.xdg/CSV</text>
+
+              <rect x="222" y="258" width="190" height="48" rx="8" fill="#15803d" stroke="#116631" stroke-width="1.5"/>
+              <text x="317" y="279" font-size="11" font-weight="700" fill="#ffffff">Inverse Gibbs Fourier</text>
+              <text x="317" y="294" font-size="9.5" fill="#dcfce7">Complex DFT (H &le; 12 harmonics)</text>
+
+              <rect x="452" y="258" width="190" height="48" rx="8" fill="#eaf8ef" stroke="#15803d" stroke-width="1.5"/>
+              <text x="547" y="279" font-size="11" font-weight="700" fill="#122232">XDIAG Cursor &amp; Rules</text>
+              <text x="547" y="294" font-size="9.5" fill="#3a5068">V1/V2/H3/H4, TVC/SVO/SVC/TVO</text>
+
+              <rect x="682" y="258" width="216" height="48" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+              <text x="790" y="279" font-size="11" font-weight="700" fill="#122232">Actual Torque / Rods / Score</text>
+              <text x="790" y="294" font-size="9.5" fill="#3a5068">Maps measured card into Steps 4&ndash;9</text>
+            </g>
+
+            <!-- Forward Arrows -->
+            <line x1="146" y1="71" x2="170" y2="71" stroke="#0e7490" stroke-width="1.6" marker-end="url(#arr)"/>
+            <line x1="296" y1="71" x2="320" y2="71" stroke="#0e7490" stroke-width="1.6" marker-end="url(#arr)"/>
+            <line x1="446" y1="71" x2="470" y2="71" stroke="#0e7490" stroke-width="1.6" marker-end="url(#arr)"/>
+            <line x1="606" y1="71" x2="630" y2="71" stroke="#0e7490" stroke-width="1.6" marker-end="url(#arr)"/>
+            <line x1="756" y1="71" x2="780" y2="71" stroke="#0e7490" stroke-width="1.6" marker-end="url(#arr)"/>
+
+            <!-- Motor Slip Feedback Loop -->
+            <path d="M 840 100 L 840 116 L 539 116 L 539 102" fill="none" stroke="#b45309" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrA)"/>
+            <text x="690" y="112" font-size="9.3" font-weight="700" fill="#b45309" text-anchor="middle" font-family="ui-monospace, monospace">2nd Pass: dt_i &prop; 1 / SPM_inst(i) if Motor Slip ON</text>
+
+            <!-- Down to Row 2 -->
+            <path d="M 539 116 L 247 116 L 247 134" fill="none" stroke="#0e7490" stroke-width="1.4" marker-end="url(#arr)"/>
+            <line x1="427" y1="116" x2="427" y2="134" stroke="#0e7490" stroke-width="1.4" marker-end="url(#arr)"/>
+            <line x1="607" y1="116" x2="607" y2="134" stroke="#0e7490" stroke-width="1.4" marker-end="url(#arr)"/>
+            <line x1="682" y1="164" x2="710" y2="164" stroke="#0e7490" stroke-width="1.4" marker-end="url(#arr)"/>
+            <line x1="322" y1="164" x2="350" y2="164" stroke="#0e7490" stroke-width="1.2" opacity="0"/>
+
+            <!-- Diagnostic Arrows -->
+            <line x1="182" y1="282" x2="220" y2="282" stroke="#15803d" stroke-width="1.6" marker-end="url(#arrG)"/>
+            <line x1="412" y1="282" x2="450" y2="282" stroke="#15803d" stroke-width="1.6" marker-end="url(#arrG)"/>
+            <line x1="642" y1="282" x2="680" y2="282" stroke="#15803d" stroke-width="1.6" marker-end="url(#arrG)"/>
+          </svg>
+          <div class="diagram-cap">Figure 2.1 &mdash; Complete GRoD 2.0 forward simulation pipeline (with coupled motor-slip feedback) and measured-card diagnostic pipeline.</div>
+        </div>
+
+        <h3>Engine Module Map (Load Order)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Module</th><th>Responsibility</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">grod/js/engine/apiTables.js</td><td>Official API RP 11L dimensionless tables (<code>F2</code>, <code>f3</code>, <code>f4</code>, <code>f5</code>, <code>f6</code>, <code>f7</code>).</td></tr>
+              <tr><td class="mono">grod/js/engine/units.js</td><td>Unit conversions (English / Metric / Canadian), <code>.inp6/.inp6e</code> &amp; <code>.rsdx/.rsvx</code> parsers, CSV dyno parser.</td></tr>
+              <tr><td class="mono">grod/js/engine/gsrodData.js</td><td>174 Theta GSRoD rod grades, 12 rod guides, hardcoded composite weights, casing-tubing-plunger matrix, 77 unit depth tables.</td></tr>
+              <tr><td class="mono">grod/js/engine/catalog.js</td><td>Tubing, rod diameters, pumping unit/crank/counterweight catalogs, NEMA D/B &amp; gas engine curves, SuiteDB merger, localStorage admin store.</td></tr>
+              <tr><td class="mono">grod/js/engine/deviation.js</td><td>Minimum Curvature 3D trajectory, DLS, <code>GoSub5190</code> 3D tension/normal force, 3-pass friction linearization, rod guide recommender.</td></tr>
+              <tr><td class="mono">grod/js/engine/kinematics.js</td><td>4-bar linkage (Conv / Mark II / Air Bal), Strap Jack, Rotaflex, Hydraulic kinematics, reducer torque, permissible load, golden-section CBal.</td></tr>
+              <tr><td class="mono">grod/js/engine/fluidAndIpr.js</td><td>Redlich-Kwong Z-factor, Vazquez-Beggs oil PVT, annulus gas-column PIP, plunger slippage, Vogel / Composite / Fetkovich IPR.</td></tr>
+              <tr><td class="mono">grod/js/engine/rodAndApi.js</td><td>26 <code>StressMethod</code> fatigue laws, SF matrix, empirical equal-stress taper design, sinker-bar sizing, full API RP 11L &amp; unit optimizer.</td></tr>
+              <tr><td class="mono">grod/js/engine/waveSolver.js</td><td>1D damped wave equation, stick-slip, gas Newton solver, fluid hammer, 1D fluid inertia, motor slip &amp; 3-phase electrical, Inverse Gibbs &amp; XDIAG.</td></tr>
+              <tr><td class="mono">grod/js/engine/engine.js</td><td>Top-level orchestrator for <code>runFullGRoDAnalysis()</code> and <code>runDiagnosticGRoDAnalysis()</code>.</td></tr>
+              <tr><td class="mono">grod/js/engine/expertSystem.js</td><td>6-category GSRoD &ldquo;Guru&rdquo; design score, letter grade, <code>MaxRecSPM</code>, undertravel check, annular fluid velocity guardrail.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CHAPTER 3 -->
+      <section class="chapter" id="ch3" data-keywords="kinematics 4-bar linkage torque factor wbf beam conventional mark ii air balanced strap jack rotaflex hydraulic stroke">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 03</div>
+            <h2>Surface Pumping Unit Kinematics</h2>
+          </div>
+          <span class="chapter-src">kinematics.js &middot; db/README.md</span>
+        </div>
+
+        <p>
+          GRoD 2.0 models <strong>six distinct pumping unit geometries</strong>, identified by <code>unitType</code>:
+          <code>1</code> Conventional (Class I), <code>2</code> Mark II (Class III), <code>3</code> Air Balanced (Class III),
+          <code>4</code> Rotaflex Long-Stroke Belt, <code>5</code> Strap Jack, and <code>6</code> Hydraulic / Pneumatic Constant-Velocity.
+          Every cycle is sampled onto <strong>720 fine crank steps</strong> (0.5&deg;) for smooth wave excitation and
+          <strong>180 report steps</strong> (2&deg;), phase-aligned so index <code>0</code> is <strong>Bottom Dead Center (BDC)</strong>.
+        </p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 760 250" width="740" height="243" role="img" aria-label="API 11E Conventional 4-bar linkage geometry">
+            <!-- Ground datum -->
+            <line x1="60" y1="220" x2="700" y2="220" stroke="#5d7289" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <text x="688" y="214" font-size="10" fill="#5d7289" text-anchor="end">Datum</text>
+
+            <!-- Saddle bearing (origin) -->
+            <polygon points="365,220 380,108 395,220" fill="#e6f4f8" stroke="#0e7490" stroke-width="1.5"/>
+            <circle cx="380" cy="108" r="5" fill="#0e7490"/>
+            <text x="394" y="102" font-size="11" font-weight="700" fill="#0e7490">Saddle Bearing</text>
+
+            <!-- Crankshaft -->
+            <rect x="530" y="176" width="52" height="44" rx="4" fill="#eef3f8" stroke="#3a5068" stroke-width="1.4"/>
+            <circle cx="556" cy="180" r="5" fill="#122232"/>
+            <text x="556" y="236" font-size="10.5" fill="#3a5068" text-anchor="middle">Crankshaft (0)</text>
+
+            <!-- K diagonal & I vertical -->
+            <line x1="380" y1="108" x2="556" y2="180" stroke="#b45309" stroke-width="1.6" stroke-dasharray="5 4"/>
+            <text x="476" y="138" font-size="12" font-weight="700" fill="#b45309">K (L2)</text>
+            <line x1="556" y1="108" x2="556" y2="180" stroke="#5d7289" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <line x1="380" y1="108" x2="556" y2="108" stroke="#5d7289" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <text x="564" y="148" font-size="11" fill="#5d7289">I</text>
+            <text x="470" y="102" font-size="11" fill="#5d7289">H (or &Phi;=asin(I/K))</text>
+
+            <!-- Walking beam -->
+            <line x1="160" y1="146" x2="570" y2="75" stroke="#122232" stroke-width="5" stroke-linecap="round"/>
+            <text x="275" y="114" font-size="12" font-weight="700" fill="#122232">A (L5)</text>
+            <text x="468" y="80" font-size="12" font-weight="700" fill="#122232">C (L3)</text>
+
+            <!-- Horsehead & polished rod -->
+            <path d="M 160 112 C 132 126, 132 182, 160 198 L 172 144 Z" fill="#e6f4f8" stroke="#0e7490" stroke-width="1.8"/>
+            <line x1="138" y1="154" x2="138" y2="232" stroke="#15803d" stroke-width="2.5"/>
+            <text x="128" y="198" font-size="10.5" font-weight="700" fill="#15803d" text-anchor="end">Polished Rod</text>
+            <text x="128" y="211" font-size="9.5" fill="#15803d" text-anchor="end">X(t) = A&middot;&psi;</text>
+
+            <!-- Crank arm R -->
+            <line x1="556" y1="180" x2="612" y2="144" stroke="#be3a32" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="612" cy="144" r="4.5" fill="#be3a32"/>
+            <text x="598" y="176" font-size="12" font-weight="700" fill="#be3a32">R (L1)</text>
+
+            <!-- Pitman P -->
+            <line x1="570" y1="75" x2="612" y2="144" stroke="#0e7490" stroke-width="3"/>
+            <circle cx="570" cy="75" r="4" fill="#0e7490"/>
+            <text x="606" y="106" font-size="12" font-weight="700" fill="#0e7490">P (L4)</text>
+
+            <!-- V0 diagonal -->
+            <line x1="380" y1="108" x2="612" y2="144" stroke="#64748b" stroke-width="1.3" stroke-dasharray="2 3"/>
+            <text x="506" y="128" font-size="10.5" fill="#475569">V0</text>
+            <!-- Angle arc beta -->
+            <path d="M 578 167 A 24 24 0 0 1 580 184" fill="none" stroke="#be3a32" stroke-width="1.3"/>
+            <text x="630" y="160" font-size="10.5" fill="#be3a32">&beta; = &theta;&middot;rot + phase</text>
+          </svg>
+          <div class="diagram-cap">Figure 3.1 &mdash; API 11E Conventional 4-bar linkage geometry mapped directly to <code>evaluateFourBarAtTheta()</code> in <code>kinematics.js</code>.</div>
+        </div>
+
+        <h3>3.1 Beam Unit 4-Bar Linkage (unitType = 1, 2, 3)</h3>
+        <div class="eq-box">
+          <div class="eq-title"><span>Law of Cosines &amp; Beam Inclination</span><span class="eq-ref">kinematics.js:16&ndash;73</span></div>
+          <div class="eq">
+            L<sub>1</sub> = R, &nbsp; L<sub>2</sub> = K, &nbsp; L<sub>3</sub> = C, &nbsp; L<sub>4</sub> = P, &nbsp; L<sub>5</sub> = A<br/>
+            &beta; = &theta;&middot;rotSign + (&phi;<sub>phase</sub> if Mark II / Air Bal, else 0)<br/>
+            V<sub>0</sub> = &radic;( L<sub>1</sub><sup>2</sup> + L<sub>2</sub><sup>2</sup> &plusmn; 2 L<sub>1</sub> L<sub>2</sub> cos &beta; ) &nbsp;&nbsp;<span class="mono">(+ Conv, &minus; Front-Mounted)</span><br/>
+            V<sub>2</sub> = arccos<span class="frac"><span>V<sub>0</sub><sup>2</sup> + L<sub>3</sub><sup>2</sup> &minus; L<sub>4</sub><sup>2</sup></span><span>2 L<sub>3</sub> V<sub>0</sub></span></span>, &nbsp;&nbsp;
+            V<sub>4</sub> = atan2<span class="frac"><span>L<sub>1</sub> sin &beta;</span><span>V<sub>0</sub></span></span>, <span class="frac"><span>L<sub>2</sub> &plusmn; L<sub>1</sub> cos &beta;</span><span>V<sub>0</sub></span></span><br/>
+            &psi;<sub>raw</sub> = V<sub>2</sub> + V<sub>4</sub> (Conv) &nbsp;or&nbsp; V<sub>2</sub> &minus; V<sub>4</sub> (Mark II / Air Bal)<br/>
+            X(&theta;) = L<sub>5</sub> &middot; &psi; &nbsp; (in), &nbsp;&nbsp; WBF = cos(&psi;<sub>raw</sub>) &nbsp;<span class="mono">[+ curved-beam term if HG]</span>
+          </div>
+          <div class="eq-note">When a unit uses an HG curved beam (<code>hgB &gt; 0, hgD &gt; 0</code>), WBF adds <code>sin(&psi;<sub>raw</sub>)&middot;hgB&middot;sin(&pi;&minus;&psi;<sub>raw</sub>) / (hgB&middot;cos(&pi;&minus;&psi;<sub>raw</sub>) + hgD)</code>.</div>
+        </div>
+
+        <h3>3.2 Central-Difference Velocity, Acceleration &amp; Torque Factor</h3>
+        <p>
+          Over the 720-point cycle (<code>&Delta;&theta; = 2&pi;/720</code>, <code>&omega; = 2&pi;&middot;SPM / 60</code> rad/s), surface position is shifted to zero at BDC,
+          scaled to the target stroke length <code>S</code> (if overridden), and differentiated numerically:
+        </p>
+        <div class="eq-box">
+          <div class="eq-title"><span>Derivatives &amp; Torque Factor</span><span class="eq-ref">kinematics.js:308&ndash;329</span></div>
+          <div class="eq">
+            TF(&theta;) = <span class="frac"><span>dX<sub>in</sub></span><span>d&theta;</span></span> = <span class="frac"><span>X<sub>k+1</sub> &minus; X<sub>k&minus;1</sub></span><span>2&Delta;&theta;</span></span> &nbsp; (in/rad)<br/>
+            v(&theta;) = <span class="frac"><span>TF(&theta;) &middot; &omega;</span><span>12</span></span> &nbsp; (ft/s), &nbsp;&nbsp;
+            a(&theta;) = <span class="frac"><span>&omega;<sup>2</sup></span><span>12</span></span> &middot; <span class="frac"><span>X<sub>k+1</sub> &minus; 2X<sub>k</sub> + X<sub>k&minus;1</sub></span><span>(&Delta;&theta;)<sup>2</sup></span></span> &nbsp; (ft/s<sup>2</sup>)<br/>
+            &alpha;<sub>beam</sub> = &omega;<sup>2</sup> &middot; <span class="frac"><span>&psi;<sub>k+1</sub> &minus; 2&psi;<sub>k</sub> + &psi;<sub>k&minus;1</sub></span><span>(&Delta;&theta;)<sup>2</sup></span></span> &nbsp; (rad/s<sup>2</sup>)
+          </div>
+        </div>
+
+        <h3>3.3 Database Crank-Hole Stroke Table (Conventional Units)</h3>
+        <p>At DB build time (<code>tools/build-suite-db.mjs</code>), <code>unit.crankHoles</code> computes the exact stroke for each crank radius <code>dimR1..dimR5</code>:</p>
+        <div class="eq-box">
+          <div class="eq-title"><span>TorqueFactors-Kinematics Exact Conventional Stroke</span><span class="eq-ref">db/README.md:76&ndash;82</span></div>
+          <div class="eq">
+            &Phi; = arcsin(I / K), &nbsp;&nbsp; C<sub>b</sub> = arccos<span class="frac"><span>C<sup>2</sup> + K<sup>2</sup> &minus; (P+R)<sup>2</sup></span><span>2 C K</span></span><br/>
+            F(&theta;) = &radic;(R<sup>2</sup> + K<sup>2</sup> &minus; 2RK cos(&theta;&minus;&Phi;))<br/>
+            G(&theta;) = arccos<span class="frac"><span>C<sup>2</sup> + F<sup>2</sup> &minus; P<sup>2</sup></span><span>2 C F</span></span> &minus; arcsin<span class="frac"><span>R sin(&theta;&minus;&Phi;)</span><span>F</span></span><br/>
+            J(&theta;) = A (C<sub>b</sub> &minus; G(&theta;)), &nbsp;&nbsp; Stroke(R) = max<sub>0..360&deg;</sub> J(&theta;)
+          </div>
+        </div>
+
+        <h3>3.4 Non-Beam Unit Geometries</h3>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Strap Jack (<code>unitType = 5</code>)</h4>
+            <p>
+              <code>R<sub>2</sub> = &radic;(R<sup>2</sup> + K<sup>2</sup> &minus; 2RK cos &theta;)</code><br/>
+              <code>X = R + K &minus; R<sub>2</sub></code><br/>
+              <code>&lambda;<sub>u</sub> = atan2(R sin &theta;, K &minus; R cos &theta;)</code>, <code>|TF| = K sin &lambda;<sub>u</sub></code>
+            </p>
+          </div>
+          <div class="mini-card">
+            <h4>Rotaflex Belt Unit (<code>unitType = 4</code>)</h4>
+            <p>
+              Total loop path <code>L<sub>loop</sub> = 2H<sub>var</sub> + 2&pi;R<sub>s</sub></code>; constant chain speed <code>v<sub>chain</sub> = L<sub>loop</sub> / T</code>;
+              semicircular sprocket reversals with centripetal acceleration <code>&plusmn;v<sub>chain</sub><sup>2</sup>/R<sub>s</sub></code>; drum torque factor <code>TF = (dx/ds)&middot;(12R<sub>s</sub>)</code>.
+            </p>
+          </div>
+        </div>
+        <div class="mini-card" style="margin-bottom:4px">
+          <h4>Hydraulic / Pneumatic Constant-Velocity (<code>unitType = 6</code>)</h4>
+          <p>
+            Piecewise constant-velocity stroke with asymmetric upstroke/downstroke time split (<code>upFrac</code> clamped to 0.2&ndash;0.8)
+            and smooth parabolic/cosine reversal ramps over the first and last <strong>8%</strong> of each half-stroke. Effective <code>TF = (v<sub>norm</sub> &middot; S<sub>in</sub>) / 2&pi;</code>, <code>WBF = 1</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- CHAPTER 4 -->
+      <section class="chapter" id="ch4" data-keywords="deviation 3d survey minimum curvature dogleg dls gosub5190 side load drag friction rod guide buckling">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 04</div>
+            <h2>3D Wellbore Deviation, Side Load, Drag &amp; Rod Guides</h2>
+          </div>
+          <span class="chapter-src">deviation.js</span>
+        </div>
+
+        <p>
+          When <code>wellDeviationType = 1</code> (Deviated mode), GRoD builds a 3D trajectory using the
+          <strong>Minimum Curvature Method</strong>, inserts paired taper-boundary stations separated by <code>0.1 ft</code>
+          (so hydrostatic shoulder jumps stay sharp), and solves exact 3D curved-hole rod tension and contact side loads via <code>GoSub5190</code>.
+        </p>
+
+        <h3>4.1 Minimum Curvature Trajectory &amp; Dogleg Severity</h3>
+        <div class="eq-box">
+          <div class="eq-title"><span>Unit Vectors, Arc Curvature &amp; DLS</span><span class="eq-ref">deviation.js:102&ndash;171</span></div>
+          <div class="eq">
+            u<sub>x</sub> = sin I sin A, &nbsp;&nbsp; u<sub>y</sub> = sin I cos A, &nbsp;&nbsp; u<sub>z</sub> = cos I &nbsp;&nbsp;<span class="mono">(DEG2RAD = 0.0174532)</span><br/>
+            cos &psi; = u<sub>1</sub>&middot;u<sub>2</sub>, &nbsp;&nbsp; &psi; = arctan<span class="frac"><span>&radic;(1 &minus; cos<sup>2</sup>&psi;)</span><span>cos &psi;</span></span>, &nbsp;&nbsp; R = <span class="frac"><span>&Delta;MD</span><span>&psi;</span></span><br/>
+            DLS = <span class="frac"><span>18000</span><span>3.142 &middot; R</span></span> &nbsp; (deg/100 ft)<br/>
+            d<sub>8</sub> = <span class="frac"><span>2 R sin(&psi;/2)</span><span>&radic;(2(1 + cos &psi;))</span></span>, &nbsp;&nbsp;
+            &Delta;E = d<sub>8</sub>(u<sub>1x</sub>+u<sub>2x</sub>), &nbsp; &Delta;N = d<sub>8</sub>(u<sub>1y</sub>+u<sub>2y</sub>), &nbsp; &Delta;TVD = d<sub>8</sub>(u<sub>1z</sub>+u<sub>2z</sub>)
+          </div>
+          <div class="eq-note">Note: Straight segments use <code>R = 10<sup>6</sup> ft</code>. Exact SROD constants <code>DEG2RAD = 0.0174532</code> and <code>3.142</code> are preserved for numerical parity.</div>
+        </div>
+
+        <h3>4.2 Hydrostatic Shoulder Forces &amp; 3-Pass Friction Linearization</h3>
+        <p>
+          In the deviated calculation, rod weight is <strong>air weight</strong> (<code>w<sub>air</sub></code>). Buoyancy enters strictly
+          through discrete hydrostatic shoulder/bottom forces at each taper change and the bottom of the string:
+        </p>
+        <div class="eq-box">
+          <div class="eq-title"><span>Hydrostatic Shoulder Force &amp; Linearized Side Load</span><span class="eq-ref">deviation.js:449&ndash;535</span></div>
+          <div class="eq">
+            BF<sub>k</sub> = (A<sub>k+1</sub> &minus; A<sub>k</sub>) &middot; (P<sub>tbg</sub> + grad &middot; TVD<sub>k</sub>) &nbsp;&nbsp;<span class="mono">(A<sub>last+1</sub> = 0 at pump)</span><br/>
+            Pass 0 (down, &mu;=0, POM=&minus;1): F<sub>bot</sub> = BF<sub>last</sub> &rarr; static true tension <code>Loc_Force[j]</code><br/>
+            Pass 1 (up, &mu;<sub>eff</sub>, POM=+1): F<sub>bot</sub> = BF<sub>last</sub> + FL &rarr; (T<sub>1</sub>, N<sub>1</sub>)<br/>
+            Pass 2 (up, &mu;<sub>eff</sub>, POM=+1): F<sub>bot</sub> = BF<sub>last</sub> + 2&middot;FL &rarr; (T<sub>2</sub>, N<sub>2</sub>)<br/>
+            FL = 0.45 &middot; MD<sub>pump</sub> &middot; A<sub>p</sub>, &nbsp;&nbsp; N(T) = c<sub>1</sub> + c<sub>2</sub>&middot;T &nbsp;&nbsp;where&nbsp;&nbsp;
+            c<sub>2</sub> = <span class="frac"><span>N<sub>2</sub> &minus; N<sub>1</sub></span><span>T<sub>2</sub> &minus; T<sub>1</sub></span></span>, &nbsp; c<sub>1</sub> = N<sub>1</sub> &minus; c<sub>2</sub> T<sub>1</sub>
+          </div>
+          <div class="eq-note">Effective friction factor: <code>&mu;<sub>eff</sub> = &mu;<sub>base</sub> &middot; m<sub>guide</sub></code>, halved if poly-lined tubing is enabled. Guide ratio <code>m<sub>guide</sub></code> is 1.0 (bare), 1.5 (molded), 0.5 (wheeled), or 2.0 (other).</div>
+        </div>
+
+        <h3>4.3 Curved-Hole Step Equilibrium (<code>GoSub5190</code>)</h3>
+        <div class="eq-box">
+          <div class="eq-title"><span>3D Normal Force &amp; Tension Update</span><span class="eq-ref">deviation.js:210&ndash;264</span></div>
+          <div class="eq">
+            Straight segment: &nbsp; N<sub>tot</sub> = W sin I, &nbsp;&nbsp; T<sub>top</sub> = T<sub>bot</sub> + POM&middot;&mu;<sub>eff</sub>|N<sub>tot</sub>| + W cos I<br/>
+            Curved segment: &nbsp;
+            T<sub>top</sub> = <span class="frac"><span>T<sub>bot</sub>(1 + POM&middot;&mu;<sub>eff</sub> q<sub>2</sub>) + POM&middot;&mu;<sub>eff</sub> W n<sub>z</sub> + W<sub>&Delta;z/r</sub></span><span>1 + POM&middot;&mu;<sub>eff</sub> q<sub>1</sub></span></span><br/>
+            N = &minus;T<sub>top</sub> q<sub>1</sub> + T<sub>bot</sub> q<sub>2</sub> + W n<sub>z</sub>, &nbsp;&nbsp;
+            N<sub>tot</sub> = &radic;(N<sup>2</sup> + N<sub>comp</sub><sup>2</sup>), &nbsp;&nbsp;
+            f<sub>drag</sub> = &mu;<sub>eff</sub> &middot; <span class="frac"><span>|N<sub>tot</sub>|</span><span>&Delta;MD</span></span>
+          </div>
+        </div>
+
+        <h3>4.4 Rod Guide Selection Rules</h3>
+        <ul>
+          <li>If <code>SideLoad/Rod &le; maxSideBase</code> (default <code>50 lbf/rod</code>) &rarr; <strong>Bare Rod</strong> (0 guides).</li>
+          <li>Otherwise compute molded guide count <code>n<sub>m</sub> = round<sub>up</sub>(SideLoad/Rod / guideSideLimit)</code> (default <code>40 lbf/guide</code>). If <code>n<sub>m</sub> &le; 6</code> &rarr; <strong>Molded Guide</strong>.</li>
+          <li>If <code>n<sub>m</sub> &gt; 6</code> &rarr; <strong>Wheeled Guide</strong>, <code>n<sub>w</sub> = clamp(1..10, ceil(SideLoad/Rod / maxSideWheeled))</code> (default <code>200 lbf/guide</code>).</li>
+        </ul>
+      </section>
+
+      <!-- CHAPTER 5 -->
+      <section class="chapter" id="ch5" data-keywords="wave equation finite difference cfl damping auto-damping buoyancy stick-slip coulomb valve fluid pound gas interference hammer fluid inertia">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 05</div>
+            <h2>1D Damped Rod-String Wave Equation Solver</h2>
+          </div>
+          <span class="chapter-src">waveSolver.js</span>
+        </div>
+
+        <p>
+          The heart of GRoD 2.0 is an explicit force-conserving 1D damped wave equation simulator (aligned with SROD <code>YHWH</code> /
+          <code>NewWaveEquationSolverForDeviatedWell</code>). The rod string is discretized into <code>N<sub>cells</sub> = clamp(40..90, round(L / 80))</code>
+          segments with exact <strong>series-compliance averaging</strong> across taper boundaries and run for at least <strong>4 full pump cycles</strong> to reach periodic steady state.
+        </p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 820 190" width="800" height="185" role="img" aria-label="1D Wave equation discretization and sign convention">
+            <line x1="65" y1="68" x2="755" y2="68" stroke="#0e7490" stroke-width="6" stroke-linecap="round"/>
+            <!-- Nodes -->
+            <g fill="#ffffff" stroke="#0e7490" stroke-width="2">
+              <circle cx="65" cy="68" r="8"/>
+              <circle cx="205" cy="68" r="6"/>
+              <circle cx="345" cy="68" r="6"/>
+              <circle cx="485" cy="68" r="6"/>
+              <circle cx="625" cy="68" r="6"/>
+              <circle cx="755" cy="68" r="9" fill="#15803d" stroke="#116631"/>
+            </g>
+            <!-- Taper jump visual -->
+            <line x1="485" y1="68" x2="755" y2="68" stroke="#35c26e" stroke-width="4" opacity="0.65"/>
+            <line x1="485" y1="42" x2="485" y2="96" stroke="#b45309" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <text x="485" y="34" font-size="10" font-weight="700" fill="#b45309" text-anchor="middle">Taper Shoulder BF_k</text>
+
+            <!-- Labels -->
+            <g font-family="ui-monospace, monospace" font-size="10.5" fill="#122232" text-anchor="middle">
+              <text x="65" y="96" font-weight="700">i = 0 (Surface)</text>
+              <text x="205" y="96">i = 1</text>
+              <text x="345" y="96">i = i</text>
+              <text x="485" y="96">i = k</text>
+              <text x="625" y="96">N&minus;1</text>
+              <text x="755" y="96" font-weight="700" fill="#15803d">i = N (Pump)</text>
+            </g>
+
+            <!-- Cell K annotations -->
+            <g font-family="ui-monospace, monospace" font-size="10" fill="#3a5068" text-anchor="middle">
+              <text x="135" y="54">k[0], EA[0]</text>
+              <text x="275" y="54">k[1]</text>
+              <text x="415" y="54">k[i&minus;1]</text>
+              <text x="555" y="54">k[i]</text>
+              <text x="690" y="54">k[N&minus;1] (bot)</text>
+            </g>
+
+            <!-- Boundary equations -->
+            <rect x="20" y="114" width="235" height="60" rx="7" fill="#e6f4f8" stroke="#0e7490" stroke-width="1.2"/>
+            <text x="32" y="132" font-size="10.5" font-weight="700" fill="#0e7490">Top Boundary (x = 0)</text>
+            <text x="32" y="148" font-size="10" font-family="ui-monospace, monospace" fill="#122232">u[0] = strokeFt &minus; posFt(t)</text>
+            <text x="32" y="164" font-size="10" font-family="ui-monospace, monospace" fill="#122232">W1 = W_buoy &plusmn; F_sb + F_dyn(0)</text>
+
+            <rect x="275" y="114" width="265" height="60" rx="7" fill="#fef5e7" stroke="#b45309" stroke-width="1.2"/>
+            <text x="287" y="132" font-size="10.5" font-weight="700" fill="#b45309">Sign Convention &amp; Interior</text>
+            <text x="287" y="148" font-size="10" font-family="ui-monospace, monospace" fill="#122232">+u &rarr; downward from equilibrium</text>
+            <text x="287" y="164" font-size="10" font-family="ui-monospace, monospace" fill="#122232">+F_dyn = EA(&part;u/&part;x) &rarr; tension</text>
+
+            <rect x="560" y="114" width="240" height="60" rx="7" fill="#eaf8ef" stroke="#15803d" stroke-width="1.2"/>
+            <text x="572" y="132" font-size="10.5" font-weight="700" fill="#15803d">Bottom Boundary (x = L)</text>
+            <text x="572" y="148" font-size="10" font-family="ui-monospace, monospace" fill="#122232">Full: Unilateral Valve + k_tbg</text>
+            <text x="572" y="164" font-size="10" font-family="ui-monospace, monospace" fill="#122232">Gas: GoSub5395 Newton Solver</text>
+          </svg>
+          <div class="diagram-cap">Figure 5.1 &mdash; Spatial grid, cell compliance, shoulder forces, and boundary conditions of the 1D damped wave equation.</div>
+        </div>
+
+        <h3>5.1 Acoustic Wave Speed, Buoyancy &amp; CFL Stability</h3>
+        <div class="eq-box">
+          <div class="eq-title"><span>Rod Physics &amp; Time-Step Stability</span><span class="eq-ref">waveSolver.js:22&ndash;151, 441&ndash;446</span></div>
+          <div class="eq">
+            v<sub>i</sub> = 1000 &middot; &radic;<span class="frac"><span>24.74 &middot; E<sub>Mpsi</sub> &middot; d<sub>i</sub><sup>2</sup></span><span>w<sub>i</sub></span></span> &nbsp; (ft/s), &nbsp;&nbsp;
+            WAVE_G = <span class="frac"><span>24.74</span><span>0.7853982</span></span> &approx; 31.50 ft/s<sup>2</sup><br/>
+            k<sub>cell</sub> = <span class="frac"><span>1</span><span>&Sigma;(&Delta;s / EA<sub>s</sub>)</span></span>, &nbsp;&nbsp;
+            &Delta;t<sub>CFL</sub> = <span class="frac"><span>0.85 &middot; &Delta;x</span><span>max(v<sub>i</sub>) &middot; max(dtRatio)</span></span><br/>
+            W<sub>buoy</sub> = &Sigma;(w<sub>i</sub> L<sub>i</sub>) &minus; &Sigma;(A<sub>i</sub>&minus;A<sub>i+1</sub>)(P<sub>tbg</sub> + grad&middot;TVD<sub>i</sub>) &minus; A<sub>bot</sub>(P<sub>tbg</sub> + grad&middot;TVD<sub>L</sub>) + W<sub>adj</sub>
+          </div>
+          <div class="eq-note">For VectorRod / Megalex carbon-fiber grades, the catalog <code>waveSpeedOverride</code> (10,250 or 32,488 ft/s) is used directly. Substeps per cycle are floored at 240.</div>
+        </div>
+
+        <h3>5.2 Interior Node Update (Non-Uniform Time Step) &amp; Viscous Damping</h3>
+        <div class="eq-box">
+          <div class="eq-title"><span>Force-Conserving Finite-Volume Equation</span><span class="eq-ref">waveSolver.js:449&ndash;455, 646&ndash;672</span></div>
+          <div class="eq">
+            c = <span class="frac"><span>&pi;</span><span>2</span></span> &middot; <span class="frac"><span>v<sub>avg</sub> &middot; D</span><span>L</span></span> &nbsp;&nbsp;<span class="mono">(D = D<sub>up</sub> on upstroke, D<sub>dn</sub> on downstroke)</span><br/>
+            FFCTR = <span class="frac"><span>WAVE_G &middot; &Delta;t<sub>n</sub> &middot; &Delta;t<sub>avg</sub></span><span>w<sub>node</sub></span></span>, &nbsp;&nbsp; r = <span class="frac"><span>&Delta;t<sub>n</sub></span><span>&Delta;t<sub>n&minus;1</sub></span></span><br/>
+            u<sub>i</sub><sup>trial</sup> = <span class="frac"><span>(1 + r + c&Delta;t<sub>n</sub>)&middot;u<sub>i</sub><sup>n</sup> &minus; r&middot;u<sub>i</sub><sup>n&minus;1</sup> + (FFCTR/&Delta;x)&middot;[k<sub>i</sub>(u<sub>i+1</sub><sup>n</sup>&minus;u<sub>i</sub><sup>n</sup>) &minus; k<sub>i&minus;1</sub>(u<sub>i</sub><sup>n</sup>&minus;u<sub>i&minus;1</sub><sup>n</sup>)]</span><span>1 + c&Delta;t<sub>n</sub></span></span>
+          </div>
+          <div class="eq-note">
+            <strong>Deviated Coulomb Stick-Slip:</strong> Computes <code>F<sub>fric</sub> = |&mu;<sub>eff</sub> (c<sub>1</sub> + c<sub>2</sub> T<sub>tot</sub>)| &middot; FFCTR / (1 + c&Delta;t<sub>n</sub>)</code>.
+            If <code>|u<sub>i</sub><sup>trial</sup> &minus; u<sub>i</sub><sup>n</sup>| &le; F<sub>fric</sub></code>, the node <em>sticks</em> (<code>u<sub>i</sub><sup>n+1</sup> = u<sub>i</sub><sup>n</sup></code>); otherwise it slips with friction subtracted opposite velocity.
+          </div>
+        </div>
+
+        <h3>5.3 GSRoD Auto-Damping Calculator</h3>
+        <div class="eq-box">
+          <div class="eq-title"><span>cJPred.CalcDamping</span><span class="eq-ref">waveSolver.js:157&ndash;197</span></div>
+          <div class="eq">
+            V<sub>2</sub> = <span class="frac"><span>SPM &middot; S<sub>in</sub></span><span>360</span></span><br/>
+            V<sub>4</sub> = min(0.3447 + 0.12187 V<sub>2</sub>, 0.85) &nbsp;<span class="mono">(FG, SPM&ge;10, L&ge;6000; 0.5 if V<sub>2</sub>&lt;1.274)</span><br/>
+            V<sub>4</sub> = max(0.05, 0.17789 &middot; V<sub>2</sub><sup>&minus;0.89166</sup>) &nbsp;<span class="mono">(Steel; 0.15 if V<sub>2</sub>&gt;2.5)</span><br/>
+            c<sub>damp</sub> = <span class="frac"><span>&pi; v<sub>avg</sub> V<sub>4</sub></span><span>2L</span></span> &nbsp; <span class="mono">(divided by 2.0/1.75/1.25/1.125 for L &lt; 1500/2500/3500/4500 ft; clamped 0.5&ndash;2.0 or 1.35 CF)</span>
+          </div>
+          <div class="eq-note">For hybrid fiberglass + heavy steel bottom (&gt;1,000 ft, &gt;1.62&Prime; diam), dimensionless damping splits: <code>D<sub>up</sub> &times;= 0.5</code>, <code>D<sub>dn</sub> &times;= 1.5</code>.</div>
+        </div>
+
+        <h3>5.4 Bottom Pump Boundary Conditions</h3>
+        <ul>
+          <li><strong>Fluid Load:</strong> <code>W<sub>f</sub> = A<sub>p</sub>(P<sub>tbg</sub> + grad&middot;TVD<sub>pump</sub> &minus; PIP)</code>; <code>W<sub>total</sub> = W<sub>f</sub> + W<sub>loadAdj</sub></code>. On loaded upstroke adds quadratic drag <code>|G<sub>2</sub>|&middot;v<sub>up</sub><sup>2</sup></code> (<code>pumpLoadCoeff</code>).</li>
+          <li><strong>2nd-Order One-Sided Gradient:</strong> Uses <code>k<sub>eff</sub> = 1.5 k<sub>bot</sub></code> and <code>u<sub>ref</sub> = (4u<sub>N&minus;1</sub> &minus; u<sub>N&minus;2</sub>)/3</code> <em>only</em> when the bottom two cells have matching <code>EA</code>; falls back to 1st-order across a sinker-bar jump to prevent checkerboard lock-up.</li>
+          <li><strong>Unanchored Tubing Stretch:</strong>
+            <code>&Delta;L<sub>tbg</sub> = 12 &middot; W &middot; L &middot; |1 &minus; L<sub>anchor</sub>/L| / (EA)<sub>tbg</sub></code> (inches), clamped so an anchor between 96%&ndash;100% of pump depth keeps a minimum 4% free fraction (<code>TSADJ = 0.04</code>). Tubing stiffness is <code>k<sub>tbg</sub> = W / (&Delta;L<sub>tbg</sub>/12)</code> (or <code>10<sup>9</sup> lbf/ft</code> when anchored).</li>
+          <li><strong>Full Pump:</strong> Exact unilateral valve law &mdash; sticks with coupled rod-tubing series stiffness <code>k<sub>series</sub> = k<sub>tbg</sub>k<sub>eff</sub>/(k<sub>tbg</sub>+k<sub>eff</sub>)</code> while <code>&minus;F<sub>pump</sub> &le; F &le; W<sub>dyn</sub></code>.</li>
+          <li><strong>Incomplete Fillage / Fluid Pound:</strong> Uses a half-stroke travel gate (55% span) to preserve inertial overtravel, a gentle cosine gas-expansion drop through the void above fluid, and a smooth cosine ramp during fluid pound impact.</li>
+          <li><strong>Gas Interference (<code>GoSub5395</code>):</strong> 12-iteration Newton-Raphson solver for polytropic gas + liquid compression inside the pump barrel.</li>
+          <li><strong>Optional Flowline Fluid Hammer (<code>L<sub>fl</sub> &gt; 10 ft</code>)</strong> &amp; <strong>1D Compressible Fluid Inertia</strong> (eligible when <code>L &lt; 4,250 ft</code>, <code>d<sub>p</sub> &ge; 2.0&Prime;</code>, full pump): couple pressure waves inside the tubing/flowline directly into dynamic pump load <code>W<sub>dynTarget</sub></code>.</li>
+        </ul>
+
+        <h3>5.5 Surface Load, Work Integration &amp; Pump Displacement</h3>
+        <div class="eq-box">
+          <div class="eq-title"><span>Polished Rod Load, Horsepower &amp; Displacement</span><span class="eq-ref">waveSolver.js:881&ndash;991</span></div>
+          <div class="eq">
+            W<sub>1</sub>(t) = W<sub>buoy</sub> &plusmn; F<sub>sb</sub> + <span class="frac"><span>EA<sub>0</sub></span><span>&Delta;x</span></span>(u<sub>1</sub> &minus; u<sub>0</sub>) &middot; f<sub>A</sub> &nbsp;&nbsp;<span class="mono">(f<sub>A</sub> = 1.0 up, 0.87 dn, 0.70 w/ hammer)</span><br/>
+            PRHP = <span class="frac"><span>|&oint; W<sub>1</sub> dX<sub>surf</sub>|</span><span>550 &middot; T<sub>cycle</sub></span></span>, &nbsp;&nbsp;
+            PumpHP = <span class="frac"><span>|&oint; W<sub>pump</sub> dX<sub>pump</sub>|</span><span>550 &middot; T<sub>cycle</sub></span></span><br/>
+            PD<sub>gross</sub> = 0.1166 &middot; S<sub>p,gross</sub> &middot; SPM &middot; d<sub>p</sub><sup>2</sup>, &nbsp;&nbsp;
+            PD<sub>net</sub> = 0.1166 &middot; [(S<sub>p,gross</sub> &minus; &Delta;L<sub>tbg</sub>) &middot; fillFrac] &middot; SPM &middot; d<sub>p</sub><sup>2</sup>
+          </div>
+          <div class="eq-note">Standing-valve check load: <code>SV = W<sub>buoy</sub> &minus; F<sub>sb</sub> + W<sub>buoyAdj</sub> &minus; F<sub>pump</sub></code>. Traveling-valve check load: <code>TV = W<sub>buoy</sub> + W<sub>f</sub> + F<sub>sb</sub> + W<sub>loadAdj</sub> + F<sub>pump</sub></code>.</div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 6 -->
+      <section class="chapter" id="ch6" data-keywords="gearbox reducer torque counterbalance cbal permissible load clf golden section air balanced cbe90">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 06</div>
+            <h2>Gearbox Reducer Torque &amp; Counterbalance</h2>
+          </div>
+          <span class="chapter-src">kinematics.js &middot; db/cbal-model.js</span>
+        </div>
+
+        <h3>6.1 Instantaneous Net Reducer Torque</h3>
+        <div class="eq-box">
+          <div class="eq-title"><span>Total Shaft Torque Components (in-lbf)</span><span class="eq-ref">kinematics.js:404&ndash;419, 589&ndash;595</span></div>
+          <div class="eq">
+            T<sub>rod</sub>(&theta;) = (W<sub>1</sub> &minus; SU &minus; W<sub>beam</sub> &middot; WBF) &middot; TF(&theta;)<br/>
+            T<sub>art</sub>(&theta;) = <span class="frac"><span>TF(&theta;) &middot; I<sub>art</sub> &middot; &alpha;<sub>beam</sub></span><span>(A/12)<sup>2</sup></span></span> &nbsp;&nbsp;<span class="mono">(I<sub>art</sub> in slug-ft<sup>2</sup>, beam units only)</span><br/>
+            T<sub>rot</sub>(&theta;) = 12 &middot; I<sub>slow</sub> &middot; <span class="frac"><span>d&omega;<sub>crank</sub></span><span>dt</span></span> &nbsp;&nbsp;<span class="mono">(when motor slip is coupled)</span><br/>
+            T<sub>net</sub>(&theta;) = T<sub>rod</sub> + T<sub>art</sub> + T<sub>rot</sub> &minus; T<sub>cbal</sub>(&theta;)
+          </div>
+          <div class="eq-note">For beam/strap units, <code>T<sub>cbal</sub>(&theta;) = M<sub>cbal</sub> &middot; sin(&theta;<sub>crank</sub> + &phi;<sub>phase</sub>)</code>. For Air-Balanced units, adiabatic compression uses <code>&gamma; = 1.33</code> and <code>P<sub>atm</sub> = 14.696 psia</code>. For Rotaflex, counterweight box inertia is <code>TF&middot;W<sub>box</sub>&middot;(1 &minus; a/32.174)</code>.</div>
+        </div>
+
+        <h3>6.2 Counterbalance Optimizers (Golden-Section Search)</h3>
+        <ul>
+          <li><strong>Auto Peak-Torque Balance (<code>cbalOption = 0</code>):</strong> Uses 24 iterations of Golden-Section search (<code>&lambda; = 0.38196601125</code>) to minimize <code>max|T<sub>net</sub>(&theta;)|</code> across the full crank cycle.</li>
+          <li><strong>Minimum-Energy Balance (<code>cbalOption = 2</code>):</strong> Minimizes cycle RMS normalized NEMA-D motor current with regenerating efficiency inversion (<code>&eta;<sub>pu</sub> = 0.96</code>, <code>&eta;<sub>drive</sub> = 0.90</code>; divides by <code>&eta;</code> when motoring, multiplies by <code>&eta;</code> when regenerating):
+            <br/><code>I<sub>norm</sub> = 0.539772 &middot; T<sub>m</sub><sup>2</sup> + 0.023247 &middot; T<sub>m</sub> + 0.398420</code>.</li>
+          <li><strong>Actual / Existing Balance (<code>cbalOption = 1</code>):</strong> Uses user-supplied <code>actualCBal</code> (in-lbf) or air cylinder pressures, while also computing the ideal <em>IN BALANCE</em> benchmark for side-by-side comparison in the 8-page report.</li>
+        </ul>
+
+        <h3>6.3 Permissible Load Diagram, CLF &amp; 4-Slot CBal Model</h3>
+        <div class="eq-box">
+          <div class="eq-title"><span>Permissible Load &amp; Cyclic Load Factor</span><span class="eq-ref">kinematics.js:607&ndash;635, 646&ndash;647</span></div>
+          <div class="eq">
+            W<sub>perm</sub>(&theta;) = min<span style="font-size:1.1em">(</span> W<sub>struct</sub>, &nbsp;
+            <span class="frac"><span>T<sub>GB,rated</sub> &minus; T<sub>cbe</sub> &minus; T<sub>art</sub> &minus; T<sub>rot</sub></span><span>TF(&theta;)</span></span> + SU + W<sub>beam</sub>&middot;WBF <span style="font-size:1.1em">)</span> &nbsp;&nbsp;<span class="mono">(|TF| &gt; 3 in)</span><br/>
+            CLF = <span class="frac"><span>&radic;(&Sigma;T<sub>net</sub><sup>2</sup> / N)</span><span>(&Sigma;T<sub>net</sub>) / N</span></span>, &nbsp;&nbsp;
+            P<sub>motor,est</sub> = <span class="frac"><span>CLF &middot; PRHP<sub>tq</sub></span><span>0.9 &times; 0.9</span></span><br/>
+            CBE<sub>90</sub> = <span class="frac"><span>M<sub>cbal</sub></span><span>|TF<sub>90&deg;</sub>|</span></span> + SU &nbsp; (lbf)
+          </div>
+          <div class="eq-note"><strong>4-Slot Counterweight Moment (<code>db/cbal-model.js</code>):</strong> <code>M<sub>total</sub> = M<sub>crank</sub> + &Sigma;<sub>k=1..4</sub> [W<sub>m,k</sub>&middot;max(0, DCG<sub>m</sub> &minus; move<sub>k</sub>) + W<sub>a,k</sub>&middot;max(0, DCG<sub>a</sub> &minus; move<sub>k</sub>)]</code>. Note: <code>move = 0</code> is the <strong>outermost</strong> position (maximum moment). Negative or <code>&gt; maxMove</code> solutions are computed and flagged rather than silently clamped.</div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 7 -->
+      <section class="chapter" id="ch7" data-keywords="rod loading fatigue goodman stressmethod api c k d norris 97 exceed fiberglass carbon sinker bar taper design">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 07</div>
+            <h2>Rod Fatigue Loading, Sinker Bars &amp; Taper Design</h2>
+          </div>
+          <span class="chapter-src">rodAndApi.js &middot; catalog.js</span>
+        </div>
+
+        <p>
+          GRoD computes both <strong>True Axial stress</strong> (<code>F<sub>true</sub>/A</code> &mdash; used for rod fatigue loading, excluding stuffing-box drag at surface)
+          and <strong>Lubinski Effective stress</strong> (<code>F<sub>eff</sub> = F<sub>true</sub> + P<sub>hydro</sub>&middot;A</code> &mdash; continuous across taper shoulders, used for buckling).
+          Steel grades use nominal rod body area <code>A = (&pi;/4)d<sup>2</sup></code>; special grades apply overrides (<strong>Sigma Lift</strong>: <code>0.618 in<sup>2</sup></code>, <strong>Hollorod</strong>: <code>d<sub>eff</sub> = 1.322&Prime;</code>).
+        </p>
+
+        <div class="eq-box">
+          <div class="eq-title"><span>Goodman Fatigue Loading (%) &amp; Optional Large-Rod Derating</span><span class="eq-ref">rodAndApi.js:184&ndash;191</span></div>
+          <div class="eq">
+            % Loading = <span class="frac"><span>100 &middot; (&sigma;<sub>max</sub> &minus; &sigma;<sub>min</sub>)</span><span>max(500, &sigma;<sub>allow</sub> &minus; &sigma;<sub>min</sub>)</span></span> &nbsp;&nbsp;<span class="mono">(or 100&middot;&sigma;<sub>max</sub>/&sigma;<sub>allow</sub> for direct methods)</span><br/>
+            Optional Derating (steel, d &gt; 1.0&Prime;): &nbsp; % Loading &times;= 1 + 0.04 &middot; <span class="frac"><span>d &minus; 1.0</span><span>0.125</span></span>
+          </div>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 640 215" width="620" height="208" role="img" aria-label="Modified Goodman fatigue diagram">
+            <!-- Axes -->
+            <line x1="70" y1="178" x2="600" y2="178" stroke="#3a5068" stroke-width="1.5"/>
+            <line x1="70" y1="178" x2="70" y2="18" stroke="#3a5068" stroke-width="1.5"/>
+            <text x="335" y="205" font-size="11.5" font-weight="700" fill="#3a5068" text-anchor="middle">Minimum Stress, &sigma;_min (ksi)</text>
+            <text x="20" y="98" font-size="11.5" font-weight="700" fill="#3a5068" text-anchor="middle" transform="rotate(-90 20 98)">Stress (ksi)</text>
+
+            <!-- Ticks -->
+            <g font-size="9.5" fill="#5d7289" font-family="ui-monospace, monospace">
+              <text x="64" y="182" text-anchor="end">0</text>
+              <text x="64" y="138" text-anchor="end">20</text>
+              <text x="64" y="94" text-anchor="end">40</text>
+              <text x="64" y="50" text-anchor="end">60</text>
+              <text x="190" y="191" text-anchor="middle">15</text>
+              <text x="310" y="191" text-anchor="middle">30</text>
+              <text x="430" y="191" text-anchor="middle">45</text>
+              <text x="550" y="191" text-anchor="middle">60</text>
+            </g>
+
+            <!-- Safe zone fill (API D, SF=0.9) -->
+            <polygon points="70,178 70,121 550,55 550,70" fill="#eaf8ef" opacity="0.85"/>
+            <!-- 45 deg min stress line -->
+            <line x1="70" y1="178" x2="550" y2="70" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <text x="458" y="114" font-size="10" fill="#64748b">&sigma;_max = &sigma;_min</text>
+
+            <!-- API D SF=1.0 & SF=0.9 -->
+            <line x1="70" y1="115" x2="550" y2="41" stroke="#0e7490" stroke-width="2.2"/>
+            <text x="305" y="70" font-size="10.5" font-weight="700" fill="#0e7490">API D (SF = 1.0): (T/4 + 0.5625&middot;&sigma;_min)</text>
+            <line x1="70" y1="121" x2="550" y2="55" stroke="#15803d" stroke-width="2"/>
+            <text x="305" y="96" font-size="10.5" font-weight="700" fill="#15803d">API D (SF = 0.9) Allowable</text>
+
+            <!-- Norris 97 -->
+            <line x1="70" y1="68" x2="550" y2="27" stroke="#b45309" stroke-width="2" stroke-dasharray="6 3"/>
+            <text x="155" y="47" font-size="10.5" font-weight="700" fill="#b45309">Norris 97 (T/2.8 + 0.375&middot;&sigma;_min)</text>
+
+            <!-- Example operating point -->
+            <line x1="250" y1="138" x2="250" y2="96" stroke="#be3a32" stroke-width="2"/>
+            <circle cx="250" cy="96" r="4" fill="#be3a32"/>
+            <circle cx="250" cy="138" r="4" fill="#be3a32"/>
+            <text x="258" y="122" font-size="10" font-weight="700" fill="#be3a32">Operating Range (&sigma;_max&minus;&sigma;_min)</text>
+          </svg>
+          <div class="diagram-cap">Figure 7.1 &mdash; Modified Goodman fatigue diagram showing allowable stress lines and the cyclic stress range ratio.</div>
+        </div>
+
+        <h3>7.1 All 26 Theta GSRoD <code>StressMethod</code> Allowable Stress Equations</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Method / Brand</th><th>Allowable Stress &sigma;<sub>allow</sub> (psi) &nbsp; [T = MTS, SF = Service Factor]</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">0</td><td>API Standard (K, C, D)</td><td class="mono">(0.25&middot;T + 0.5625&middot;&sigma;<sub>min</sub>) &middot; SF</td></tr>
+              <tr><td class="mono">1</td><td>High Strength (Norris 96/97, Tenaris Plus/UHS)</td><td class="mono">(T/2.8 + 0.375&middot;&sigma;<sub>min</sub>) &middot; SF</td></tr>
+              <tr><td class="mono">2</td><td>Corod Endura / SE</td><td class="mono">(T/3.0 + 0.5625&middot;&sigma;<sub>min</sub>) &middot; SF</td></tr>
+              <tr><td class="mono">3</td><td>Weatherford Electra</td><td class="mono">(55000 + 0.2143&middot;&sigma;<sub>min</sub>) &middot; SF</td></tr>
+              <tr><td class="mono">4</td><td>MGS Direct</td><td class="mono">0.25&middot;T&middot;SF + 0.5625&middot;&sigma;<sub>min</sub> &nbsp;(direct range/margin)</td></tr>
+              <tr><td class="mono">5</td><td>Fiberflex (FG, 7th-deg poly, x=&sigma;<sub>min</sub>/5000)</td><td class="mono">max(5000, 13756.4 + 9816.09x + 8892.61x&sup2; &minus; 11380.1x&sup3; + 4828.34x&#8308; &minus; 993.188x&#8309; + 100.304x&#8310; &minus; 3.98389x&#8311;)</td></tr>
+              <tr><td class="mono">6</td><td>Norris FG (cubic poly, x=&sigma;<sub>min</sub>/5428.6)</td><td class="mono">19268 + 6152x &minus; 964.2x&sup2; + 67.5x&sup3;</td></tr>
+              <tr><td class="mono">7</td><td>Durarod (FG, capped 30,000 psi)</td><td class="mono">d&lt;0.8125: 0.7&sigma;<sub>min</sub>+17778 | d&le;1.125: 0.7&sigma;<sub>min</sub>+20000 | else: 0.625&sigma;<sub>min</sub>+19400</td></tr>
+              <tr><td class="mono">8</td><td>RibbonRod (direct)</td><td class="mono">58,000 psi &nbsp;(% = 100&middot;&sigma;<sub>max</sub> / 58000)</td></tr>
+              <tr><td class="mono">9</td><td>Fiberod (FG, 2-seg linear)</td><td class="mono">&sigma;<sub>min</sub>&le;5000: &sigma;<sub>min</sub>+22500 | else: 0.25&sigma;<sub>min</sub>+26250</td></tr>
+              <tr><td class="mono">10</td><td>Tenaris / Metalmec&aacute;nica (direct)</td><td class="mono">50,000&middot;SF &nbsp;(% = 100&middot;&sigma;<sub>max</sub> / (50000&middot;SF))</td></tr>
+              <tr><td class="mono">11</td><td>Fiberod CCR</td><td class="mono">12500 + 0.5&middot;&sigma;<sub>min</sub></td></tr>
+              <tr><td class="mono">12</td><td>Tenaris PC</td><td class="mono">(T/2.3 + 0.375&middot;&sigma;<sub>min</sub>) &middot; SF</td></tr>
+              <tr><td class="mono">13</td><td>FlexRod (FG, 4-seg linear)</td><td class="mono">&le;5k: 2.2&sigma;+14k | &le;7k: 1.25&sigma;+18.75k | &le;12k: 0.5&sigma;+24k | &gt;12k: 0.21739&sigma;+27391.3</td></tr>
+              <tr><td class="mono">14</td><td>FinalRod / Superod</td><td class="mono">0.3125&middot;&sigma;<sub>min</sub> + 27500</td></tr>
+              <tr><td class="mono">15</td><td>Fiberco (FG, 3-seg linear)</td><td class="mono">&le;5k: 2.1875&sigma;+14062.5 | &lt;10k: 0.9332&sigma;+20334 | &ge;10k: 0.21336&sigma;+27532.4</td></tr>
+              <tr><td class="mono">16</td><td>Tenaris BRKD</td><td class="mono">(T/2.116 + 0.375&middot;&sigma;<sub>min</sub>) &middot; SF</td></tr>
+              <tr><td class="mono">17</td><td>VectorRod (CF, direct)</td><td class="mono">144,962 psi &nbsp;(% = 100&middot;&sigma;<sub>max</sub> / 144962)</td></tr>
+              <tr><td class="mono">18</td><td>Exceed (ED/EH)</td><td class="mono">(T/2.61 + 0.218&middot;&sigma;<sub>min</sub>) &middot; SF</td></tr>
+              <tr><td class="mono">19</td><td>Megalex (CF)</td><td class="mono">0.148&middot;&sigma;<sub>min</sub> + 119898</td></tr>
+              <tr><td class="mono">20</td><td>JC FSR 200 (FG)</td><td class="mono">0.35&middot;&sigma;<sub>min</sub> + 32500</td></tr>
+              <tr><td class="mono">21</td><td>AlphaRod CS</td><td class="mono">(T/2.576 + 0.375&middot;&sigma;<sub>min</sub>) &middot; SF</td></tr>
+              <tr><td class="mono">22</td><td>AlphaRod CS Blue</td><td class="mono">(T/2.208 + 0.375&middot;&sigma;<sub>min</sub>) &middot; SF</td></tr>
+              <tr><td class="mono">23</td><td>AlphaRod HS</td><td class="mono">(T/2.7095 + 0.375&middot;&sigma;<sub>min</sub>) &middot; SF</td></tr>
+              <tr><td class="mono">24</td><td>Tenaris Hollorod</td><td class="mono">(T/4.89 + 0.375&middot;&sigma;<sub>min</sub>) &middot; SF &nbsp;(d<sub>eff</sub>=1.322&Prime;)</td></tr>
+              <tr><td class="mono">25</td><td>Sigma Lift (FG)</td><td class="mono">(0.26&middot;T + 0.35&middot;&sigma;<sub>min</sub>) &middot; SF &nbsp;(A<sub>eff</sub>=0.618 in<sup>2</sup>)</td></tr>
+              <tr><td class="mono">100</td><td>Custom Straight Line</td><td class="mono">(a<sub>custom</sub>&middot;T + b<sub>custom</sub>&middot;&sigma;<sub>min</sub>) &middot; SF</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>7.2 Empirical Equal-Stress Taper Design &amp; Sinker Bar Sizing</h3>
+        <p>
+          GRoD provides <strong>6 rod-string design options</strong>: (1) Specify manually, (2) API Steel Code (e.g. 86, 76, 64),
+          (3) Hybrid Fiberflex, (4) Hybrid MMFG Exrod, (5) Hybrid Petro-Rod/Durarod, and (6) Auto Balanced Steel.
+          Auto sizing iteratively equalizes Goodman % loading across all tapers (up to 15 iterations, rounding to 25 ft steel joints or 37.5 ft fiberglass joints) using acceleration factor <code>&alpha; = S<sub>in</sub>&middot;SPM<sup>2</sup> / 70500</code>.
+        </p>
+        <div class="eq-box">
+          <div class="eq-title"><span>Sinker Bar Weight &amp; Iterative Stress Target</span><span class="eq-ref">rodAndApi.js:926&ndash;1019</span></div>
+          <div class="eq">
+            Required SB Weight: &nbsp; W<sub>sb</sub> = <span class="frac"><span>0.433 &middot; SG<sub>eff</sub> &middot; L &middot; f<sub>plunger</sub></span><span>0.978</span></span> &nbsp; (lbf)<br/>
+            Iterative Target: &nbsp; <code>L<sub>sb</sub> = ( &sigma;<sub>target</sub>&middot;A<sub>above</sub> + 0.5&middot;F<sub>pump</sub> &minus; 0.5&middot;2&nu;&middot;P<sub>hydro</sub>&middot;A<sub>above</sub> ) / [ w<sub>sb</sub>(BF &minus; &alpha;) ]</code>
+          </div>
+          <div class="eq-note">Target bottom min stress: <strong>300&ndash;650 psi</strong> (midpoint 475 psi, max 850 ft) above steel; <strong>&gt; 1,000 psi</strong> (target 1,150 psi, max 1,225 ft) above fiberglass.</div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 8 -->
+      <section class="chapter" id="ch8" data-keywords="api rp 11l dimensionless fc newton raphson f2 f3 f4 f5 f6 f7 unit search optimizer">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 08</div>
+            <h2>API RP 11L Design Engine &amp; Unit Optimizer</h2>
+          </div>
+          <span class="chapter-src">rodAndApi.js &middot; apiTables.js</span>
+        </div>
+
+        <p>
+          Alongside the 1D wave equation, GRoD runs a full <strong>API RP 11L</strong> calculation for side-by-side benchmarking,
+          the <strong>2&ndash;14 SPM sensitivity sweep</strong>, and the <strong>automated unit / stroke / rod-string optimizer</strong>.
+          For fiberglass and carbon-fiber strings, GRoD replaces the steel <code>F2</code> table with Theta GSRoD&rsquo;s 2D quartic/quintic
+          <code>Sp/S</code> regression polynomials.
+        </p>
+
+        <div class="eq-box">
+          <div class="eq-title"><span>API RP 11L Core Dimensionless Groups &amp; Outputs</span><span class="eq-ref">rodAndApi.js:643&ndash;765</span></div>
+          <div class="eq">
+            E<sub>r</sub> = <span class="frac"><span>&Sigma;(L<sub>i</sub> &middot; 12 / (E<sub>i</sub>A<sub>i</sub>))</span><span>L</span></span>, &nbsp;
+            W<sub>r</sub> = <span class="frac"><span>&Sigma;(L<sub>i</sub> w<sub>i</sub>)</span><span>L</span></span>, &nbsp;
+            v<sub>s</sub> = &radic;<span class="frac"><span>386.4</span><span>E<sub>r</sub> W<sub>r</sub></span></span> &nbsp; (ft/s)<br/>
+            N/N<sub>o</sub> = <span class="frac"><span>SPM &middot; L</span><span>15 v<sub>s</sub></span></span>, &nbsp;
+            N/N<sub>o</sub>&prime; = <span class="frac"><span>N/N<sub>o</sub></span><span>F<sub>c</sub></span></span>, &nbsp;
+            Sk = <span class="frac"><span>S<sub>in</sub></span><span>E<sub>r</sub> L</span></span>, &nbsp;
+            F<sub>o</sub> = P<sub>tbg</sub> A<sub>p</sub> + 0.34 &middot; SG &middot; d<sub>p</sub><sup>2</sup> &middot; H<sub>eff</sub><br/>
+            S<sub>p</sub> = (S<sub>p</sub>/S) &middot; S<sub>in</sub> &minus; F<sub>o</sub> E<sub>t</sub> L, &nbsp;&nbsp; PD = 0.1166 &middot; S<sub>p</sub> &middot; SPM &middot; d<sub>p</sub><sup>2</sup><br/>
+            PPRL = W<sub>rf</sub> + F<sub>o</sub> + c<sub>u</sub>(F<sub>1</sub>&minus;F<sub>o</sub>), &nbsp;&nbsp; MPRL = W<sub>rf</sub> &minus; F<sub>2</sub> <span class="mono">(Conv; c<sub>u</sub>=1.0 Conv, 0.75 Mark II, 0.9 Air Bal)</span><br/>
+            PT = (2T/S&sup2;k) &middot; Sk &middot; 0.5 S<sub>in</sub> &middot; T<sub>a</sub>, &nbsp;&nbsp; PRHP = 2.53&times;10<sup>&minus;6</sup> &middot; F<sub>3</sub> &middot; S<sub>in</sub> &middot; SPM
+          </div>
+          <div class="eq-note">
+            <strong>Frequency Factor <code>F<sub>c</sub></code>:</strong> Solved via 25-iteration Newton-Raphson on the exact multi-taper tangent characteristic equation (up to 5 tapers).
+            <strong>Gearbox Efficiency:</strong> Uses API&rsquo;s 5th-order polynomial in <code>%Load</code> clamped to 45%&ndash;96%, then <code>BHP = PRHP / &eta;<sub>gb</sub></code> and <code>NEMA-D HP = BHP / 0.65</code>.
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 9 -->
+      <section class="chapter" id="ch9" data-keywords="motor slip nema d gas engine electrical power kw kvar amps pf power factor capacitor cost matrix">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 09</div>
+            <h2>Prime Mover, Motor Slip &amp; 3-Phase Electrical Analysis</h2>
+          </div>
+          <span class="chapter-src">waveSolver.js:1166&ndash;1406 &middot; catalog.js:814&ndash;935</span>
+        </div>
+
+        <p>
+          GRoD models NEMA-D (high-slip), NEMA-B (normal-slip), and Gas Engine torque-speed curves at 50 Hz (380 V, 1,000 RPM synch)
+          or 60 Hz (460 V, 1,200 RPM synch). Total reflected inertia at the slow-speed shaft includes cranks, bull gear, sheaves, and rotor:
+        </p>
+
+        <div class="eq-box">
+          <div class="eq-title"><span>Overall Speed Ratio, Reflected Inertia &amp; Regenerative Torque</span><span class="eq-ref">waveSolver.js:1199&ndash;1279</span></div>
+          <div class="eq">
+            OSR = GR &middot; <span class="frac"><span>D<sub>unitSheave</sub></span><span>D<sub>motorSheave</sub></span></span>, &nbsp;&nbsp;
+            I<sub>total</sub> = <span class="frac"><span>J<sub>crank</sub> + J<sub>slow</sub> + GR<sup>2</sup> J<sub>uSh</sub> + OSR<sup>2</sup>(J<sub>mSh</sub> + J<sub>rotor</sub>)</span><span>32.174</span></span><br/>
+            T<sub>req,motor</sub> = <span class="frac"><span>T<sub>net</sub></span><span>OSR &middot; &eta;<sub>step</sub></span></span> &nbsp;&nbsp;<span class="mono">(&eta;<sub>step</sub> = 0.90 if T<sub>net</sub>&ge;0; 1/0.90 if regenerating)</span><br/>
+            SPM<sub>inst</sub> = <span class="frac"><span>RPM<sub>motor</sub> &middot; (1 &minus; beltSlip)</span><span>OSR &middot; drumRevsPerCycle</span></span><br/>
+            kW = &plusmn; <span class="frac"><span>&radic;3 &middot; V &middot; I &middot; PF</span><span>1000</span></span>, &nbsp;&nbsp;
+            kVAR = <span class="frac"><span>&radic;3 &middot; V &middot; I &middot; &radic;(1 &minus; PF<sup>2</sup>)</span><span>1000</span></span>
+          </div>
+          <div class="eq-note">
+            <strong>Coupled Motor-Slip Pass:</strong> When <code>considerMotorSlip</code> is enabled, bisection solves instantaneous motor RPM at every angle, then feeds
+            <code>dt<sub>i</sub> &prop; 1 / SPM<sub>inst</sub>(i)</code> back into a <strong>second 1D wave pass</strong> and adds the rotary inertia torque term <code>T<sub>rot</sub> = 12&middot;I<sub>slow</sub>&middot;d&omega;/dt</code>.
+          </div>
+        </div>
+
+        <h3>9.1 Power Factor Capacitors, Efficiency Chain &amp; Lifting Cost</h3>
+        <ul>
+          <li><strong>Electrical CLF:</strong> <code>CLF<sub>elec</sub> = I<sub>RMS</sub> / I<sub>avg</sub></code>; <strong>Motor Load %:</strong> <code>100 &middot; I<sub>RMS</sub> / I<sub>rated</sub></code> (uses nameplate rated amps if entered).</li>
+          <li><strong>Detent vs. Non-Detent Power:</strong> <em>Non-detent</em> integrates signed kW (crediting regenerative power back to the grid); <em>Detent</em> clamps negative kW to zero (ratcheted utility meter).</li>
+          <li><strong>Capacitor Sizing:</strong> Computes 4 stepped fixed capacitor banks from current <code>maxPF</code> up to target <code>PF = 0.95</code>: <code>kVAR<sub>req</sub> = kW &middot; [tan(acos PF<sub>1</sub>) &minus; tan(acos PF<sub>2</sub>)]</code>.</li>
+          <li><strong>Efficiency Chain:</strong> <code>&eta;<sub>motor</sub> = P<sub>PM,out</sub>/P<sub>in</sub></code>, <code>&eta;<sub>surf</sub> = PRHP/P<sub>in</sub></code>, <code>&eta;<sub>rod</sub> = PumpHP/PRHP</code>, <code>&eta;<sub>sys</sub> = PumpHP/P<sub>in</sub></code>.</li>
+          <li><strong>Cost Matrix:</strong> Tabulates monthly bill (<code>avgKw &times; 729.6 hr/mo &times; rate &times; runtime/24</code>) and lifting cost (<code>$/bbl/1000 ft</code>) at electricity rates from <code>$0.01</code> to <code>$0.10/kWh</code>.</li>
+        </ul>
+      </section>
+
+      <!-- CHAPTER 10 -->
+      <section class="chapter" id="ch10" data-keywords="pvt redlich kwong z factor vazquez beggs bubble point slippage gas venting ipr vogel composite fetkovich pip gradient">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 10</div>
+            <h2>Fluid PVT, Wellbore Pressures, Pump Capacity &amp; IPR</h2>
+          </div>
+          <span class="chapter-src">fluidAndIpr.js</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Redlich-Kwong Z-Factor</h4>
+            <p>Solves the cubic EOS iteratively (up to 30 damped steps, tol <code>10<sup>&minus;4</sup></code>) using pseudocritical correlations <code>T<sub>pc</sub> = 169.38 + 313.85&gamma;<sub>g</sub> &minus; 460</code> (&deg;F) and <code>P<sub>pc</sub> = 756.8 &minus; 131&gamma;<sub>g</sub> &minus; 3.6&gamma;<sub>g</sub><sup>2</sup></code> (psia).</p>
+          </div>
+          <div class="mini-card">
+            <h4>Vazquez-Beggs Oil PVT</h4>
+            <p>Computes corrected gas gravity <code>&gamma;<sub>gs</sub></code>, bubble point <code>P<sub>b</sub></code> (or <code>R<sub>sb</sub></code> if <code>P<sub>b</sub></code> known), formation volume factor <code>B<sub>ob</sub></code>, piecewise below-P<sub>b</sub> oil shrinkage <code>B<sub>o</sub>(PIP)</code>, dissolved gas <code>R<sub>s</sub>(PIP)</code>, free gas <code>GOR &minus; R<sub>s</sub></code>, and gas FVF <code>B<sub>g</sub></code>.</p>
+          </div>
+        </div>
+
+        <div class="eq-box">
+          <div class="eq-title"><span>Tubing Gradient, Acoustic PIP &amp; Pump Slippage</span><span class="eq-ref">fluidAndIpr.js:121&ndash;204</span></div>
+          <div class="eq">
+            grad<sub>tbg</sub> = <span class="frac"><span>[(1&minus;f<sub>w</sub>)&gamma;<sub>o</sub> + f<sub>w</sub>&gamma;<sub>w</sub>] &middot; 62.4</span><span>144</span></span> &nbsp; (psi/ft), &nbsp;&nbsp;
+            &gamma;<sub>o</sub> = <span class="frac"><span>141.5</span><span>API + 131.5</span></span><br/>
+            PIP = P<sub>csg</sub> &middot; [1 + 0.01 (FL/1000)<sup>1.5</sup>] + (L<sub>pump</sub> &minus; FL) &middot; grad<sub>oil</sub><br/>
+            q<sub>slip</sub> = <span class="frac"><span>870 &middot; C<sup>1.52</sup> &middot; d<sub>p</sub> &middot; &Delta;P</span><span>&mu; &middot; L<sub>plunger</sub></span></span> &nbsp; (BPD), &nbsp;&nbsp;
+            q<sub>freeGas</sub> = <span class="frac"><span>(1 &minus; &eta;<sub>vent</sub>) &middot; q<sub>o</sub> &middot; (GOR&minus;R<sub>s</sub>) &middot; B<sub>g</sub></span><span>5.61497</span></span>
+          </div>
+        </div>
+
+        <h3>10.1 Reservoir Inflow Performance Relationship (IPR)</h3>
+        <ul>
+          <li><strong>Vogel:</strong> <code>q/AOF = 1 &minus; 0.2(P<sub>wf</sub>/P<sub>r</sub>) &minus; 0.8(P<sub>wf</sub>/P<sub>r</sub>)<sup>2</sup></code>; <code>PI = 1.8&middot;AOF / P<sub>r</sub></code>.</li>
+          <li><strong>Composite (PI above P<sub>b</sub> + Vogel below P<sub>b</sub>):</strong> Linear <code>q = PI(P<sub>r</sub> &minus; P<sub>wf</sub>)</code> for <code>P<sub>wf</sub> &ge; P<sub>b</sub></code>, smoothly matched to Vogel curve below <code>P<sub>b</sub></code>.</li>
+          <li><strong>Fetkovich Multipoint (OLS):</strong> Fits <code>ln(1000q) = ln(1000C) + n&middot;ln(P<sub>r</sub><sup>2</sup> &minus; P<sub>wf</sub><sup>2</sup>)</code> by ordinary least squares (<code>n</code> clamped to 0.3&ndash;1.5). Bisection solves the operating <code>P<sub>wf</sub></code> &amp; <code>PIP</code> matching target pump capacity.</li>
+        </ul>
+      </section>
+
+      <!-- CHAPTER 11 -->
+      <section class="chapter" id="ch11" data-keywords="inverse gibbs fourier diagnostic xdiag pump card valve events v1 v2 h3 h4 tvc svo svc tvo bitmask tagging">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 11</div>
+            <h2>Inverse Gibbs Fourier Diagnostics &amp; XDIAG Expert Rules</h2>
+          </div>
+          <span class="chapter-src">waveSolver.js:1436&ndash;2107</span>
+        </div>
+
+        <p>
+          To diagnose a real field well from a surface dynamometer card, GRoD resamples the closed loop onto <strong>128 uniform samples</strong>,
+          applies stuffing-box friction correction (<code>&minus;F<sub>sb</sub></code> on upstroke, <code>+F<sub>sb</sub></code> on downstroke), transforms
+          position <code>u<sub>0</sub></code> and dynamic force <code>f<sub>0</sub> = W<sub>adj</sub> &minus; W<sub>buoy</sub></code> via complex DFT up to
+          <strong>H = 12 harmonics</strong>, and propagates each harmonic through every taper via hyperbolic transfer matrices.
+        </p>
+
+        <div class="eq-box">
+          <div class="eq-title"><span>Harmonic Taper Propagation (Complex Transfer Matrix)</span><span class="eq-ref">waveSolver.js:1596&ndash;1627</span></div>
+          <div class="eq">
+            &gamma;<sub>k</sub> = &radic;<span class="frac"><span>&minus;&omega;<sub>k</sub><sup>2</sup> + i&omega;<sub>k</sub>c<sub>eff</sub></span><span>v<sub>s</sub><sup>2</sup></span></span>, &nbsp;&nbsp; &omega;<sub>k</sub> = k&middot;&omega;, &nbsp;&nbsp; c<sub>eff</sub> = <span class="frac"><span>&pi; v<sub>avg</sub> D<sub>avg</sub></span><span>2L</span></span><br/>
+            U<sub>bot,k</sub> = U<sub>top,k</sub> cosh(&gamma;<sub>k</sub>L<sub>s</sub>) + <span class="frac"><span>F<sub>top,k</sub></span><span>EA&gamma;<sub>k</sub></span></span> sinh(&gamma;<sub>k</sub>L<sub>s</sub>)<br/>
+            F<sub>bot,k</sub> = EA&gamma;<sub>k</sub> U<sub>top,k</sub> sinh(&gamma;<sub>k</sub>L<sub>s</sub>) + F<sub>top,k</sub> cosh(&gamma;<sub>k</sub>L<sub>s</sub>)
+          </div>
+          <div class="eq-note"><code>cosh</code>/<code>sinh</code> real parts are clamped to <code>&plusmn;15</code> to prevent numerical blow-up. Damping is bounded to 0.03&ndash;0.55 (0.25&ndash;0.55 for fiberglass). Special area overrides apply for Hollorod (4161) and Sigma Lift (16399).</div>
+        </div>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 680 230" width="660" height="223" role="img" aria-label="Downhole pump card cursor box and valve events">
+            <!-- Axes -->
+            <line x1="70" y1="190" x2="620" y2="190" stroke="#3a5068" stroke-width="1.5"/>
+            <line x1="70" y1="190" x2="70" y2="20" stroke="#3a5068" stroke-width="1.5"/>
+            <text x="345" y="218" font-size="11.5" font-weight="700" fill="#3a5068" text-anchor="middle">Downhole Plunger Position (in)</text>
+            <text x="22" y="105" font-size="11.5" font-weight="700" fill="#3a5068" text-anchor="middle" transform="rotate(-90 22 105)">Pump Load (lbf)</text>
+
+            <!-- Cursor Box H3, H4, V1, V2 -->
+            <line x1="90" y1="52" x2="585" y2="52" stroke="#0e7490" stroke-width="1.4" stroke-dasharray="5 4"/>
+            <text x="592" y="56" font-size="11" font-weight="700" fill="#0e7490">H3 (Upper)</text>
+            <line x1="90" y1="162" x2="585" y2="162" stroke="#0e7490" stroke-width="1.4" stroke-dasharray="5 4"/>
+            <text x="592" y="166" font-size="11" font-weight="700" fill="#0e7490">H4 (Lower)</text>
+
+            <line x1="120" y1="30" x2="120" y2="190" stroke="#b45309" stroke-width="1.4" stroke-dasharray="4 4"/>
+            <text x="120" y="25" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">V1 (Pickup)</text>
+            <line x1="420" y1="30" x2="420" y2="190" stroke="#b45309" stroke-width="1.4" stroke-dasharray="4 4"/>
+            <text x="420" y="25" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">V2 (TV Open)</text>
+
+            <!-- Fluid pound pump card -->
+            <path d="M 105 162 L 138 56 C 142 52, 150 52, 165 52 L 545 52 C 556 52, 560 56, 560 66 L 560 155 C 560 162, 550 162, 535 162 L 105 162 Z"
+                  fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3 3"/>
+            <path d="M 105 162 L 136 54 L 555 52 L 558 64 L 442 64 L 408 162 Z"
+                  fill="#eaf8ef" fill-opacity="0.7" stroke="#15803d" stroke-width="2.5" stroke-linejoin="round"/>
+
+            <!-- Valve event markers -->
+            <g>
+              <circle cx="105" cy="162" r="5" fill="#be3a32"/><text x="100" y="180" font-size="10.5" font-weight="700" fill="#be3a32" text-anchor="middle">TVC</text>
+              <circle cx="136" cy="54" r="5" fill="#0e7490"/><text x="152" y="45" font-size="10.5" font-weight="700" fill="#0e7490">SVO</text>
+              <circle cx="555" cy="52" r="5" fill="#b45309"/><text x="550" y="43" font-size="10.5" font-weight="700" fill="#b45309" text-anchor="end">SVC</text>
+              <circle cx="430" cy="64" r="5" fill="#15803d"/><text x="445" y="84" font-size="10.5" font-weight="700" fill="#15803d">TVO</text>
+            </g>
+
+            <!-- Net stroke arrow -->
+            <line x1="120" y1="112" x2="420" y2="112" stroke="#122232" stroke-width="1.5"/>
+            <polygon points="120,112 128,108 128,116" fill="#122232"/>
+            <polygon points="420,112 412,108 412,116" fill="#122232"/>
+            <text x="270" y="106" font-size="10.5" font-weight="700" fill="#122232" text-anchor="middle">Net Effective Stroke = V2 &minus; V1</text>
+
+            <!-- Fo arrow -->
+            <line x1="520" y1="52" x2="520" y2="162" stroke="#0e7490" stroke-width="1.2"/>
+            <text x="515" y="112" font-size="10.5" font-weight="700" fill="#0e7490" text-anchor="end">F_o = H3 &minus; H4</text>
+          </svg>
+          <div class="diagram-cap">Figure 11.1 &mdash; Reconstructed pump card showing the cursor box (V1, V2, H3, H4) and four valve events (TVC, SVO, SVC, TVO). Dashed gray = ideal full pump.</div>
+        </div>
+
+        <h3>11.1 XDIAG 32-Bit Diagnosis Mask</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Hex Bit</th><th>Decimal</th><th>Condition</th><th>Primary Trigger Logic</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">0x00000001</td><td class="mono">1</td><td>Full Pump</td><td>Apparent fillage &ge; 92%</td></tr>
+              <tr><td class="mono">0x00000002</td><td class="mono">2</td><td>Fluid Pound</td><td>Sharp downstroke drop (&lt; 18% stroke width across 65%&rarr;25% F<sub>o</sub>)</td></tr>
+              <tr><td class="mono">0x00000004</td><td class="mono">4</td><td>Gas Interference</td><td>Gradual downstroke drop (&ge; 18% stroke width &amp; &ge; 12% slope)</td></tr>
+              <tr><td class="mono">0x00000800</td><td class="mono">2048</td><td>Rod-Tubing Friction</td><td>Card roughness index &gt; 0.045 (or &gt; 0.035 if deviated)</td></tr>
+              <tr><td class="mono">0x00002000</td><td class="mono">8192</td><td>Malfunctioning Anchor</td><td>Tubing flagged anchored yet stretch slope &gt; max(2.5&Prime;, 4% S<sub>p</sub>)</td></tr>
+              <tr><td class="mono">0x00004000</td><td class="mono">16384</td><td>Worn Barrel / Slippage</td><td>Measured production &lt; 70% of downhole displacement</td></tr>
+              <tr><td class="mono">0x10000000</td><td class="mono">268435456</td><td>Gas Lock (with bit 4)</td><td>Apparent fillage &lt; 10% with gas expansion curve</td></tr>
+              <tr><td class="mono">0x20000000</td><td class="mono">536870912</td><td>Hitting Up / Down</td><td>Sharp load spike in top 5% or sharp drop in bottom 5% of stroke</td></tr>
+              <tr><td class="mono">0x40000000</td><td class="mono">1073741824</td><td>Parted Rod / Zero Load</td><td>F<sub>o</sub> &lt; 350 lbf and total pump load span &lt; 600 lbf</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CHAPTER 12 -->
+      <section class="chapter" id="ch12" data-keywords="expert system score grade guru verification maxrecspm undertravel fluid velocity">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 12</div>
+            <h2>Expert System Design Score &amp; Guardrails</h2>
+          </div>
+          <span class="chapter-src">expertSystem.js</span>
+        </div>
+
+        <p>
+          GRoD calculates an equally weighted <strong>0&ndash;100% Expert Design Score</strong> across six engineering categories
+          (<code>totalScore = sum / 600</code>), then assigns a letter grade:
+          <strong>A+</strong> (&ge;95%), <strong>A</strong> (&ge;92%), <strong>A&minus;</strong> (&ge;90%), <strong>B+</strong> (&ge;85%),
+          <strong>B</strong> (&ge;80%), <strong>B&minus;</strong> (&ge;75%), <strong>C</strong> (&ge;65%), <strong>D</strong> (&ge;60%), <strong>F</strong> (&lt;60%).
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Category</th><th>Optimal (97&ndash;100 pts)</th><th>Warning / Overload Cutoffs</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Gearbox Loading</strong></td><td>70%&ndash;95% (peak 100 at 80&ndash;85%; Hydraulic = 100)</td><td>&lt; 70% underloaded; &gt; 100% overloaded (0 pts above 135%).</td></tr>
+              <tr><td><strong>Structure Loading</strong></td><td>70%&ndash;95% of API structure rating</td><td>&lt; 70% lightly loaded; &gt; 100% overloaded (0 pts above 120%).</td></tr>
+              <tr><td><strong>Max Rod Fatigue</strong></td><td>70%&ndash;95% of Goodman/brand limit</td><td>&lt; 70% oversized; &ge; 95% warns; &ge; 120% = 0 pts.</td></tr>
+              <tr><td><strong>Bottom Min Stress</strong></td><td>Steel: 300&ndash;650 psi (depth &lt;1,000 ft exempt) &middot; FG: &gt; 1,000 psi</td><td>Compression (&le; 0 psi) warns strongly; FG &le; 50 psi = 0 pts.</td></tr>
+              <tr><td><strong>System Efficiency</strong></td><td>&ge; 45% (100 pts), 42%&ndash;45% (95 pts)</td><td>&lt; 40% warns; &lt; 25% = 20 pts.</td></tr>
+              <tr><td><strong>Min Polished Rod Load</strong></td><td>MPRL &ge; 200 lbf</td><td>&lt; 200 lbf warns; &lt; 0 lbf (rod float/compression) = 0 pts.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Automated Verification Guardrails</h3>
+        <ul>
+          <li><strong>Max Recommended SPM (<code>calcMaxRecSPM</code>):</strong>
+            <code>SPM<sub>max</sub> = 39.04 &minus; 0.347S + 0.00171S<sup>2</sup> &minus; 3.15&times;10<sup>&minus;6</sup>S<sup>3</sup></code>,
+            multiplied by unit factor (<code>0.90</code> beam, <code>0.75</code> strap jack; Rotaflex/Hydraulic = <code>4.5</code>),
+            <code>&times; 1.25</code> for FG/CF rods, and <code>&times; 1.10</code> when fluid inertia is active.</li>
+          <li><strong>Excessive Undertravel Check:</strong> Warns if <code>F<sub>o</sub>/Sk &ge; 0.675</code>, <code>N/N<sub>o</sub>&prime; &ge; 0.98</code>, or paired bands
+            (<code>0.60/0.70</code>, <code>0.55/0.50</code>, <code>0.50/0.45</code>, <code>0.40/0.375</code>).</li>
+          <li><strong>Annular Fluid Velocity:</strong> Warns if <code>v<sub>ann</sub> &gt; 6.5 ft/s</code> (using pin-equivalent coupling OD vs tubing ID), indicating gas-lock or tubing erosion risk.</li>
+          <li><strong>Safety Floors:</strong> MPRL floor (<code>50 lbf</code> for &lt;2,000 ft, <code>100 lbf</code> deeper); Lubinski triaxial buckling warning above <code>100 lbf</code>.</li>
+        </ul>
+      </section>
+
+      <!-- CHAPTER 13 -->
+      <section class="chapter" id="ch13" data-keywords="technical points caveats sign convention true axial effective axial srod constants motor slip units conversion">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 13</div>
+            <h2>Key Technical Points, Sign Conventions &amp; Caveats</h2>
+          </div>
+          <span class="chapter-src">Audit Notes Across Engine</span>
+        </div>
+
+        <div class="callout callout-info">
+          <b>1. Downward-Positive Displacement &amp; Tension-Positive Force:</b>
+          In the wave equation, <code>u(x, t) = 0</code> is static buoyant equilibrium and <strong>+u points downward</strong>.
+          At surface, <code>u[0] = strokeFt &minus; posFt(t)</code>, so <code>u[0]</code> <em>decreases</em> during the upstroke.
+          Dynamic force <code>F<sub>dyn</sub> = EA(&part;u/&part;x)</code> is positive in <strong>tension</strong>.
+        </div>
+
+        <div class="callout callout-warn">
+          <b>2. True Axial vs. Lubinski Effective Axial Force:</b>
+          At every taper shoulder there is a jump in <code>F<sub>true</sub></code> equal to the hydrostatic shoulder force <code>(A<sub>upper</sub> &minus; A<sub>lower</sub>)&middot;P<sub>hydro</sub></code>,
+          while <code>F<sub>eff</sub> = F<sub>true</sub> + P<sub>hydro</sub>&middot;A</code> is <strong>continuous</strong>. GRoD interpolates <code>F<sub>eff</sub></code> at taper boundaries,
+          converts back to <code>F<sub>true</sub></code> for <strong>rod fatigue</strong>, and uses <code>F<sub>eff</sub> &lt; &minus;1 lbf</code> to detect <strong>Lubinski buckling</strong>.
+        </div>
+
+        <ul>
+          <li><strong>3. Taper-Length Reconciliation:</strong> Small mismatches between the sum of taper lengths and pump depth are absorbed into the <strong>top taper</strong> (preserving lower taper schedules) instead of rescaling the entire string.</li>
+          <li><strong>4. Sinker-Bar Checkerboard Guard:</strong> The 2nd-order one-sided bottom gradient is disabled automatically when the bottom two cells have different <code>EA</code> (e.g., short sinker bar directly above the pump).</li>
+          <li><strong>5. Legacy SROD Numerical Parity:</strong> Deviation calculations intentionally retain <code>DEG2RAD = 0.0174532</code> and <code>3.142</code> in DLS (<code>18000 / (3.142&middot;R)</code>) so results match historical SROD cases digit-for-digit.</li>
+          <li><strong>6. Constant-Speed vs. Coupled Motor-Slip:</strong> Disabling motor slip fixes mechanical crank speed at <code>avgRPM</code> (0% speed variation) while still evaluating electrical draw along the torque-speed curve. Enabling it triggers a full second wave pass.</li>
+          <li><strong>7. Unclamped Counterweight Moves:</strong> In <code>SuiteCBal</code>, <code>move = 0</code> is the <em>outermost</em> (maximum-moment) position. Moves &lt; 0 or &gt; <code>maxMove</code> are reported with warnings instead of silently clipped.</li>
+          <li><strong>8. Wave Equation vs. API RP 11L Differences:</strong> API RP 11L assumes sinusoidal/beam geometry, full pumpage, vertical wells, and steel tables; it ignores fluid pound, gas interference, deviation drag, and motor-slip coupling.</li>
+          <li><strong>9. Exact Display Unit Conversion Factors (<code>units.js</code>):</strong>
+            <code>1 ft = 0.3048 m</code> &middot; <code>1 in = 25.4 mm</code> &middot; <code>1 psi = 6.894757 kPa</code> &middot;
+            <code>1 lbf = 4.448222 N = 0.4448222 daN</code> &middot; <code>1 M in-lbf = 0.1129848 kN-m</code> &middot;
+            <code>1 HP = 0.746 kW</code> &middot; <code>1 bbl = 0.1589873 m<sup>3</sup></code> &middot; <code>1 lb-ft<sup>2</sup> = 0.04214011 kg-m<sup>2</sup></code>.</li>
+        </ul>
+      </section>
+
+      <!-- CHAPTER 14 -->
+      <section class="chapter" id="ch14" data-keywords="output parameters dictionary glossary units pprl mprl prhp pd torque cbe clf rod loading bopd">
+        <div class="chapter-hdr">
+          <div>
+            <div class="chapter-num">Chapter 14</div>
+            <h2>Complete Output Parameter Dictionary</h2>
+          </div>
+          <span class="chapter-src">All Results &amp; 8-Page Report</span>
+        </div>
+
+        <p>Filter by subsystem or search by name, JSON key, unit, or description.</p>
+
+        <div class="filter-bar no-print" id="paramFilterBar">
+          <button type="button" class="filter-btn active" data-cat="all">All</button>
+          <button type="button" class="filter-btn" data-cat="wave">Wave &amp; Stroke</button>
+          <button type="button" class="filter-btn" data-cat="torque">Torque &amp; CBal</button>
+          <button type="button" class="filter-btn" data-cat="rods">Rods &amp; Buckling</button>
+          <button type="button" class="filter-btn" data-cat="dev">Deviation</button>
+          <button type="button" class="filter-btn" data-cat="elec">Motor &amp; Elec</button>
+          <button type="button" class="filter-btn" data-cat="pvt">PVT / IPR</button>
+          <button type="button" class="filter-btn" data-cat="api">API RP 11L</button>
+          <button type="button" class="filter-btn" data-cat="gibbs">Gibbs &amp; Score</button>
+          <input type="search" id="paramSearch" class="param-search" placeholder="Filter parameters..." />
+        </div>
+
+        <div class="table-wrap">
+          <table id="paramTable">
+            <thead>
+              <tr>
+                <th>Parameter / Key</th>
+                <th>Category</th>
+                <th>Units (EN / SI)</th>
+                <th>Engineering Meaning &amp; Interpretation / Target</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Wave & Stroke -->
+              <tr data-cat="wave"><td class="mono">pprl</td><td>Wave &amp; Stroke</td><td class="mono">lbf / kN</td><td><strong>Peak Polished Rod Load.</strong> Max surface tension across the cycle. Target: 70%&ndash;95% of unit structure rating.</td></tr>
+              <tr data-cat="wave"><td class="mono">mprl</td><td>Wave &amp; Stroke</td><td class="mono">lbf / kN</td><td><strong>Minimum Polished Rod Load.</strong> Lowest surface load on downstroke. Keep &ge; 200 lbf to avoid rod float or stuffing-box stacking.</td></tr>
+              <tr data-cat="wave"><td class="mono">buoyantRodWeight</td><td>Wave &amp; Stroke</td><td class="mono">lbf / kN</td><td>Static hanging rod weight in fluid (uses exact hydrostatic shoulders, or <code>Axial[1]</code> when deviated).</td></tr>
+              <tr data-cat="wave"><td class="mono">airRodWeight</td><td>Wave &amp; Stroke</td><td class="mono">lbf / kN</td><td>Dry weight of the complete rod string (including guide weight if enabled).</td></tr>
+              <tr data-cat="wave"><td class="mono">fluidLoadWf / fluidLoadW</td><td>Wave &amp; Stroke</td><td class="mono">lbf / kN</td><td>Net differential fluid force on plunger (<code>W<sub>f</sub></code>) and adjusted total fluid load (<code>W = W<sub>f</sub> + W<sub>adj</sub></code>).</td></tr>
+              <tr data-cat="wave"><td class="mono">svLoad / tvLoad</td><td>Wave &amp; Stroke</td><td class="mono">lbf / kN</td><td>Expected Standing-Valve and Traveling-Valve check loads for field dynamometer valve tests.</td></tr>
+              <tr data-cat="wave"><td class="mono">surfaceStrokeIn</td><td>Wave &amp; Stroke</td><td class="mono">in / mm</td><td>Total polished rod travel (<code>S</code>) from BDC to TDC.</td></tr>
+              <tr data-cat="wave"><td class="mono">grossPumpStrokeIn</td><td>Wave &amp; Stroke</td><td class="mono">in / mm</td><td>Total downhole plunger stroke (<code>max u &minus; min u</code>) including dynamic overtravel or undertravel.</td></tr>
+              <tr data-cat="wave"><td class="mono">netPumpStrokeIn</td><td>Wave &amp; Stroke</td><td class="mono">in / mm</td><td>Liquid-producing stroke: <code>(grossPumpStroke &minus; tubingStretch) &times; fillFrac</code>.</td></tr>
+              <tr data-cat="wave"><td class="mono">plungerOvertravelIn</td><td>Wave &amp; Stroke</td><td class="mono">in / mm</td><td>Difference <code>S<sub>p,gross</sub> &minus; S<sub>surf</sub></code>. Positive = overtravel; negative = undertravel (rod stretch dominates).</td></tr>
+              <tr data-cat="wave"><td class="mono">tubingStretchIn</td><td>Wave &amp; Stroke</td><td class="mono">in / mm</td><td>Unanchored cyclic tubing stretch (<code>0</code> when anchored at pump depth).</td></tr>
+              <tr data-cat="wave"><td class="mono">lostDisplacementBPD</td><td>Wave &amp; Stroke</td><td class="mono">BPD / m&sup3;/d</td><td>Production lost to unanchored tubing breathing (<code>0.1166 &middot; &Delta;L<sub>tbg</sub> &middot; SPM &middot; d<sub>p</sub><sup>2</sup></code>).</td></tr>
+              <tr data-cat="wave"><td class="mono">spacingGuideIn</td><td>Wave &amp; Stroke</td><td class="mono">in / mm</td><td>Minimum suggested bottom clearance spacing (<code>round(tubingStretch + 0.5)</code>).</td></tr>
+              <tr data-cat="wave"><td class="mono">staticRodStretchIn</td><td>Wave &amp; Stroke</td><td class="mono">in / mm</td><td>Elastic rod elongation caused purely by static fluid load <code>W<sub>f</sub></code>.</td></tr>
+              <tr data-cat="wave"><td class="mono">prhp / pumpHP</td><td>Wave &amp; Stroke</td><td class="mono">HP / kW</td><td>Polished Rod HP and Downhole Pump HP from exact closed-loop card area integrals (<code>&oint; F dX</code>).</td></tr>
+              <tr data-cat="wave"><td class="mono">lossAlongRodStringHP</td><td>Wave &amp; Stroke</td><td class="mono">HP / kW</td><td>Power dissipated in viscous damping, Coulomb drag, and pump friction (<code>PRHP &minus; PumpHP</code>).</td></tr>
+              <tr data-cat="wave"><td class="mono">rodEfficiencyPct</td><td>Wave &amp; Stroke</td><td class="mono">%</td><td>Mechanical transmission efficiency of the rod string: <code>100 &middot; PumpHP / PRHP</code>.</td></tr>
+              <tr data-cat="wave"><td class="mono">grossCapacityBPD</td><td>Wave &amp; Stroke</td><td class="mono">BPD / m&sup3;/d</td><td>Full theoretical displacement based on gross plunger stroke at 100% fillage.</td></tr>
+              <tr data-cat="wave"><td class="mono">totalLiquidBPD / bopd / bwpd</td><td>Wave &amp; Stroke</td><td class="mono">BPD / m&sup3;/d</td><td>Net liquid, oil, and water displacement accounting for tubing stretch, fillage, and water cut.</td></tr>
+              <tr data-cat="wave"><td class="mono">fillagePct</td><td>Wave &amp; Stroke</td><td class="mono">%</td><td>Pump barrel liquid fillage fraction (&times;100).</td></tr>
+              <tr data-cat="wave"><td class="mono">pumpMaxLoad / pumpMinLoad</td><td>Wave &amp; Stroke</td><td class="mono">lbf / kN</td><td>Peak and minimum downhole plunger loads on the reconstructed/predicted pump card.</td></tr>
+
+              <!-- Torque & CBal -->
+              <tr data-cat="torque"><td class="mono">peakTorqueMInLbf</td><td>Torque &amp; CBal</td><td class="mono">M in-lbf / kN-m</td><td>Peak absolute net reducer torque (thousands of in-lbf). Compare against API gearbox rating.</td></tr>
+              <tr data-cat="torque"><td class="mono">minTorqueM</td><td>Torque &amp; CBal</td><td class="mono">M in-lbf / kN-m</td><td>Most negative (regenerative) gearbox torque during the cycle.</td></tr>
+              <tr data-cat="torque"><td class="mono">peakUpstrokeM / peakDownstrokeM</td><td>Torque &amp; CBal</td><td class="mono">M in-lbf / kN-m</td><td>Separate peak positive torques on upstroke (<code>TF &ge; 0</code>) and downstroke (<code>TF &lt; 0</code>). Equalizing these balances the unit.</td></tr>
+              <tr data-cat="torque"><td class="mono">reducerLoadingPct</td><td>Torque &amp; CBal</td><td class="mono">%</td><td>Peak torque divided by API gearbox rating (&times;100). Target: 70%&ndash;95%; &gt; 100% is overloaded.</td></tr>
+              <tr data-cat="torque"><td class="mono">effectiveCBalK / optimizedCBalM</td><td>Torque &amp; CBal</td><td class="mono">M in-lbf / kN-m</td><td>Active counterbalance moment vs. Golden-Section optimal moment for minimum peak torque.</td></tr>
+              <tr data-cat="torque"><td class="mono">minEnergyCBalK</td><td>Torque &amp; CBal</td><td class="mono">M in-lbf / kN-m</td><td>Optimal counterbalance moment that minimizes cycle RMS NEMA-D motor current (energy).</td></tr>
+              <tr data-cat="torque"><td class="mono">cbeLbs / cbe90ExistLb / cbe90BalLb</td><td>Torque &amp; CBal</td><td class="mono">lbf / kN</td><td>Counterbalance effect at peak TF and at 90&deg; crank angle (existing vs. balanced target).</td></tr>
+              <tr data-cat="torque"><td class="mono">rmsTorqueM / clf</td><td>Torque &amp; CBal</td><td class="mono">M in-lbf / &mdash;</td><td>RMS reducer torque and <strong>Cyclic Load Factor</strong> (<code>T<sub>RMS</sub> / T<sub>avg</sub></code>); lower CLF means smoother torque and smaller motor.</td></tr>
+              <tr data-cat="torque"><td class="mono">xdiagBalanceTier</td><td>Torque &amp; CBal</td><td class="mono">text</td><td>Imbalance rating: Good (&le;2%), Slightly Out (&le;6%), Out (&le;20%), Severely Out (&gt;20%).</td></tr>
+              <tr data-cat="torque"><td class="mono">xdiagGearboxTier / xdiagStructureTier</td><td>Torque &amp; CBal</td><td class="mono">text</td><td>Tiered overload classification for reducer gearbox and pumping unit structure.</td></tr>
+
+              <!-- Rods & Buckling -->
+              <tr data-cat="rods"><td class="mono">smax / smin</td><td>Rods &amp; Buckling</td><td class="mono">psi / MPa</td><td>Max and min axial tensile stress at top of each taper (True Axial, excluding stuffing-box drag).</td></tr>
+              <tr data-cat="rods"><td class="mono">sAllow</td><td>Rods &amp; Buckling</td><td class="mono">psi / MPa</td><td>Allowable fatigue stress from the taper&rsquo;s <code>StressMethod</code> rule at the active service factor.</td></tr>
+              <tr data-cat="rods"><td class="mono">loadingPct / maxLoadingPct</td><td>Rods &amp; Buckling</td><td class="mono">%</td><td>Fatigue utilization percentage. Target: 70%&ndash;95%; &gt; 100% indicates premature fatigue failure risk.</td></tr>
+              <tr data-cat="rods"><td class="mono">effSmax / effSmin / effLoadingPct</td><td>Rods &amp; Buckling</td><td class="mono">psi, %</td><td>Effective-stress equivalents including hydrostatic pressure (<code>P<sub>hydro</sub>&middot;A</code>).</td></tr>
+              <tr data-cat="rods"><td class="mono">minStressBottomPsi</td><td>Rods &amp; Buckling</td><td class="mono">psi / MPa</td><td>Minimum true stress at bottom of taper. Key sinker-bar target: 300&ndash;650 psi (steel), &gt;1,000 psi (FG).</td></tr>
+              <tr data-cat="rods"><td class="mono">sfMatrix</td><td>Rods &amp; Buckling</td><td class="mono">% table</td><td>Loading % across service factors 1.0, 0.9, 0.8, 0.7, 0.6, 0.5 for API C/K, API D, and Norris 97.</td></tr>
+              <tr data-cat="rods"><td class="mono">maxBucklingLb / maxBucklingMD</td><td>Rods &amp; Buckling</td><td class="mono">lbf, ft</td><td>Peak Lubinski triaxial compressive buckling force (<code>|F<sub>eff</sub>|</code> where <code>F<sub>eff</sub> &lt; &minus;1</code>) and its depth.</td></tr>
+              <tr data-cat="rods"><td class="mono">bucklingStartMD / neutralPoint</td><td>Rods &amp; Buckling</td><td class="mono">ft / m</td><td>Shallowest depth of dynamic buckling and static Lubinski neutral point (<code>staticTrue = 0</code>).</td></tr>
+
+              <!-- Deviation -->
+              <tr data-cat="dev"><td class="mono">maxDLS / maxInc</td><td>Deviation</td><td class="mono">&deg;/100ft, &deg;</td><td>Maximum wellbore dogleg severity and inclination from vertical up to pump depth.</td></tr>
+              <tr data-cat="dev"><td class="mono">maxSideLoadPerRod</td><td>Deviation</td><td class="mono">lbf / daN</td><td>Peak normal contact force per rod joint; drives bare/molded/wheeled guide selection.</td></tr>
+              <tr data-cat="dev"><td class="mono">maxDragLb</td><td>Deviation</td><td class="mono">lbf / kN</td><td>Cumulative Coulomb friction drag integrated from surface to pump depth.</td></tr>
+              <tr data-cat="dev"><td class="mono">moldedCount / wheeledCount</td><td>Deviation</td><td class="mono">count</td><td>Recommended total molded and wheeled rod guides along the wellbore.</td></tr>
+              <tr data-cat="dev"><td class="mono">buckledFootage</td><td>Deviation</td><td class="mono">ft / m</td><td>Total measured-depth footage where static effective axial force is compressive.</td></tr>
+
+              <!-- Motor & Electrical -->
+              <tr data-cat="elec"><td class="mono">osr / sheaveRatio</td><td>Motor &amp; Elec</td><td class="mono">ratio</td><td>Overall Speed Ratio (<code>gearRatio &times; D<sub>unit</sub> / D<sub>motor</sub></code>) and belt sheave ratio.</td></tr>
+              <tr data-cat="elec"><td class="mono">avgKw / avgKwDetent</td><td>Motor &amp; Elec</td><td class="mono">kW</td><td>Average motor input power: Non-detent (regenerative credit) vs. Detent (ratcheted meter).</td></tr>
+              <tr data-cat="elec"><td class="mono">peakKw / peakRegenKw</td><td>Motor &amp; Elec</td><td class="mono">kW</td><td>Peak motoring input power and peak regenerating power returned to the power line.</td></tr>
+              <tr data-cat="elec"><td class="mono">rmsAmps / peakAmps</td><td>Motor &amp; Elec</td><td class="mono">A</td><td>RMS line current (governs thermal heating &amp; sizing) and peak instantaneous line current.</td></tr>
+              <tr data-cat="elec"><td class="mono">avgPF / maxPF / minPF</td><td>Motor &amp; Elec</td><td class="mono">&mdash;</td><td>Average, maximum, and minimum power factor over the crank cycle.</td></tr>
+              <tr data-cat="elec"><td class="mono">kva / kvarRequired</td><td>Motor &amp; Elec</td><td class="mono">kVA / kVAR</td><td>Apparent power demand and fixed capacitor size required to reach 0.95 power factor.</td></tr>
+              <tr data-cat="elec"><td class="mono">elecCLF</td><td>Motor &amp; Elec</td><td class="mono">&mdash;</td><td>Electrical Cyclic Load Factor (<code>I<sub>RMS</sub> / I<sub>avg</sub></code>).</td></tr>
+              <tr data-cat="elec"><td class="mono">kwhPerDay / dailyCostUSD / monthlyBillUSD</td><td>Motor &amp; Elec</td><td class="mono">kWh, $</td><td>Daily energy consumption and electricity cost scaled by daily runtime and tariff.</td></tr>
+              <tr data-cat="elec"><td class="mono">speedVariationPct</td><td>Motor &amp; Elec</td><td class="mono">%</td><td>Crank speed droop over the cycle: <code>100 &middot; (SPM<sub>max</sub> &minus; SPM<sub>min</sub>) / SPM<sub>max</sub></code>.</td></tr>
+              <tr data-cat="elec"><td class="mono">motorLoadPct</td><td>Motor &amp; Elec</td><td class="mono">%</td><td>Motor thermal loading: <code>100 &middot; I<sub>RMS</sub> / I<sub>rated</sub></code>.</td></tr>
+              <tr data-cat="elec"><td class="mono">motorEffPct / surfaceEquipEffPct / overallSystemEffPct</td><td>Motor &amp; Elec</td><td class="mono">%</td><td>Motor efficiency, surface efficiency (<code>PRHP/P<sub>in</sub></code>), and wire-to-liquid system efficiency (<code>PumpHP/P<sub>in</sub></code>; target &ge; 42&ndash;50%).</td></tr>
+
+              <!-- PVT / IPR -->
+              <tr data-cat="pvt"><td class="mono">bubblePointPsi / boAtPip / rsAtPip / zPip / bg</td><td>PVT / IPR</td><td class="mono">psi, RB/STB, SCF/STB</td><td>Vazquez-Beggs oil PVT properties and Redlich-Kwong gas Z-factor / FVF at pump intake conditions.</td></tr>
+              <tr data-cat="pvt"><td class="mono">slippageBPD / freeGasBPD</td><td>PVT / IPR</td><td class="mono">BPD / m&sup3;/d</td><td>Plunger annular leakage and unvented downhole free gas volume entering the pump barrel.</td></tr>
+              <tr data-cat="pvt"><td class="mono">requiredPumpCapacityBPD / apparentEffPct</td><td>PVT / IPR</td><td class="mono">BPD, %</td><td>Total downhole displacement required (oil + water + free gas + slip) and apparent volumetric efficiency.</td></tr>
+              <tr data-cat="pvt"><td class="mono">aof / pi / operatingPwf / operatingPip</td><td>PVT / IPR</td><td class="mono">BPD, BPD/psi, psi</td><td>Absolute Open Flow potential, Productivity Index, and nodal operating bottomhole / intake pressures.</td></tr>
+              <tr data-cat="pvt"><td class="mono">fetkovichC / fetkovichN</td><td>PVT / IPR</td><td class="mono">coeff, exp</td><td>Multipoint OLS Fetkovich inflow coefficient <code>C</code> and turbulence exponent <code>n</code>.</td></tr>
+
+              <!-- API RP 11L -->
+              <tr data-cat="api"><td class="mono">Fc / N_No / N_Nop / Fo_Sk / Sk</td><td>API RP 11L</td><td class="mono">&mdash; / lbf</td><td>Dimensionless frequency factor, speed ratios, fluid-load ratio, and spring load constant.</td></tr>
+              <tr data-cat="api"><td class="mono">sp / pd / pprl / mprl / ptMInLbf / cbe</td><td>API RP 11L</td><td class="mono">in, BPD, lbf, M in-lbf</td><td>API RP 11L predicted plunger stroke, displacement, peak/min loads, peak torque, and counterbalance effect.</td></tr>
+              <tr data-cat="api"><td class="mono">prhp / bhp / nemaD_HP / effGb</td><td>API RP 11L</td><td class="mono">HP, %</td><td>API polished-rod HP, brake HP, recommended NEMA-D HP (<code>BHP/0.65</code>), and gearbox efficiency.</td></tr>
+
+              <!-- Gibbs & Expert Score -->
+              <tr data-cat="gibbs"><td class="mono">V1 / V2 / H3 / H4</td><td>Gibbs &amp; Score</td><td class="mono">in / lbf</td><td>Cursor-box lines on reconstructed pump card defining net stroke (<code>V2 &minus; V1</code>) and fluid load (<code>H3 &minus; H4</code>).</td></tr>
+              <tr data-cat="gibbs"><td class="mono">valveEvents (tvc, svo, svc, tvo)</td><td>Gibbs &amp; Score</td><td class="mono">{posIn, load}</td><td>Detected coordinates of Traveling/Standing Valve close and open events around the pump card loop.</td></tr>
+              <tr data-cat="gibbs"><td class="mono">xdNetProductionBPD / xdPipFromLinesPsia</td><td>Gibbs &amp; Score</td><td class="mono">BPD, psia</td><td>Downhole inferred liquid production rate and estimated pump intake pressure from <code>F<sub>o</sub></code>.</td></tr>
+              <tr data-cat="gibbs"><td class="mono">cardRoughness / hittingUp / hittingDown</td><td>Gibbs &amp; Score</td><td class="mono">&mdash; / bool</td><td>Surface oscillation roughness index and geometric top/bottom plunger tagging flags.</td></tr>
+              <tr data-cat="gibbs"><td class="mono">diagnosisMask / expertMessages</td><td>Gibbs &amp; Score</td><td class="mono">32-bit int / list</td><td>XDIAG fault bitmask (Ch. 11.1) and tiered engineering advisories.</td></tr>
+              <tr data-cat="gibbs"><td class="mono">totalScorePct / grade</td><td>Gibbs &amp; Score</td><td class="mono">% / A+&ndash;F</td><td>Overall GSRoD Expert System design score across 6 equally weighted categories (Ch. 12).</td></tr>
+              <tr data-cat="gibbs"><td class="mono">maxRecSpm / fluidVelocityFtS</td><td>Gibbs &amp; Score</td><td class="mono">SPM / ft/s</td><td>Maximum recommended pumping speed and annular tubing fluid velocity (limit: <code>6.5 ft/s</code>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="hb-footer">
+        <strong>GRoD 2.0 Technical Engineering Handbook</strong> &middot; Generated directly from the GRoD Suite solver source code &middot; Works 100% offline<br/>
+        GRoD Suite &mdash; Petroleum Engineering Toolkit by Gamal Salama
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const btnTheme = document.getElementById('btnTheme');
+      const savedTheme = localStorage.getItem('grod_hb_theme') || 'light';
+      html.setAttribute('data-theme', savedTheme);
+      btnTheme.textContent = savedTheme === 'dark' ? 'Light' : 'Dark';
+
+      btnTheme.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        btnTheme.textContent = next === 'dark' ? 'Light' : 'Dark';
+        localStorage.setItem('grod_hb_theme', next);
+      });
+
+      // Mobile drawer
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('backdrop');
+      const btnMenu = document.getElementById('btnMenu');
+      const closeNav = () => { sidebar.classList.remove('open'); backdrop.classList.remove('open'); };
+      btnMenu.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+        backdrop.classList.toggle('open');
+      });
+      backdrop.addEventListener('click', closeNav);
+      document.querySelectorAll('.toc-link').forEach((a) => a.addEventListener('click', closeNav));
+
+      // Scroll-spy active chapter highlight
+      const links = Array.from(document.querySelectorAll('.toc-link'));
+      const chapters = Array.from(document.querySelectorAll('.chapter'));
+      const setActive = (id) => {
+        links.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
+      };
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (vis.length > 0) setActive(vis[0].target.id);
+        }, { rootMargin: '-75px 0px -60% 0px', threshold: 0.01 });
+        chapters.forEach((ch) => obs.observe(ch));
+      }
+      if (chapters[0]) setActive(chapters[0].id);
+
+      // Chapter / TOC Search
+      const tocSearch = document.getElementById('tocSearch');
+      const tocCount = document.getElementById('tocCount');
+      tocSearch.addEventListener('input', () => {
+        const q = tocSearch.value.trim().toLowerCase();
+        let shown = 0;
+        chapters.forEach((ch) => {
+          const hay = (ch.dataset.keywords + ' ' + ch.textContent).toLowerCase();
+          const match = !q || hay.includes(q);
+          ch.classList.toggle('search-hit-hidden', !match);
+          const link = links.find((l) => l.getAttribute('href') === '#' + ch.id);
+          if (link) link.classList.toggle('search-hit-hidden', !match);
+          if (match) shown++;
+        });
+        tocCount.textContent = shown === 1 ? '1 chapter' : `${shown} chapters`;
+      });
+
+      // Parameter Glossary Category & Search Filter
+      let activeCat = 'all';
+      const paramRows = Array.from(document.querySelectorAll('#paramTable tbody tr'));
+      const paramSearch = document.getElementById('paramSearch');
+      const filterParams = () => {
+        const q = paramSearch.value.trim().toLowerCase();
+        paramRows.forEach((tr) => {
+          const catOk = activeCat === 'all' || tr.dataset.cat === activeCat;
+          const qOk = !q || tr.textContent.toLowerCase().includes(q);
+          tr.classList.toggle('search-hit-hidden', !(catOk && qOk));
+        });
+      };
+      document.querySelectorAll('#paramFilterBar .filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#paramFilterBar .filter-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCat = btn.dataset.cat;
+          filterParams();
+        });
+      });
+      paramSearch.addEventListener('input', filterParams);
+    })();
+  </script>
+</body>
+</html>
