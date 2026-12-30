@@ -399,6 +399,7 @@
     </div>
     <div class="topbar-actions">
       <a class="btn" href="./">&larr; Open GRoD 2.0</a>
+      <a class="btn" href="report-guide.html">Report User Guide</a>
       <a class="btn" href="../">Suite Home</a>
       <button type="button" class="btn" id="btnTheme">Dark</button>
       <button type="button" class="btn btn-primary" onclick="window.print()">Print / PDF</button>
@@ -501,7 +502,7 @@
             <h4>Stage 2: Results Command Center</h4>
             <p>
               Displays the Executive KPI Scorecard, a <strong>Quick What-If Tweaker</strong> (SPM, crank hole/stroke, CBal moment),
-              an <strong>8-Page Printable Engineering Report</strong>, and an <strong>Interactive Diagnostics Studio</strong> with 8 tabs.
+              an <strong>multi-section printable Engineering Report</strong>, and an <strong>Interactive Diagnostics Studio</strong> with 8 tabs.
             </p>
           </div>
         </div>
@@ -642,7 +643,7 @@
               <rect x="712" y="136" width="186" height="56" rx="8" fill="#fef5e7" stroke="#b45309" stroke-width="1.5"/>
               <text x="805" y="158" font-size="11.5" font-weight="700" fill="#7c2d12">9. Expert Score &amp; Report</text>
               <text x="805" y="173" font-size="9.5" fill="#7c2d12">6 Sub-Scores (A+ to F)</text>
-              <text x="805" y="185" font-size="9.5" fill="#7c2d12">8-Page Report + Charts</text>
+              <text x="805" y="185" font-size="9.5" fill="#7c2d12">Multi-Section Report + Charts</text>
 
               <!-- Diagnostic Row -->
               <rect x="22" y="258" width="160" height="48" rx="8" fill="#eaf8ef" stroke="#15803d" stroke-width="1.5"/>
@@ -1084,7 +1085,7 @@
           <li><strong>Auto Peak-Torque Balance (<code>cbalOption = 0</code>):</strong> Uses 24 iterations of Golden-Section search (<code>&lambda; = 0.38196601125</code>) to minimize <code>max|T<sub>net</sub>(&theta;)|</code> across the full crank cycle.</li>
           <li><strong>Minimum-Energy Balance (<code>cbalOption = 2</code>):</strong> Minimizes cycle RMS normalized NEMA-D motor current with regenerating efficiency inversion (<code>&eta;<sub>pu</sub> = 0.96</code>, <code>&eta;<sub>drive</sub> = 0.90</code>; divides by <code>&eta;</code> when motoring, multiplies by <code>&eta;</code> when regenerating):
             <br/><code>I<sub>norm</sub> = 0.539772 &middot; T<sub>m</sub><sup>2</sup> + 0.023247 &middot; T<sub>m</sub> + 0.398420</code>.</li>
-          <li><strong>Actual / Existing Balance (<code>cbalOption = 1</code>):</strong> Uses user-supplied <code>actualCBal</code> (in-lbf) or air cylinder pressures, while also computing the ideal <em>IN BALANCE</em> benchmark for side-by-side comparison in the 8-page report.</li>
+          <li><strong>Actual / Existing Balance (<code>cbalOption = 1</code>):</strong> Uses user-supplied <code>actualCBal</code> (in-lbf) or air cylinder pressures, while also computing the ideal <em>IN BALANCE</em> benchmark for side-by-side comparison in the multi-section report.</li>
         </ul>
 
         <h3>6.3 Permissible Load Diagram, CLF &amp; 4-Slot CBal Model</h3>
@@ -1528,7 +1529,7 @@
             <div class="chapter-num">Chapter 14</div>
             <h2>Complete Output Parameter Dictionary</h2>
           </div>
-          <span class="chapter-src">All Results &amp; 8-Page Report</span>
+          <span class="chapter-src">All Results &amp; Multi-Section Report</span>
         </div>
 
         <p>Filter by subsystem or search by name, JSON key, unit, or description.</p>

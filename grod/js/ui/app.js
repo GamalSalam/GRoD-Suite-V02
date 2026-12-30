@@ -1047,7 +1047,7 @@ function renderAllResults(res) {
     $('wi_cbalM').disabled = (state.unit.cbalOption || 0) === 0;
   }
 
-  // Render Default 7-Page Engineering Report Preview inline + Print container
+  // Render engineering report preview inline + print container
   const reportHtml = buildGRoDPdfReportHTML(res, currentUnitSys);
   if ($('reportPreviewBody')) $('reportPreviewBody').innerHTML = reportHtml;
   if ($('printReportContainer')) $('printReportContainer').innerHTML = reportHtml;

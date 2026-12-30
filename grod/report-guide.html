@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="GRoD 2.0 engineering report user guide: read printed output parameters, ratings, rod fatigue, electrical data and the ISIS-05 example.">
+  <title>Engineering Report User Guide · GRoD 2.0</title>
+  <style>
+    :root { color-scheme: light; --ink:#172b3a; --muted:#506473; --line:#cddde2; --navy:#102e3c; --teal:#0d706f; --wash:#f3f8f8; --amber:#925308; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:#edf3f4; color:var(--ink); font:16px/1.62 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:#086c70; text-underline-offset:3px; }
+    a:hover { color:#03484c; }
+    .top { background:var(--navy); color:#fff; border-bottom:4px solid #31b8ab; }
+    .top-inner { max-width:1320px; margin:auto; padding:16px 30px; display:flex; gap:18px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .brand { font-weight:800; letter-spacing:.02em; font-size:18px; }
+    .brand small { font-weight:500; display:block; color:#c2dadf; letter-spacing:0; font-size:12px; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .actions a,.actions button { font:600 13px system-ui,sans-serif; color:white; border:1px solid #91afb6; border-radius:6px; padding:8px 12px; background:transparent; text-decoration:none; cursor:pointer; }
+    .actions a:hover,.actions button:hover { background:#245464; }
+    .layout { max-width:1320px; padding:28px 30px 80px; margin:auto; display:grid; grid-template-columns:232px minmax(0,1fr); gap:26px; align-items:start; }
+    .rail { position:sticky; top:24px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:19px; box-shadow:0 5px 20px #1837440c; }
+    .rail strong { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin-bottom:10px; }
+    .rail a { display:block; padding:7px 5px; text-decoration:none; font-size:13px; line-height:1.35; border-bottom:1px solid #e9f0f1; }
+    .rail a:last-child { border:0; }
+    .content { min-width:0; background:#fff; border:1px solid var(--line); border-radius:10px; padding:clamp(24px,4vw,60px); box-shadow:0 5px 30px #1837440e; }
+    .eyebrow { color:var(--teal); text-transform:uppercase; font-size:11px; letter-spacing:.2em; font-weight:800; }
+    h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; line-height:1.2; letter-spacing:-.02em; }
+    h1 { margin:8px 0 20px; color:var(--navy); font-size:clamp(32px,4vw,47px); }
+    h2 { color:var(--navy); border-top:2px solid #d8e7e8; margin:54px 0 16px; padding-top:24px; font-size:27px; }
+    h3 { color:var(--teal); margin:34px 0 14px; font-size:20px; }
+    p,li { max-width:90ch; }
+    blockquote { margin:20px 0; border-left:4px solid #db9d46; padding:12px 18px; background:#fff7eb; color:#4c351b; }
+    blockquote p { margin:0; }
+    .content > p:first-of-type { color:var(--muted); font-size:18px; max-width:76ch; }
+    code { font: .9em ui-monospace,monospace; background:#eaf1f2; padding:2px 4px; border-radius:3px; }
+    table { width:100%; border-collapse:collapse; margin:18px 0 26px; font-size:14px; line-height:1.5; }
+    th { background:var(--navy); color:#fff; text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+    th,td { border:1px solid #cad9de; padding:10px 12px; vertical-align:top; }
+    tr:nth-child(even) td { background:var(--wash); }
+    td:first-child { min-width:170px; font-weight:500; }
+    .content a[id] { position:relative; top:-20px; }
+    .footer { border-top:1px solid var(--line); margin-top:44px; padding-top:16px; font-size:12px; color:var(--muted); }
+    @media(max-width:900px) { .layout { display:block; padding:18px 14px 50px; } .rail { position:static; margin-bottom:14px; display:flex; flex-wrap:wrap; gap:2px 12px; } .rail strong { flex-basis:100%; } .rail a { border:0; } .content { padding:24px 18px; } table { display:block; overflow-x:auto; white-space:normal; } .top-inner { padding:14px; } }
+    @media print { @page { size:A4; margin:15mm; } body { background:#fff; color:#111; font-size:10pt; } .top,.rail,.footer { display:none; } .layout { display:block; max-width:none; margin:0; padding:0; } .content { border:0; border-radius:0; box-shadow:none; padding:0; } h1 { font-size:24pt; } h2 { font-size:17pt; break-after:avoid; } h3 { font-size:13pt; break-after:avoid; } table { font-size:8.5pt; break-inside:auto; } th { color:#111; background:#eee; } tr { break-inside:avoid; } blockquote { border-color:#777; background:#f5f5f5; } a { color:inherit; text-decoration:none; } }
+  </style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><div class="brand">GRoD 2.0 <small>Engineering report · reading companion</small></div><nav class="actions" aria-label="Guide actions"><a href="./">Back to studio</a><a href="handbook.html">Technical handbook</a><button type="button" onclick="window.print()">Print / Save PDF</button></nav></div></header>
+<div class="layout">
+  <nav class="rail" aria-label="Guide contents"><strong>In this guide</strong>
+    <a href="#before-interpreting">01 · Before interpreting</a><a href="#read-in-order">02 · Read in order</a><a href="#output-parameters">03 · Output parameters</a><a href="#worked-example">04 · ISIS-05 example</a><a href="#troubleshooting">05 · Troubleshooting</a><a href="#calculation-notes">06 · Sources &amp; notes</a>
+  </nav>
+  <main class="content"><div class="eyebrow">GRoD Suite · User handbook · Offline reference</div>
+  <h1>GRoD 2.0 — Engineering Report User Guide</h1>
+<p><strong>A field-friendly companion to the GRoD 2.0 technical handbook.</strong> Use this guide to read the printable output report, understand what each reported number means, and decide what to verify next. It describes the report produced by the current <code>grod/js/ui/report.js</code>; the worked example is the <strong>ISIS-05</strong> report in <em>GRoD 2.0 — Sucker Rod Pumping System Simulation Studio.pdf</em>. For derivations and solver assumptions, see <a href="handbook.html">GRoD 2.0 Technical Handbook</a> (especially chapters 5–7, 9 and 14) and <em>GRoD-2.0-Technical-Handbook.pdf</em>.</p>
+<blockquote>
+<p><strong>Scope:</strong> GRoD predicts a design case; it does not certify an installation. Check the selected unit/rod/motor catalog ratings, current field card, fluid level, pressure, survey and actual runtime before making equipment or operating changes. The sample is one well, not a design target. Printed page breaks vary with rod-taper count and browser settings: the report has <strong>nine logical sections</strong>; the supplied ISIS-05 PDF spans <strong>10 printed pages</strong> because the performance section occupies pages 3–4.</p>
+</blockquote>
+<h2>Quick navigation</h2>
+<ol>
+<li><a href="#before-interpreting">Before interpreting a report</a></li>
+<li><a href="#read-in-order">Read the report in order</a></li>
+<li><a href="#output-parameters">Output parameter guide</a></li>
+<li><a href="#worked-example">Worked example — ISIS-05</a></li>
+<li><a href="#troubleshooting">Troubleshooting and decisions</a></li>
+<li><a href="#calculation-notes">Calculation notes and references</a></li>
+</ol>
+<p><a id="before-interpreting"></a></p>
+<h2>1. Before interpreting a report</h2>
+<p><strong>Workflow.</strong> Start or import a case in GRoD 2.0; check Well &amp; Survey → Pump &amp; Fluid → Rod String → Surface Unit &amp; CBal → Drive &amp; Speed; run the simulation. In Results, compare the scorecard with the detailed report, then use <strong>Print / Export PDF</strong> (the browser's print-to-PDF). <strong>Quick What-If</strong> reruns the case with changed SPM, crank hole/stroke or counterbalance. Save/export the case (<code>.inp6</code>) alongside the PDF to preserve its assumptions.</p>
+<p><strong>Header &amp; units.</strong> Confirm well name, case, run date, well type, analyst and display-unit system. Internal calculations use US oilfield units; displayed lengths, loads, stresses, power, torque and flow can be converted. The example is <strong>US Field</strong>: depth ft; stroke in; force lbf; stress psi; pressure psi; power HP; speed strokes/min (SPM); liquid bbl/day (BPD); reducer torque <strong>M in-lbf = 1,000 in-lbf</strong>, not one million. Current is A, power demand kW, apparent power kVA, reactive power kVAR. A percentage of rating is a <em>utilization</em>, not an efficiency.</p>
+<p><strong>Model &amp; context.</strong> A forward run predicts surface/downhole cards with a damped rod wave equation, then evaluates torque, fatigue, electrical and production performance. A measured-card diagnostic run uses an inverse solver and may show Gibbs/XDIAG advisory fields. API RP 11L values are a separate screening calculation in the Diagnostics Studio, <strong>not</strong> interchangeable with the main wave-equation report. The engineering notice on the final page applies throughout.</p>
+<p><strong>Status badges.</strong> In the executive design-check table, <strong>OK &lt; 90%</strong>, <strong>WATCH 90–100%</strong>, <strong>OVER &gt; 100%</strong> of the displayed rating (exactly 90% is WATCH; exactly 100% is WATCH). This is a generic display rule for rated checks, <strong>not</strong> an API acceptance criterion or proof of safety. Rod fatigue, minimum rod tension, buckling, power quality and economics also need their own review. The Expert Design Score is an advisory composite of six criteria, not a pass/fail certificate.</p>
+<p><a id="read-in-order"></a></p>
+<h2>2. Read the report in order</h2>
+<table>
+<thead>
+<tr>
+<th>Section (ISIS-05 printed pages)</th>
+<th>What to inspect first</th>
+<th>Where to go if concerned</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Executive summary (1)</td>
+<td>Worst rating utilization, alerts, reported net production</td>
+<td>Read the corresponding detailed section; do not stop at the grade.</td>
+</tr>
+<tr>
+<td>Wellbore &amp; surface-unit schematic (2)</td>
+<td>Pump, fluid level (FL), neutral point (NP), tapers, TAC, surface unit</td>
+<td>Confirm depths, equipment and tubing anchor against the field.</td>
+</tr>
+<tr>
+<td>Performance, reducer &amp; rod loading (3–4)</td>
+<td>PPRL/MPRL, EXISTING vs IN BALANCE, rod loading and downhole stroke</td>
+<td>Check mechanical ratings, counterbalance feasibility and fatigue.</td>
+</tr>
+<tr>
+<td>Rod loading at special depths (5)</td>
+<td>Top and bottom stresses for <strong>every</strong> taper; service-factor matrix</td>
+<td>Investigate bottom compression even if top fatigue loading is low.</td>
+</tr>
+<tr>
+<td>Electric &amp; power summary (6)</td>
+<td>RMS current vs rating, peak current, average kW, non-detent/detent, efficiency</td>
+<td>Check motor, cable and tariff assumptions.</td>
+</tr>
+<tr>
+<td>Dynamometer &amp; torque curves (7)</td>
+<td>Surface and pump cards, permissible-load envelopes, torque peaks</td>
+<td>Compare measured card; check structural and reducer limits over the full cycle.</td>
+</tr>
+<tr>
+<td>Motor curves (8)</td>
+<td>Up/down current, signed PF, kW versus position</td>
+<td>Look for peaks and regeneration; don't infer thermal load from peak A.</td>
+</tr>
+<tr>
+<td>Axial load &amp; buckling (9)</td>
+<td>True vs effective load, buckling depth/force, neutral point</td>
+<td>Validate bottom compression/guide plan and survey.</td>
+</tr>
+<tr>
+<td>Input data summary (10)</td>
+<td>SPM, fillage, PIP, fluid, friction, geometry, motor, schedule</td>
+<td>Correct bad inputs and rerun before acting on outputs.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Printed pagination note:</strong> these page numbers describe the supplied example PDF, not fixed page numbers in every export. The performance section continues onto page 4 there; more tapers can add pages.</p>
+<p><a id="output-parameters"></a></p>
+<h2>3. Output parameter guide</h2>
+<h3>3.1 Executive summary, score and equipment ratings</h3>
+<table>
+<thead>
+<tr>
+<th>Report label</th>
+<th>Meaning and reading rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Design Grade / Score</strong></td>
+<td>Six equally weighted advisory criteria: gearbox loading, structure loading, max rod fatigue, bottom minimum stress, system efficiency and minimum polished-rod load. Inspect category messages and alerts; a high grade can coexist with a severe local issue.</td>
+</tr>
+<tr>
+<td><strong>Peak Polished-Rod Load (PPRL)</strong></td>
+<td>Maximum predicted surface load in the cycle (lbf). <strong>Structure loading % = 100 × PPRL / structural rating</strong>. Check against the actual installed unit rating.</td>
+</tr>
+<tr>
+<td><strong>Minimum Polished-Rod Load (MPRL)</strong></td>
+<td>Minimum predicted surface load (lbf). Low/negative values call for rod-float, compression or card review; the expert check uses <strong>200 lbf</strong> as a caution reference, not a universal limit.</td>
+</tr>
+<tr>
+<td><strong>Reducer Loading — EXISTING</strong></td>
+<td><strong>100 × maximum absolute net reducer torque / rated reducer torque</strong> for the active counterbalance case. The label “existing” is the current/specified/selected balance configuration, even in a design simulation.</td>
+</tr>
+<tr>
+<td><strong>Reducer Loading — IN BALANCE</strong></td>
+<td>Same calculation with an optimized balance benchmark. This is a <em>comparison</em>, not evidence that the required physical counterweights, moves or air settings are installed or feasible. If existing exceeds in-balance, evaluate CBal first; check both against rating.</td>
+</tr>
+<tr>
+<td><strong>Maximum Rod Loading</strong></td>
+<td>Largest calculated fatigue utilization among the rod sections, using each section's selected grade/rule and service factor. The summary does <strong>not</strong> describe bottom compression; inspect special depths as well.</td>
+</tr>
+<tr>
+<td><strong>Motor Load (% Rated Amps)</strong></td>
+<td><strong>100 × thermal (RMS) current / rated motor current</strong>. Distinct from <strong>Motor Load (% of Rating)</strong> on the performance page, which uses required HP / motor nameplate HP when known. Neither is the upstroke peak current.</td>
+</tr>
+<tr>
+<td><strong>Net Production</strong></td>
+<td>Reported <em>estimated</em> liquid displacement at assumed fillage, pump efficiency and daily runtime, not measured oil production. <strong>Net BPD ≈ gross-capacity BPD × fillage fraction × runtime/24 × efficiency fraction</strong> in the report. Water cut and gas/slippage can change actual saleable oil.</td>
+</tr>
+<tr>
+<td><strong>Pumping Speed / Pump</strong></td>
+<td>Modeled SPM and pump measured depth/plunger diameter; use the active operating speed, not just the motor nameplate or an earlier case's speed.</td>
+</tr>
+<tr>
+<td><strong>Cyclic Load Factor (CLF)</strong></td>
+<td>Mechanical reducer <strong>RMS torque / absolute mean torque</strong>; larger values indicate a more cyclic torque duty. This is not “% reducer loading” and is different from Electrical CLF (RMS A / mean A). A dash in the check table means no badge threshold is supplied.</td>
+</tr>
+<tr>
+<td><strong>Key Findings &amp; Alerts</strong></td>
+<td>Coded solver/expert verifications and, in diagnostic mode, downhole-card advisories. Treat as prompts to investigate, not verified physical failures.</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 Surface system &amp; counterbalance (performance section)</h3>
+<table>
+<thead>
+<tr>
+<th>Report label</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Max/Min Speed (rpm), Speed Variation (%)</strong></td>
+<td>Modeled motor speed extrema and cycle variation. With motor-slip coupling on, changing speed feeds back into the mechanical simulation; without it the mechanical speed stays constant while electrical draw is still evaluated.</td>
+</tr>
+<tr>
+<td><strong>Power Required (HP)</strong></td>
+<td>A cyclic-load-based prime-mover sizing estimate from reducer torque and assumed drivetrain factors. <strong>Prime Mover Output (HP)</strong> is estimated average mechanical power delivered by the motor; they are different quantities. <strong>Peak Regenerative Power</strong> is negative in the printed report: reverse power flow during part of a cycle, not a negative monthly energy bill.</td>
+</tr>
+<tr>
+<td><strong>Sheave Ratio / Overall Speed Ratio</strong></td>
+<td>Unit-sheave diameter / motor-sheave diameter, and total motor-to-stroke speed reduction. Verify sheaves/gearbox before trusting computed SPM.</td>
+</tr>
+<tr>
+<td><strong>Computed Surface Stroke / Structural Rating</strong></td>
+<td>Polished-rod travel from the selected unit geometry, and manufacturer's rated peak load. A crank-hole change affects stroke and torque; recheck both.</td>
+</tr>
+<tr>
+<td><strong>Max Torque / Min Torque</strong></td>
+<td>Max absolute net reducer torque vs most negative signed torque, in M in-lbf (or converted unit). A negative minimum indicates reverse torque/regeneration; rating utilization uses <strong>absolute peak</strong>, not only the positive peak.</td>
+</tr>
+<tr>
+<td><strong>CounterBalance Moment / Air Cylinder Load / Weight Box Load</strong></td>
+<td>Active balance setting and optimized comparison. Beam units report moment (M in-lbf); air-balanced and Rotaflex units can report force instead. Do <strong>not</strong> interpret every value in that row as torque.</td>
+</tr>
+<tr>
+<td><strong>Counterbalance Effect Peak (X100 lbf)</strong></td>
+<td>Equivalent counterbalance force at peak torque factor, printed both divided by 100 and in parentheses as full force: e.g. <strong>192.95 (19295)</strong> means 19,295 lbf. <strong>CBE90</strong> is evaluated at 90° crank, so it need not equal the peak-factor value.</td>
+</tr>
+<tr>
+<td><strong>Percent of Reducer Rating</strong></td>
+<td>Compare both EXISTING and IN BALANCE columns against the rated reducer; examine torque curves and balance feasibility before changing weights.</td>
+</tr>
+<tr>
+<td><strong>Balance descriptor (Out of Balance, etc.)</strong></td>
+<td>Assessment against optimized balance moment; not a measurement of an installed physical counterweight unless the inputs describe one.</td>
+</tr>
+</tbody>
+</table>
+<h3>3.3 Rod loading &amp; downhole performance (performance and special-depth sections)</h3>
+<table>
+<thead>
+<tr>
+<th>Report label</th>
+<th>Interpretation / action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Grade / Diameter / Length / Modulus</strong></td>
+<td>Rod schedule by taper, top to bottom; modulus in Mpsi = million psi. Confirm grade, diameter, string length and any sinker bars.</td>
+</tr>
+<tr>
+<td><strong>Max/Min Stress (surf.) / Allowable Stress</strong></td>
+<td>At the <strong>top taper</strong>, true axial stress (psi) extrema and grade/service-factor allowable. Other sections can govern; allowable depends on the <strong>minimum</strong> stress and rod rule, so one number is not a fixed material yield limit.</td>
+</tr>
+<tr>
+<td><strong>Rod Loading (%)</strong></td>
+<td>Fatigue utilization for each <em>actual selected grade</em>. The <strong>Class C,K / Class D / NORRIS 97</strong> service-factor table is a <strong>what-if reference comparison</strong> at the same loads; it does not silently replace the actual rod grade. <strong>SF 1.0–0.5</strong> shows sensitivity to an assumed derating; lower SF can raise utilization.</td>
+</tr>
+<tr>
+<td><strong>Depth (top–bottom), Max/Min Stress, Min Stress at Bottom</strong></td>
+<td>Special-depth data for each taper, including its bottom. Negative bottom stress signals compression risk even when fatigue utilization is moderate. Validate with buckling plot, effective load and actual pump spacing.</td>
+</tr>
+<tr>
+<td><strong>Gross / Net Stroke</strong></td>
+<td>Gross plunger travel vs liquid-producing equivalent stroke. Forward solver: <strong>net = max(0, gross − tubing stretch) × fillage fraction</strong>. Surface stroke is different because the rod string stretches and oscillates.</td>
+</tr>
+<tr>
+<td><strong>BPD at 100% eff. / at selected eff.</strong></td>
+<td>Displacement after runtime adjustment, then multiplied by the entered pump-efficiency fraction. On the <strong>Net</strong> row, fillage is already reflected; don't multiply it again. The Gross row uses gross capacity; it is not necessarily deliverable liquid.</td>
+</tr>
+<tr>
+<td><strong>Tubing Stretch / Lost Displacement</strong></td>
+<td>Calculated unanchored tubing movement and its corresponding theoretical BPD loss. Confirm TAC/anchor status; an anchor near the pump changes the model.</td>
+</tr>
+<tr>
+<td><strong>Loss Along Rod String / Pump Power / Polished Rod Power</strong></td>
+<td>Card-area-derived HP; rod loss is <strong>PRHP − pump HP</strong> (subject to solver limits). These are not the motor's electrical input.</td>
+</tr>
+<tr>
+<td><strong>Pump Spacing Guide</strong></td>
+<td>Minimum suggested bottom clearance based on tubing stretch. A planning aid; verify installation clearance and tag risk on site.</td>
+</tr>
+<tr>
+<td><strong>Pump Fillage</strong></td>
+<td>Modeled liquid-filled fraction of barrel, not pump mechanical efficiency. Gas interference/incomplete fillage can depress net output.</td>
+</tr>
+<tr>
+<td><strong>Fo/S/Kr (API), N/No′ (API)</strong></td>
+<td>Dimensionless API RP 11L fluid-load/spring-load and speed ratios for screening. These are <em>not</em> percentages and are not substitutes for the wave-equation loads.</td>
+</tr>
+<tr>
+<td><strong>Buoyant Rod Weight / Fluid Load on Pump</strong></td>
+<td>Rod weight in fluid and modeled differential pump load (including applicable corrections). <strong>SV / TV Load</strong> are standing- and traveling-valve reference/check loads, not observed valve events.</td>
+</tr>
+</tbody>
+</table>
+<h3>3.4 Electrical, power &amp; cost (electric summary and motor curves)</h3>
+<table>
+<thead>
+<tr>
+<th>Report label</th>
+<th>Interpretation / action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Output of Motor / Input to Motor True (Non-Detent) / Detent</strong></td>
+<td>Mechanical motor output versus electrical input with regenerative credit (non-detent) or without full credit (detent). Compare on the same basis; higher detent input is not an additional mechanical load.</td>
+</tr>
+<tr>
+<td><strong>Demand kW (Avg / Peak)</strong></td>
+<td>Mean and maximum modeled electrical input over a cycle; peak kW is not the monthly-billed kWh.</td>
+</tr>
+<tr>
+<td><strong>Peak Upstroke / Downstroke Amps; Thermal Current</strong></td>
+<td>Instantaneous modeled maxima per half-cycle and cycle RMS current. Use RMS current for nameplate thermal comparison, but investigate peak/current protection separately.</td>
+</tr>
+<tr>
+<td><strong>Average / Max / Min Power Factor</strong></td>
+<td>Ratio of real to apparent power; a negative instantaneous minimum can reflect regeneration. It does not imply negative total consumption.</td>
+</tr>
+<tr>
+<td><strong>Electrical CLF / KVA</strong></td>
+<td>RMS A / mean A, and modeled apparent demand. Distinguish electrical CLF from torque CLF; check supply and motor ratings.</td>
+</tr>
+<tr>
+<td><strong>Motor Load (% Rated Amps) vs Motor Load (% of Rating)</strong></td>
+<td>The first is RMS-current-based; the second is power-required/nameplate-HP-based (or a fallback if HP unknown). They can differ greatly without a calculation error.</td>
+</tr>
+<tr>
+<td><strong>Monthly Non-Detent / Detent &amp; $/bbl/1000ft</strong></td>
+<td>Illustrative tariff table at fixed <strong>$0.01–$0.10/kWh</strong>, modeled runtime and a <strong>30.4-day</strong> month; lifting cost also uses modeled fillage-adjusted BPD and pump depth. It is not the exact tariff entered elsewhere, measured production, or a bill forecast.</td>
+</tr>
+<tr>
+<td><strong>Fixed Capacitors for PF Correction</strong></td>
+<td>Candidate kVAR and <em>resulting average PF</em> for four target <strong>maximum</strong> PF levels up to 0.95. A 0.95 desired max PF does <strong>not</strong> guarantee 0.95 average PF. Verify with a power study before installing capacitors.</td>
+</tr>
+<tr>
+<td><strong>Losses / Efficiencies</strong></td>
+<td>Chain: electrical input → motor output → PRHP → pump HP. <strong>Rod efficiency = pump HP / PRHP</strong>; <strong>surface equipment efficiency = PRHP / electrical input HP</strong>; <strong>overall efficiency = pump HP / electrical input HP</strong> (solver caps may apply). These HP ratios are not volumetric pump efficiency.</td>
+</tr>
+</tbody>
+</table>
+<h3>3.5 Graphs, axial loads &amp; final input summary</h3>
+<ul>
+<li><strong>Dyno surface/pump cards:</strong> X = polished-rod/plunger position in the plotted display unit; Y = load. Enclosed card area relates to work per cycle. The surface card and inferred/predicted downhole card are different; the two permissible-load traces are angle-dependent reducer/structure screening envelopes, not extra measured cards. The dashed downstroke trace and solid upstroke trace should be read against the same position axis; check the full cycle, not a single point.</li>
+<li><strong>Reducer torque vs position:</strong> positive and negative torque by stroke, with a rated reducer line. Assess both absolute extremes. A narrow crossing at one position can still be important.</li>
+<li><strong>Motor current, PF, kW vs position:</strong> separate up/down traces. Negative kW/PF indicates modeled regenerative intervals. Verify controller behavior before assuming a credit in billing.</li>
+<li><strong>Axial load vs measured depth:</strong> solid = <strong>true</strong> max/min load; dashed = <strong>effective</strong> max/min load including hydrostatic pressure effect, used for buckling screening. True stress is used for rod fatigue. The table reports stress and effective loading for each section; don't equate true and effective columns.</li>
+<li><strong>Buckling tendency / Max Buckling / Buckling Starts:</strong> modeled compressive tendency and depth. <strong>Neutral Point (Buoyancy)</strong> is a static buoyancy-based reference, not necessarily the first dynamically buckled point; “Below Pump (All Tension)” means no neutral point identified in the modeled string. Verify compression with field evidence and applicable buckling guidance.</li>
+<li><strong>Input Data Summary:</strong> lists <em>assumptions</em> (PIP, fluid level, fillage, pump efficiency, damping, pump/stuffing-box friction, geometry, counterbalance option, sheaves, SF, unit, taper schedule and—if deviated—survey/side-load/guide recommendations). A missing perf interval is printed as <strong>Not specified</strong>. If any input is wrong, correct it and rerun; do not treat this page as measured output.</li>
+</ul>
+<p><a id="worked-example"></a></p>
+<h2>4. Worked example — ISIS-05</h2>
+<p>All numbers in this section are <strong>from the supplied sample report PDF (US Field)</strong>, rounded as printed. They illustrate <em>how to read</em> a report, not recommended operating settings.</p>
+<ol>
+<li><strong>Start with ratings:</strong> PPRL <strong>29,464 lbf / 36,500 lbf = 80.7%</strong>, an OK badge; MPRL <strong>9,248 lbf</strong>. Existing reducer <strong>880.1 / 912 M in-lbf = 96.5% (WATCH)</strong>; optimized in-balance <strong>791.2 / 912 = 86.8% (OK)</strong>. The 92.4 M in-lbf balance-moment increase shown is a <strong>model comparison</strong>, not a field move instruction.</li>
+<li><strong>Check fatigue <em>and</em> compression:</strong> worst actual-rod loading <strong>64.0%</strong> (taper 2, Norris 97); yet its <strong>minimum bottom stress −1,313 psi</strong>, and taper 3 bottom stress <strong>−2,991 psi</strong>. The axial page reports <strong>200 lbf</strong> maximum buckling tendency near <strong>6,203 ft</strong>, starting near <strong>6,123 ft</strong>. Inspect sinker bars, spacing and real cards/survey before treating the string as healthy just because 64% is below 100%.</li>
+<li><strong>Separate stroke, fillage and efficiency:</strong> surface stroke <strong>146.5 in</strong>; gross plunger stroke <strong>118.8 in</strong>; tubing stretch <strong>10.63 in</strong>; net stroke <strong>108.1 in</strong> at <strong>100% fillage</strong>. At <strong>6.73 SPM</strong>, <strong>24 h/day</strong> and <strong>80% pump efficiency</strong>, the report estimates <strong>377 BPD</strong> (net row). This is displacement, not measured oil sales.</li>
+<li><strong>Separate motor KPIs:</strong> performance page <strong>Motor Load (% of Rating) = 44.9%</strong> (44.90 HP required / 100 HP rated); executive/electric page <strong>Motor Load (% Rated Amps) = 59.6%</strong> (<strong>83.5 A RMS / 140 A</strong>). <strong>162.1 A</strong> upstroke peak is not the RMS load. Review peak protection independently.</li>
+<li><strong>Check the energy basis:</strong> non-detent input <strong>38.04 HP</strong>, detent <strong>42.26 HP</strong>, motor mechanical output <strong>27.10 HP</strong>, polished-rod <strong>24.39 HP</strong>, pump <strong>20.95 HP</strong>. <strong>Overall efficiency 55.1%</strong> uses pump HP divided by non-detent electrical input HP, <em>not</em> the entered <strong>80% volumetric pump efficiency</strong>. The $0.10/kWh row shows <strong>$2,071</strong> non-detent and <strong>$2,300</strong> detent per modeled month; confirm local tariff and regenerative behavior before budgeting.</li>
+</ol>
+<p><strong>Why adjacent load figures differ:</strong> the report's 29,464 lbf PPRL includes surface stuffing-box friction, while page 9's <strong>29,364 lbf true maximum</strong> excludes the <strong>100 lbf</strong> stuffing-box friction assumption. These refer to different load conventions, not a 100-lbf rounding error. Page 9 also lists <strong>29,464 lbf effective maximum</strong> at the surface. If an imported/measured card is used, review its load calibration and offsets.</p>
+<p><a id="troubleshooting"></a></p>
+<h2>5. Troubleshooting and decisions</h2>
+<table>
+<thead>
+<tr>
+<th>If you see…</th>
+<th>Check next (do not change hardware from the report alone)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reducer WATCH/OVER but in-balance OK</td>
+<td>Confirm installed crank, rotation, balance moment/air load and feasible weight positions. Compare torque curves; rerun at the proposed balance setting.</td>
+</tr>
+<tr>
+<td>Both reducer columns high</td>
+<td>Check selected reducer rating, stroke/SPM, unit sizing and rod/pump loads; rebalancing alone may not remove the overload.</td>
+</tr>
+<tr>
+<td>Rod loading OK but negative bottom stress/buckling</td>
+<td>Inspect taper ends, sinker-bar weight, anchor/spacing, friction/deviation and measured downhole card; fatigue and compression are separate checks.</td>
+</tr>
+<tr>
+<td>High motor peak A but modest RMS A</td>
+<td>Check starting/instantaneous current protection and drive rating; don't use peak A as the thermal duty percentage.</td>
+</tr>
+<tr>
+<td>Predicted BPD far above test production</td>
+<td>Check runtime, fillage, pump efficiency, PIP, gas, slippage, tubing leaks/anchor and measured liquid rate; report BPD is not a production allocation.</td>
+</tr>
+<tr>
+<td>Odd PF, negative kW or unexpectedly low energy bill</td>
+<td>Verify regenerative capability, tariff and non-detent vs detent basis; inspect full cycle rather than interpreting a negative point as export revenue.</td>
+</tr>
+<tr>
+<td>No deviation/guide table</td>
+<td>Confirm well type and survey inputs. Vertical cases do not show the deviated-well summary; an absent table is not proof that doglegs are absent.</td>
+</tr>
+</tbody>
+</table>
+<p><a id="calculation-notes"></a></p>
+<h2>6. Calculation notes and references</h2>
+<ul>
+<li><a href="handbook.html">Technical engineering handbook</a>: wave equation (ch. 5), reducer/CBal (6), rod fatigue (7), electrical (9), caveats (13), full output-key dictionary (14). This user guide maps <strong>printed labels</strong> to decisions; the technical handbook documents implementation details and non-report diagnostics (PVT/IPR, Gibbs and API unit search).</li>
+<li>Primary report template: <code>grod/js/ui/report.js</code> (<code>buildGRoDPdfReportHTML</code>). Calculation paths: <code>grod/js/engine/waveSolver.js</code>, <code>kinematics.js</code>, <code>rodAndApi.js</code>, <code>expertSystem.js</code>, and <code>units.js</code>. The print/PDF output can expand onto additional physical pages.</li>
+<li>Source documents in this repository: <a href="../GRoD%202.0%20%E2%80%94%20Sucker%20Rod%20Pumping%20System%20Simulation%20Studio.pdf">example GRoD report PDF</a> and <a href="../GRoD-2.0-Technical-Handbook.pdf">GRoD 2.0 Technical Handbook PDF</a>. The PDF handbook predates this report-reading companion and sometimes calls the export “8-page”; use the actual section headings and print pagination instead.</li>
+<li>No generic threshold in this guide substitutes for the equipment manufacturer's rating, site operating procedures, measured dynamometer/electrical data or an engineering review. The model is for comparative evaluation; input uncertainty propagates to every result.</li>
+</ul>
+  <div class="footer">GRoD 2.0 · Report interpretation companion · Verify against field measurements and manufacturer ratings.</div></main>
+</div>
+</body>
+</html>
