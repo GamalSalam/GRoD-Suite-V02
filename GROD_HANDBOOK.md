@@ -3,6 +3,7 @@
 A source-verified technical reference for **GRoD 2.0** (`grod/`), the offline sucker-rod pumping design, simulation, diagnostics, and counterbalance optimization studio inside **GRoD Suite**.
 
 - **Interactive HTML Version:** Open `grod/handbook.html` (searchable, printable, dark/light theme, works 100% offline).
+- **Reading the printed report:** [Engineering Report User Guide](GRoD_REPORT_USER_GUIDE.md) / [printable HTML](grod/report-guide.html) explains the report labels and walks through the ISIS-05 example.
 - **Internal Calculation Units:** US Oilfield (`ft`, `in`, `lbf`, `psi`, `in-lbf`, `HP`, `BPD`, `deg F`).
 - **Display Unit Systems:** US Oilfield (English), SI Metric, and Canadian (`units.js`).
 - **Equipment Catalog:** 2,484 pumping units, 279 cranks, 305 master / 184 auxiliary counterweights, 174+ rod grades, 12 rod guides, 77 unit depth tables.
@@ -38,7 +39,7 @@ A source-verified technical reference for **GRoD 2.0** (`grod/`), the offline su
 ### 1.1 Two-Stage Workspace
 
 - **Stage 1 — Guided Input Studio (Steps 0–5):** Step-by-step data entry with a live wellbore schematic, pre-check readiness badges, progressive disclosure, and mutual-exclusion locks (e.g., hydraulic mode disables beam-unit cranks and gearbox inputs).
-- **Stage 2 — Results Command Center:** Executive KPI Scorecard, **Quick What-If Tweaker** (SPM, crank hole/stroke, CBal moment), **8-Page Printable Engineering Report**, and **Interactive Diagnostics Studio** (8 tabs).
+- **Stage 2 — Results Command Center:** Executive KPI Scorecard, **Quick What-If Tweaker** (SPM, crank hole/stroke, CBal moment), **multi-section printable Engineering Report**, and **Interactive Diagnostics Studio** (8 tabs).
 
 | Step | Screen | Key Inputs & Built-In Tools |
 | :--- | :--- | :--- |
@@ -61,7 +62,7 @@ A source-verified technical reference for **GRoD 2.0** (`grod/`), the offline su
 | **Well Cases (Import)** | `.inp6`, `.inp6e`, `.rsdx`, `.rsvx`, `.xddx`, `.rstx`, `.xdg`, `.rdg`, `.imp`, `.xml` | Native GRoD/SROD XML and Theta GSRoD/XDIAG XML/binary/INI files. |
 | **Dynamometer Cards (Import)** | `.dyn`, `.dat`, `.tfr`, `.dns`, `.dynx`, `.xddx`, `.rstx`, `.xdg`, `.rdg`, `.csv`, `.txt` | Nabla/Lufkin, Delta-X, Dynostar binary, Theta ASCII/XML/binary, or 2-column CSV (`pos_in, load_lbf`). |
 | **Counterbalance (Import)** | `.cbl`, `.cblx`, `.xblx`, `.xml` | 4-slot counterweight setup files inside the CBal drawer. |
-| **Exports** | `.inp6 XML`, Cards CSV, XDIAG CSV, Print/PDF Report, Catalog JSON | Full round-trip case export, dyno curves, `xdiag-output1.csv`, and 8-page report. |
+| **Exports** | `.inp6 XML`, Cards CSV, XDIAG CSV, Print/PDF Report, Catalog JSON | Full round-trip case export, dyno curves, `xdiag-output1.csv`, and multi-section report. |
 
 ### 1.4 Shared Suite Database & Asset Profiles
 
@@ -89,7 +90,7 @@ FORWARD DESIGN / PREDICTION PIPELINE (runFullGRoDAnalysis)
          +--> [8. PVT, Pump Capacity & Reservoir IPR]
                         |
                         v
-              [9. Expert Score (A+ to F) & 8-Page Report]
+              [9. Expert Score (A+ to F) & multi-section report]
 
 DIAGNOSTIC MODE (runDiagnosticGRoDAnalysis)
   [Measured Surface Card] -> [Inverse Gibbs Fourier (H<=12)] -> [XDIAG Cursor & 32-bit Rules]

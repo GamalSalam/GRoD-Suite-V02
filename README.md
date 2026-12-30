@@ -99,6 +99,7 @@ node tests/suite_db.test.mjs          # Shared DB & CBal solver checks
 node tests/apps_db.test.mjs           # GRoD & GSDyno catalog integration
 node tests/hardware_profiles.test.mjs # Equipment Scope Manager & non-destructive filtering
 node tests/report_regression.test.mjs # GRoD report HTML & invariant checks
+node tests/report_guide.test.mjs      # Report guide sections, links & example checks
 node tests/offline_parity.mjs         # GRoD engine smoke & parity checks
 ```
 
@@ -109,6 +110,8 @@ node tests/offline_parity.mjs         # GRoD engine smoke & parity checks
 ## Documentation
 
 - [`db/README.md`](db/README.md) — Shared database schema, `SuiteDB`/`SuiteCBal` API, and data notes
+- [`GROD_HANDBOOK.md`](GROD_HANDBOOK.md) / [`grod/handbook.html`](grod/handbook.html) — Engineering equations and output-key reference
+- [`GRoD_REPORT_USER_GUIDE.md`](GRoD_REPORT_USER_GUIDE.md) / [`grod/report-guide.html`](grod/report-guide.html) — Printable report-reading guide with label definitions and ISIS-05 worked example (`python tools/build-report-guide.py` regenerates HTML; requires Python-Markdown)
 - [`handout.md`](handout.md) — Asset Profiles (Equipment Scope Manager) user guide
 
 ---

@@ -46,7 +46,8 @@
           <input type="file" id="importInp6File" accept=".inp6,.inp6e,.rsdx,.rsvx,.xddx,.rstx,.xdg,.rdg,.imp,.xml" hidden />
         </label>
         <button type="button" class="btn" id="btnExportInp6">Export .inp6</button>
-        <a class="btn" href="handbook.html" title="Open GRoD 2.0 Technical Engineering Handbook">Handbook</a>
+        <a class="btn" href="handbook.html" title="Open GRoD 2.0 Technical Engineering Handbook">Technical Handbook</a>
+        <a class="btn" href="report-guide.html" title="Help interpreting report output parameters">Report Help</a>
         <button type="button" class="btn" id="btnToggleTheme" title="Toggle Dark / Light Theme">☀️ Light</button>
         <span class="badge badge-ok" id="simTimestampBadge" style="font-family:var(--mono)">Ready</span>
       </div>
@@ -655,6 +656,7 @@
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <button type="button" class="btn btn-primary" id="btnPrintReport">Print / Export PDF</button>
+        <a class="btn" href="report-guide.html" title="Help interpreting the engineering report">Report Help</a>
         <button type="button" class="btn" id="btnExportCsv">Export Cards CSV</button>
         <button type="button" class="btn" id="btnExportXdiagCsv" title="Export Theta XDIAG xdiag-output1.csv">Export XDIAG CSV</button>
         <button type="button" class="btn" id="btnExportInp6FromResults">Export .inp6</button>
@@ -677,11 +679,11 @@
 
     <!-- Stage 2 View Switcher -->
     <div class="results-view-tabs" id="resultsViewSwitch">
-      <button type="button" class="btn btn-primary" id="btnViewReport">8-Page GRoD 2.0 Engineering Report</button>
+      <button type="button" class="btn btn-primary" id="btnViewReport">GRoD 2.0 Engineering Report</button>
       <button type="button" class="btn" id="btnViewDiag">Interactive Diagnostics Studio</button>
     </div>
 
-    <!-- Default View: 7-Page Engineering Report Preview -->
+    <!-- Default View: Engineering Report Preview -->
     <div id="viewReportPreview">
       <div class="rp-inline-shell">
         <div id="reportPreviewBody" class="rp-preview-body"></div>

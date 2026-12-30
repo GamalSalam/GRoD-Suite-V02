@@ -1,5 +1,5 @@
 /* GRoD Suite Service Worker — Offline Shell & Static Asset Cache */
-const CACHE_VERSION = 'grod-suite-v3';
+const CACHE_VERSION = 'grod-suite-v4';
 
 const PRECACHE_URLS = [
   '/',
@@ -8,6 +8,7 @@ const PRECACHE_URLS = [
   '/grod/',
   '/grod/index.html',
   '/grod/handbook.html',
+  '/grod/report-guide.html',
   '/gsdyno/',
   '/gsdyno/index.html',
   // Shared styles, database & scripts
